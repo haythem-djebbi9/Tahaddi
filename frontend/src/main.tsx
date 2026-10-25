@@ -8,6 +8,14 @@ import { PublicLayout } from './components/PublicLayout';
 
 import Home from './pages/public/Home';
 import Programs from './pages/public/Programs';
+import ProgramIntelligence from './pages/public/ProgramIntelligence';
+import ProgramReading from './pages/public/ProgramReading';
+import ProgramBrain from './pages/public/ProgramBrain';
+import Platform from './pages/public/Platform';
+import StudentJourney from './pages/public/StudentJourney';
+import ForParents from './pages/public/ForParents';
+import ForTeachers from './pages/public/ForTeachers';
+import FAQ from './pages/public/FAQ';
 import Store from './pages/public/Store';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
@@ -32,6 +40,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/programs" element={<Programs />} />
+            <Route path="/programs/intelligence" element={<ProgramIntelligence />} />
+            <Route path="/programs/reading" element={<ProgramReading />} />
+            <Route path="/programs/brain" element={<ProgramBrain />} />
+            <Route path="/platform" element={<Platform />} />
+            <Route path="/student-journey" element={<StudentJourney />} />
+            <Route path="/for-parents" element={<ForParents />} />
+            <Route path="/for-teachers" element={<ForTeachers />} />
+            <Route path="/faq" element={<FAQ />} />
             <Route path="/store" element={<Store />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
