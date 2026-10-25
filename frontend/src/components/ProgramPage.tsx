@@ -3,6 +3,7 @@ import { SectionHeader, HeroArt, IconCard, StepsRow, Testimonials, CtaBanner } f
 
 export interface ProgramData {
   accent: 'pink' | 'blue' | 'amber';
+  heroImg: string;
   badge: string;
   title: string;
   tagline: string;
@@ -46,7 +47,7 @@ export function ProgramPage({ data }: { data: ProgramData }) {
               {data.heroBadges.map((b, i) => <span key={i} className="chip bg-white shadow-soft text-slate-700 text-sm">{b.emoji} {b.text}</span>)}
             </div>
           </div>
-          <HeroArt />
+          <HeroArt src={data.heroImg} alt={data.title} />
         </div>
       </section>
 
@@ -79,9 +80,8 @@ export function ProgramPage({ data }: { data: ProgramData }) {
         <div className="mx-auto max-w-7xl px-4 grid md:grid-cols-2 gap-8 items-center">
           <div className="relative grid place-items-center">
             <div className="bg-slate-900 rounded-[2rem] p-3 shadow-card w-full max-w-md">
-              <div className="bg-gradient-to-br from-sky-100 to-pink-100 rounded-2xl aspect-video grid place-items-center">
-                <HeroArt size={120} tags={[]} />
-              </div>
+              <img src="/assets/hero-platform.jpg" alt="تجربة تفاعلية"
+                className="rounded-2xl w-full object-cover aspect-video" style={{ objectPosition: 'left center' }} />
             </div>
           </div>
           <div>

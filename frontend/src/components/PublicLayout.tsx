@@ -1,18 +1,10 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
-import { Mascot } from './Mascot';
+import { BrandLogo } from './BrandLogo';
 
 function Logo() {
-  return (
-    <Link to="/" className="flex items-center gap-2 shrink-0">
-      <Mascot size={42} />
-      <div className="leading-tight">
-        <div className="font-black text-brand-pink text-base">TAHADDI</div>
-        <div className="text-[10px] font-bold text-brand-blue -mt-1">Academy Kids</div>
-      </div>
-    </Link>
-  );
+  return <BrandLogo height={48} />;
 }
 
 const programLinks = [
@@ -95,7 +87,7 @@ export function PublicLayout() {
       <footer className="bg-slate-900 text-slate-300">
         <div className="mx-auto max-w-7xl px-4 py-12 grid md:grid-cols-5 gap-8">
           <div className="md:col-span-1">
-            <div className="flex items-center gap-2 mb-3"><Mascot size={40} /><div className="font-black text-white">TAHADDI</div></div>
+            <div className="mb-3 bg-white rounded-2xl p-2 inline-block"><BrandLogo height={48} to={null} /></div>
             <p className="text-sm text-slate-400">عالم من التعلم واللعب والإبداع والنمو لكل طفل.</p>
             <div className="flex gap-3 mt-3 text-lg">
               <span>📘</span><span>📷</span><span>▶️</span><span>🎵</span>

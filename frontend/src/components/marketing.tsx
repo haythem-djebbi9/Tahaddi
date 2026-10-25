@@ -11,19 +11,23 @@ export function SectionHeader({ title, subtitle, light }: { title: string; subti
   );
 }
 
-// Decorative hero illustration panel (original art: mascot + gradient + floating tags).
-export function HeroArt({ tags = ['أتعلم', 'ألعب', 'أكتشف'], size = 200 }: { tags?: string[]; size?: number }) {
-  const pos = ['-top-3 -left-3 bg-brand-yellow text-brand-ink -rotate-6',
-    'top-16 -right-3 bg-brand-pink text-white rotate-6',
-    'bottom-6 -left-2 bg-brand-blue text-white rotate-3'];
+// Hero illustration: real brand artwork when `src` is given, else the mascot fallback.
+export function HeroArt({ src, alt = 'Tahaddi', size = 200 }: { src?: string; alt?: string; size?: number }) {
+  if (src) {
+    return (
+      <div className="relative">
+        <div className="absolute -inset-3 bg-gradient-to-tr from-pink-200 to-blue-200 rounded-[2.5rem] rotate-2 opacity-40" />
+        <img src={src} alt={alt} loading="lazy"
+          className="relative w-full rounded-[2.2rem] shadow-card object-cover"
+          style={{ objectPosition: 'left center' }} />
+      </div>
+    );
+  }
   return (
     <div className="relative grid place-items-center">
       <div className="absolute inset-0 bg-gradient-to-tr from-pink-200 to-blue-200 rounded-[3rem] rotate-3 opacity-40" />
       <div className="relative bg-white rounded-[3rem] shadow-card p-8 grid place-items-center">
         <Mascot size={size} />
-        {tags.map((t, i) => (
-          <div key={i} className={`absolute font-black rounded-2xl px-3 py-1 shadow-soft ${pos[i % 3]}`}>{t}</div>
-        ))}
       </div>
     </div>
   );
@@ -105,16 +109,13 @@ export function CtaBanner({
   title, subtitle, to = '/register', label = 'ابدأ رحلة طفلك الآن ←',
 }: { title: string; subtitle?: string; to?: string; label?: string }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-sky-300 via-sky-200 to-green-300">
-      <div className="absolute top-6 left-10 text-4xl">🎈</div>
-      <div className="absolute bottom-2 right-6 text-5xl opacity-90">🏰</div>
-      <div className="absolute bottom-2 left-6 text-4xl opacity-80">🌳</div>
-      <div className="absolute top-8 right-1/3 text-2xl">⭐</div>
+    <section className="relative overflow-hidden"
+      style={{ backgroundImage: 'url(/assets/cta-banner.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
+      <div className="absolute inset-0 bg-white/55 backdrop-blur-[1px]" />
       <div className="relative z-10 mx-auto max-w-3xl px-4 py-16 text-center">
-        <div className="flex justify-center mb-3"><Mascot size={90} /></div>
-        <h2 className="text-3xl md:text-4xl font-black text-brand-ink">{title}</h2>
-        {subtitle && <p className="mt-2 text-slate-700">{subtitle}</p>}
-        <Link to={to} className="btn-pink mt-6 text-lg">{label}</Link>
+        <h2 className="text-3xl md:text-4xl font-black text-brand-ink drop-shadow">{title}</h2>
+        {subtitle && <p className="mt-2 text-slate-800 font-medium">{subtitle}</p>}
+        <Link to={to} className="btn-pink mt-6 text-lg shadow-card">{label}</Link>
       </div>
     </section>
   );

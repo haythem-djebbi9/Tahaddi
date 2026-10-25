@@ -77,7 +77,7 @@ export default function Home() {
               <span className="chip bg-pink-100 text-pink-700 justify-center">💗 مناسب لكل طفل</span>
             </div>
           </div>
-          <HeroArt size={220} />
+          <HeroArt src="/assets/hero-home.jpg" alt="تحدي أكاديمي كيدز" />
         </div>
       </section>
 

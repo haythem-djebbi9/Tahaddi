@@ -51,14 +51,17 @@ function Shelf({ title, items }: { title: string; items: any[] }) {
 export default function Store() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
-      <div className="rounded-3xl bg-gradient-to-l from-pink-100 to-blue-100 p-8 text-center mb-10">
-        <h1 className="text-3xl md:text-4xl font-black text-brand-pink">متجر دمدوم التعليمي</h1>
-        <p className="text-slate-600 mt-2">كتب • معلقات • بطاقات تعليمية — رحلة ممتعة في عالم الحروف والقراءة</p>
-        <div className="flex flex-wrap gap-3 justify-center mt-4 text-sm font-bold">
-          <span className="chip bg-white text-brand-blue">🚚 شحن سريع</span>
-          <span className="chip bg-white text-brand-green">🔒 دفع آمن</span>
-          <span className="chip bg-white text-amber-600">🎁 منتجات أصلية</span>
+      <div className="rounded-3xl bg-gradient-to-l from-pink-100 to-blue-100 p-6 md:p-8 mb-10 grid md:grid-cols-2 gap-6 items-center">
+        <div className="text-center md:text-right">
+          <h1 className="text-3xl md:text-4xl font-black text-brand-pink">متجر دمدوم التعليمي</h1>
+          <p className="text-slate-600 mt-2">كتب • معلقات • بطاقات تعليمية — رحلة ممتعة في عالم الحروف والقراءة</p>
+          <div className="flex flex-wrap gap-3 justify-center md:justify-start mt-4 text-sm font-bold">
+            <span className="chip bg-white text-brand-blue">🚚 شحن سريع</span>
+            <span className="chip bg-white text-brand-green">🔒 دفع آمن</span>
+            <span className="chip bg-white text-amber-600">🎁 منتجات أصلية</span>
+          </div>
         </div>
+        <img src="/assets/hero-store.jpg" alt="متجر دمدوم" loading="lazy" className="w-full rounded-2xl shadow-card object-cover" style={{ objectPosition: 'left center' }} />
       </div>
       <Shelf title="الكتب التعليمية" items={books} />
       <Shelf title="المعلقات التعليمية" items={posters} />

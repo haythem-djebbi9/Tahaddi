@@ -45,7 +45,7 @@ export default function ForTeachers() {
               <span className="chip bg-white shadow-soft">👥 مناسب لجميع المعلمين</span>
             </div>
           </div>
-          <HeroArt />
+          <HeroArt src="/assets/hero-teachers.jpg" alt="للمعلمين" />
         </div>
       </section>
 

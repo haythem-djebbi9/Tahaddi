@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SectionHeader } from '../../components/marketing';
-import { Mascot } from '../../components/Mascot';
+import { SectionHeader, HeroArt } from '../../components/marketing';
 
 const categories = [
   { key: 'about', emoji: '🏫', label: 'عن الأكاديمية', color: 'bg-pink-50' },
@@ -78,11 +77,13 @@ export default function FAQ() {
   return (
     <div className="overflow-hidden">
       <section className="relative bg-gradient-to-b from-sky-100 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 text-center">
-          <div className="flex justify-center mb-3"><Mascot size={90} /></div>
-          <h1 className="text-4xl md:text-5xl font-black text-brand-pink">الأسئلة الشائعة</h1>
-          <p className="mt-3 text-lg text-slate-600">كل ما تريد معرفته عن تحدي أكاديمي كيدز</p>
-          <p className="mt-1 text-slate-500">إجابات واضحة ... لتجربة تعليمية أفضل !</p>
+        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
+          <div className="text-center md:text-right">
+            <h1 className="text-4xl md:text-5xl font-black text-brand-pink">الأسئلة الشائعة</h1>
+            <p className="mt-3 text-lg text-slate-600">كل ما تريد معرفته عن تحدي أكاديمي كيدز</p>
+            <p className="mt-1 text-slate-500">إجابات واضحة ... لتجربة تعليمية أفضل !</p>
+          </div>
+          <HeroArt src="/assets/hero-faq.jpg" alt="الأسئلة الشائعة" />
         </div>
       </section>
 

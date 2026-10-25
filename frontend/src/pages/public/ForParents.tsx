@@ -40,7 +40,7 @@ export default function ForParents() {
             <p className="mt-4 text-slate-600 leading-relaxed">نؤمن أن كل طفل يمكنه أن يتعلم ويطوّر مهاراته في بيئة أمنة وممتعة، ونعمل معكم خطوة بخطوة لمنح طفلك أفضل بداية لمستقبله.</p>
             <Link to="/register" className="btn-pink mt-6 text-lg">ابدأ الآن ←</Link>
           </div>
-          <HeroArt />
+          <HeroArt src="/assets/hero-parents.jpg" alt="للأولياء" />
         </div>
       </section>
 

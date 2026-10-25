@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom';
-import { SectionHeader, IconCard, CtaBanner } from '../../components/marketing';
-import { Mascot } from '../../components/Mascot';
+import { SectionHeader, IconCard, CtaBanner, HeroArt } from '../../components/marketing';
 
 const steps = [
   { n: 1, title: 'يدخل التلميذ إلى حسابه', emoji: '🔐' },
@@ -24,17 +22,19 @@ export default function StudentJourney() {
   return (
     <div className="overflow-hidden">
       <section className="relative bg-gradient-to-b from-sky-100 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 text-center">
-          <div className="flex justify-center mb-3"><Mascot size={100} /></div>
-          <h1 className="text-4xl md:text-5xl font-black text-brand-pink">رحلة التلميذ</h1>
-          <p className="mt-2 text-2xl font-black text-brand-ink">داخل المنصة التعليمية</p>
-          <p className="mt-3 text-lg text-slate-600">عالم كامل من التعلم الممتع ينتظر طفلك !</p>
-          <div className="mt-5 flex flex-wrap gap-2 justify-center text-sm font-bold">
-            <span className="chip bg-white shadow-soft text-brand-pink">دروس تفاعلية</span>
-            <span className="chip bg-white shadow-soft text-brand-blue">ألعاب تعليمية</span>
-            <span className="chip bg-white shadow-soft text-brand-purple">كتب رقمية</span>
-            <span className="chip bg-white shadow-soft text-amber-600">تحديات وجوائز</span>
+        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
+          <div className="text-center md:text-right">
+            <h1 className="text-4xl md:text-5xl font-black text-brand-pink">رحلة التلميذ</h1>
+            <p className="mt-2 text-2xl font-black text-brand-ink">داخل المنصة التعليمية</p>
+            <p className="mt-3 text-lg text-slate-600">عالم كامل من التعلم الممتع ينتظر طفلك !</p>
+            <div className="mt-5 flex flex-wrap gap-2 justify-center md:justify-start text-sm font-bold">
+              <span className="chip bg-white shadow-soft text-brand-pink">دروس تفاعلية</span>
+              <span className="chip bg-white shadow-soft text-brand-blue">ألعاب تعليمية</span>
+              <span className="chip bg-white shadow-soft text-brand-purple">كتب رقمية</span>
+              <span className="chip bg-white shadow-soft text-amber-600">تحديات وجوائز</span>
+            </div>
           </div>
+          <HeroArt src="/assets/hero-journey.jpg" alt="رحلة التلميذ" />
         </div>
       </section>
 

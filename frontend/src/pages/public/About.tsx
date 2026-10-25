@@ -1,6 +1,4 @@
-import { Link } from 'react-router-dom';
-import { SectionHeader, IconCard, Testimonials, CtaBanner } from '../../components/marketing';
-import { Mascot } from '../../components/Mascot';
+import { SectionHeader, IconCard, Testimonials, CtaBanner, HeroArt } from '../../components/marketing';
 
 const values = [
   { emoji: '💗', label: 'المتعة' },
@@ -46,7 +44,7 @@ export default function About() {
             <p className="text-sm font-bold text-brand-blue">TAHADDI Academy Kids</p>
             <p className="mt-4 text-lg text-slate-600 leading-relaxed">نؤمن أن كل طفل قادر على التعلم .. عندما يكون ممتعاً !</p>
           </div>
-          <div className="grid place-items-center"><Mascot size={200} /></div>
+          <HeroArt src="/assets/hero-about.jpg" alt="من نحن" />
         </div>
       </section>
 
@@ -58,11 +56,9 @@ export default function About() {
           <p className="mt-3 text-slate-600 leading-relaxed">من خلال شخصية دمدوم العالمية، صممنا محتوى تعليمياً ممتعاً يجمع بين القصص، الألعاب، الأنشطة، والوسائل البصرية، لنزرع في قلوب أطفالنا حب التعلم والثقة بالنفس، ونساعدهم على بناء أساس قوي لمستقبل مشرق.</p>
           <button className="btn-pink mt-5">▶ شاهد قصتنا</button>
         </div>
-        <div className="relative grid place-items-center">
-          <div className="bg-gradient-to-br from-sky-100 to-pink-100 rounded-[2rem] p-8 shadow-card grid place-items-center">
-            <Mascot size={160} />
-            <div className="absolute -bottom-3 right-6 bg-brand-yellow text-brand-ink font-black rounded-2xl px-4 py-2 shadow-soft -rotate-3">معاً نصنع المستقبل لأطفالنا!</div>
-          </div>
+        <div className="relative">
+          <img src="/assets/hero-about.jpg" alt="قصتنا" loading="lazy" className="w-full rounded-[2rem] shadow-card object-cover" style={{ objectPosition: 'left center' }} />
+          <div className="absolute -bottom-3 right-6 bg-brand-yellow text-brand-ink font-black rounded-2xl px-4 py-2 shadow-soft -rotate-3">معاً نصنع المستقبل لأطفالنا!</div>
         </div>
       </section>
 
@@ -89,7 +85,7 @@ export default function About() {
       {/* DAMDOOM */}
       <section className="bg-gradient-to-b from-amber-50 to-white py-16">
         <div className="mx-auto max-w-7xl px-4 grid md:grid-cols-2 gap-8 items-center">
-          <div className="grid place-items-center"><Mascot size={170} /></div>
+          <img src="/assets/hero-about.jpg" alt="دمدوم" loading="lazy" className="w-full rounded-[2rem] shadow-card object-cover" style={{ objectPosition: 'left center' }} />
           <div>
             <h2 className="text-2xl font-black text-brand-ink">من هو دمدوم ؟</h2>
             <p className="mt-3 text-slate-600 leading-relaxed">دمدوم هو شخصية مرحة ومحبوبة ترافق الأطفال في رحلتهم التعليمية، ويحوّل المفاهيم الصعبة إلى مغامرات ممتعة وسهلة الفهم.</p>

@@ -2,6 +2,7 @@ import { ProgramPage, ProgramData } from '../../components/ProgramPage';
 
 const data: ProgramData = {
   accent: 'blue',
+  heroImg: '/assets/hero-brain.jpg',
   badge: 'برنامجنا الثالث',
   title: 'تحدي الدماغ',
   tagline: 'قوة التركيز.. ذاكرة أقوى.. تفكير أكثر إبداعاً',

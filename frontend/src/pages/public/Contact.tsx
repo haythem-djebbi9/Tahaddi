@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Mascot } from '../../components/Mascot';
-import { SectionHeader } from '../../components/marketing';
+import { SectionHeader, HeroArt } from '../../components/marketing';
 
 const methods = [
   { emoji: '🎧', title: 'دعم سريع ومتجاوب', color: 'bg-pink-50' },
@@ -38,7 +37,7 @@ export default function Contact() {
             <p className="mt-2 text-2xl font-black text-brand-ink">نحن دائماً هنا لمساعدتكم !</p>
             <p className="mt-4 text-slate-600 leading-relaxed">لأي سؤال، استفسار أو طلب مخصص، فريقنا جاهز للرد عليكم في أقرب وقت ممكن.</p>
           </div>
-          <div className="grid place-items-center"><Mascot size={160} /></div>
+          <HeroArt src="/assets/hero-contact.jpg" alt="تواصل معنا" />
         </div>
       </section>
 
@@ -107,7 +106,6 @@ export default function Contact() {
 
       <section className="relative overflow-hidden bg-gradient-to-b from-sky-200 to-green-200">
         <div className="relative z-10 mx-auto max-w-3xl px-4 py-14 text-center">
-          <div className="flex justify-center mb-3"><Mascot size={80} /></div>
           <h2 className="text-2xl md:text-3xl font-black text-brand-ink">نحن هنا من أجل أطفالنا ...</h2>
           <p className="mt-1 text-xl font-black text-brand-pink">لنصنع معاً مستقبلاً أفضل !</p>
         </div>

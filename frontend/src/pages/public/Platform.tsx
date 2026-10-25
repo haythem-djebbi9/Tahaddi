@@ -53,18 +53,7 @@ export default function Platform() {
               <span className="chip bg-white shadow-soft">🛡️ آمنة للأطفال</span>
             </div>
           </div>
-          <div className="relative grid place-items-center">
-            <div className="bg-slate-900 rounded-[2rem] p-3 shadow-card w-full max-w-lg">
-              <div className="bg-gradient-to-br from-sky-100 to-pink-100 rounded-2xl p-4 grid grid-cols-3 gap-2">
-                {['💡','📖','🧠'].map((e, i) => (
-                  <div key={i} className="bg-white rounded-xl aspect-square grid place-items-center text-3xl shadow-soft">{e}</div>
-                ))}
-                {['🎮','🎬','🏆','📊','🧩','⭐'].map((e, i) => (
-                  <div key={i} className="bg-white/70 rounded-lg aspect-square grid place-items-center text-xl">{e}</div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <HeroArt src="/assets/hero-platform.jpg" alt="المنصة التعليمية" />
         </div>
       </section>
 

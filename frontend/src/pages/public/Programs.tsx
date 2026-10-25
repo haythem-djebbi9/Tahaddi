@@ -58,7 +58,7 @@ export default function Programs() {
             <p className="mt-4 text-slate-600 leading-relaxed">برامج مصممة خصيصاً للأطفال تجمع بين التعلم واللعب، لمساعدتهم على تطوير مهاراتهم في بيئة آمنة وممتعة.</p>
             <Link to="/register" className="btn-pink mt-6 text-lg">ابدأ الآن ←</Link>
           </div>
-          <HeroArt />
+          <HeroArt src="/assets/hero-programs.jpg" alt="برامجنا التعليمية" />
         </div>
       </section>
 
