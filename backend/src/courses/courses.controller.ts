@@ -1,0 +1,148 @@
+import {
+  Body, Controller, Delete, Get, Param, Post, Put, Query, UseGuards,
+  UseInterceptors, UploadedFile, BadRequestException,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname, join } from 'path';
+import { CoursesService } from './courses.service';
+import { CreateCourseDto, CreateLessonDto, UpdateCourseDto } from './dto';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../common/roles.guard';
+import { Roles } from '../common/roles.decorator';
+import { Role } from '../common/roles.enum';
+import { CurrentUser, AuthUser } from '../common/current-user.decorator';
+
+const storage = diskStorage({
+  destination: join(process.cwd(), 'uploads'),
+  filename: (_req, file, cb) => {
+    const unique = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, `${unique}${extname(file.originalname)}`);
+  },
+});
+
+@Controller('courses')
+export class CoursesController {
+  constructor(private courses: CoursesService) {}
+
+  // ---------- Public ----------
+  @Get('public')
+  listPublic(@Query('program') program?: string) {
+    return this.courses.listPublic(program);
+  }
+
+  @Get('slug/:slug')
+  bySlug(@Param('slug') slug: string) {
+    return this.courses.findBySlug(slug);
+  }
+
+  // ---------- Teacher ----------
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Get('mine')
+  mine(@CurrentUser() user: AuthUser) {
+    return this.courses.listByTeacher(user.id, user.role as Role);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Post()
+  create(@Body() dto: CreateCourseDto, @CurrentUser() user: AuthUser) {
+    return this.courses.create(dto, user.id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Put(':id')
+  update(@Param('id') id: string, @Body() dto: UpdateCourseDto, @CurrentUser() user: AuthUser) {
+    return this.courses.update(id, dto, { id: user.id, role: user.role as Role });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Delete(':id')
+  remove(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.courses.remove(id, { id: user.id, role: user.role as Role });
+  }
+
+  // Single course (teacher editing view — full relations)
+  @UseGuards(JwtAuthGuard)
+  @Get(':id')
+  one(@Param('id') id: string) {
+    return this.courses.findOne(id);
+  }
+
+  // ---------- Lessons ----------
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Post(':id/lessons')
+  addLesson(@Param('id') id: string, @Body() dto: CreateLessonDto, @CurrentUser() user: AuthUser) {
+    return this.courses.addLesson(id, dto, { id: user.id, role: user.role as Role });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Put('lessons/:lessonId')
+  updateLesson(@Param('lessonId') lessonId: string, @Body() dto: Partial<CreateLessonDto>) {
+    return this.courses.updateLesson(lessonId, dto);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Delete('lessons/:lessonId')
+  removeLesson(@Param('lessonId') lessonId: string) {
+    return this.courses.removeLesson(lessonId);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('lessons/:lessonId')
+  getLesson(@Param('lessonId') lessonId: string) {
+    return this.courses.getLesson(lessonId);
+  }
+
+  // ---------- Materials (PDF upload) ----------
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Post('lessons/:lessonId/materials')
+  @UseInterceptors(FileInterceptor('file', {
+    storage,
+    limits: { fileSize: 25 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const ok = /pdf|image|png|jpe?g|gif|webp/.test(file.mimetype);
+      cb(ok ? null : new BadRequestException('يسمح برفع ملفات PDF أو الصور فقط'), ok);
+    },
+  }))
+  uploadMaterial(
+    @Param('lessonId') lessonId: string,
+    @UploadedFile() file: Express.Multer.File,
+    @Body('title') title?: string,
+  ) {
+    if (!file) throw new BadRequestException('لم يتم رفع أي ملف');
+    const type = file.mimetype.includes('pdf') ? 'PDF' : 'IMAGE';
+    return this.courses.addMaterial(lessonId, {
+      type: type as any,
+      title: title || file.originalname,
+      fileUrl: `/uploads/${file.filename}`,
+      originalName: file.originalname,
+      sizeBytes: file.size,
+    });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Post('lessons/:lessonId/materials/link')
+  addLink(@Param('lessonId') lessonId: string, @Body() body: { title: string; url: string; type?: string }) {
+    return this.courses.addMaterial(lessonId, {
+      type: (body.type as any) || 'LINK',
+      title: body.title,
+      fileUrl: body.url,
+    });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Delete('materials/:id')
+  removeMaterial(@Param('id') id: string) {
+    return this.courses.removeMaterial(id);
+  }
+}

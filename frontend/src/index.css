@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body, #root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: 'Tajawal', 'Cairo', system-ui, sans-serif;
+  background: #ffffff;
+  color: #1E293B;
+}
+
+h1, h2, h3, .font-display {
+  font-family: 'Cairo', 'Tajawal', sans-serif;
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-bold transition-all duration-200 shadow-soft active:scale-95;
+  }
+  .btn-pink { @apply btn bg-brand-pink text-white hover:bg-pink-600; }
+  .btn-blue { @apply btn bg-brand-blue text-white hover:bg-blue-600; }
+  .btn-yellow { @apply btn bg-brand-yellow text-brand-ink hover:brightness-95; }
+  .btn-ghost { @apply btn bg-white text-brand-ink border border-slate-200 hover:border-brand-pink; }
+  .card { @apply bg-white rounded-3xl shadow-card p-6; }
+  .input {
+    @apply w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 outline-none transition
+           focus:border-brand-pink focus:ring-2 focus:ring-brand-pink/20;
+  }
+  .label { @apply block text-sm font-bold text-slate-600 mb-1.5; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold; }
+  .section-title { @apply text-3xl md:text-4xl font-black text-brand-ink; }
+}
+
+/* playful blobs */
+.blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .5; z-index: 0; }
+
+.scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
+.scrollbar-thin::-webkit-scrollbar-thumb { background: #f9a8d4; border-radius: 999px; }
