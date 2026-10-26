@@ -2,11 +2,11 @@ import { Link } from 'react-router-dom';
 import { SectionHeader, HeroArt, IconCard, StepsRow, Testimonials, CtaBanner } from '../../components/marketing';
 
 const programs = [
-  { to: '/programs/intelligence', title: 'تنمية الذكاء والتركيز', color: 'from-amber-100 to-amber-50', btn: 'btn-yellow', emoji: '💡',
+  { to: '/programs/intelligence', title: 'تنمية الذكاء والتركيز', color: 'from-amber-100 to-amber-50', btn: 'btn-yellow', img: '/assets/prog-intelligence.jpg',
     desc: 'أنشطة وتمارين ممتعة لتنمية الذكاء والتركيز ومجموعة من القدرات والمهارات الأساسية بطريقة تفاعلية.' },
-  { to: '/programs/reading', title: 'تحدي القراءة', color: 'from-pink-100 to-pink-50', btn: 'btn-pink', emoji: '📖',
+  { to: '/programs/reading', title: 'تحدي القراءة', color: 'from-pink-100 to-pink-50', btn: 'btn-pink', img: '/assets/prog-reading.jpg',
     desc: 'رحلة شيقة لإتقان مهارات القراءة والكتابة والفهم بطريقة ممتعة وتفاعلية.' },
-  { to: '/programs/brain', title: 'تحدي الدماغ', color: 'from-blue-100 to-blue-50', btn: 'btn-blue', emoji: '🧠',
+  { to: '/programs/brain', title: 'تحدي الدماغ', color: 'from-blue-100 to-blue-50', btn: 'btn-blue', img: '/assets/prog-brain.jpg',
     desc: 'أنشطة وتمارين لتطوير التركيز والذاكرة والتفكير الإبداعي وبناء الثقة بالنفس.' },
 ];
 
@@ -87,7 +87,9 @@ export default function Home() {
         <div className="grid md:grid-cols-3 gap-6">
           {programs.map((p) => (
             <div key={p.to} className={`rounded-3xl p-7 bg-gradient-to-b ${p.color} shadow-soft`}>
-              <div className="text-5xl mb-3">{p.emoji}</div>
+              <div className="rounded-2xl overflow-hidden mb-4 bg-white/40">
+                <img src={p.img} alt={p.title} loading="lazy" className="w-full h-36 object-contain" />
+              </div>
               <h3 className="text-xl font-black text-brand-ink">برنامج {p.title}</h3>
               <p className="text-slate-600 mt-2 text-sm leading-relaxed">{p.desc}</p>
               <Link to={p.to} className={`${p.btn} mt-5 text-sm`}>اكتشف البرنامج ←</Link>
@@ -110,6 +112,12 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionHeader title="كيف يعمل ؟" subtitle="رحلة تعلم بسيطة وممتعة" />
         <StepsRow steps={steps} />
+        <div className="mt-10 relative">
+          <div className="absolute -top-6 right-1/4 w-24 h-24 rounded-full bg-pink-200/50 z-0" />
+          <div className="absolute -bottom-6 left-1/4 w-28 h-28 rounded-full bg-sky-200/50 z-0" />
+          <img src="/assets/how-tablet.jpg" alt="منصة تحدي" loading="lazy"
+            className="relative z-10 mx-auto rounded-[2rem] shadow-card max-w-4xl w-full object-cover" />
+        </div>
       </section>
 
       {/* VALUES */}
@@ -125,6 +133,7 @@ export default function Home() {
       {/* PARENT / TEACHER */}
       <section className="mx-auto max-w-7xl px-4 py-16 grid md:grid-cols-2 gap-6">
         <div className="card bg-gradient-to-br from-pink-50 to-white">
+          <img src="/assets/hero-parents.jpg" alt="للأولياء" loading="lazy" className="w-full h-44 object-cover rounded-2xl mb-4" style={{ objectPosition: 'left center' }} />
           <h3 className="text-2xl font-black text-brand-pink">للأولياء</h3>
           <p className="text-slate-600 mt-1">رحلة طفلك.. راحة بالك</p>
           <ul className="mt-4 space-y-2 text-slate-700 text-sm">
@@ -134,6 +143,7 @@ export default function Home() {
           <Link to="/for-parents" className="btn-pink mt-5 text-sm">اكتشف مساحة الأولياء ←</Link>
         </div>
         <div className="card bg-gradient-to-br from-blue-50 to-white">
+          <img src="/assets/hero-teachers.jpg" alt="للمعلمين" loading="lazy" className="w-full h-44 object-cover rounded-2xl mb-4" style={{ objectPosition: 'left center' }} />
           <h3 className="text-2xl font-black text-brand-blue">للمعلمين</h3>
           <p className="text-slate-600 mt-1">علّم.. ألهم.. اصنع أثراً</p>
           <ul className="mt-4 space-y-2 text-slate-700 text-sm">
