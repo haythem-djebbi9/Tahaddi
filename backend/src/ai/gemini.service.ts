@@ -39,9 +39,14 @@ export class GeminiService {
       model: this.modelName,
       generationConfig: { responseMimeType: 'application/json', temperature: 0.8 },
     });
-    const res = await this.withTimeout(model.generateContent(prompt));
-    const text = res.response.text();
-    return this.parseJson<T>(text);
+    try {
+      const res = await this.withTimeout(model.generateContent(prompt));
+      const text = res.response.text();
+      return this.parseJson<T>(text);
+    } catch (e: any) {
+      this.logger.warn(`generateJSON failed: ${e?.message || e}`);
+      throw e;
+    }
   }
 
   async generateText(prompt: string): Promise<string> {
