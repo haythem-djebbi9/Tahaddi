@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS, PROGRAM_COLORS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
+import { useAuth } from '../../auth';
 
 export default function TeacherDashboard() {
   const nav = useNavigate();
+  const { user } = useAuth();
   const [courses, setCourses] = useState<any[]>([]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ title: '', program: 'INTELLIGENCE', ageMin: 4, ageMax: 8 });
@@ -25,7 +27,10 @@ export default function TeacherDashboard() {
 
   return (
     <DashboardShell title="لوحة المعلم" accent="blue"
-      right={<button onClick={() => setOpen(true)} className="bg-white text-brand-blue rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>}>
+      right={<div className="flex gap-2">
+        {user?.role === 'ADMIN' && <button onClick={() => nav('/admin/store')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🛒 إدارة المتجر</button>}
+        <button onClick={() => setOpen(true)} className="bg-white text-brand-blue rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>
+      </div>}>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <Stat label="دوراتي" value={courses.length} emoji="📚" />
         <Stat label="منشورة" value={courses.filter((c) => c.published).length} emoji="🌍" />

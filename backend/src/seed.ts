@@ -14,6 +14,8 @@ import { ParentLink } from './parent/parent-link.entity';
 import { CoursesService } from './courses/courses.service';
 import { GamesService } from './games/games.service';
 import { ProgressService } from './progress/progress.service';
+import { Product } from './products/product.entity';
+import { ProductsService } from './products/products.service';
 
 async function run() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
@@ -144,6 +146,48 @@ async function run() {
     if (!existingGames.length) {
       await gamesService.generateForLesson(firstCourse.lessons[0].id, 'QUIZ', 4);
     }
+  }
+
+  console.log('🌱 Seeding store products...');
+  const productsRepo = app.get<Repository<Product>>(getRepositoryToken(Product));
+  const productsService = app.get(ProductsService);
+  const S = '/assets/store';
+  const productDefs = [
+    // books
+    { title: 'موسوعة أصدقاء مكتبة دمدوم', category: 'BOOK', price: 10, image: `${S}/book6.jpg`, ageRange: '5 - 6 سنوات', keywords: ['كتب أطفال', 'تعلم القراءة', 'حروف هجائية'] },
+    { title: 'تحدي القراءة - المستوى الثالث', category: 'BOOK', price: 8, image: `${S}/book5.jpg`, ageRange: '5 - 6 سنوات', keywords: ['تحدي القراءة', 'كتب تعليمية'] },
+    { title: 'تحدي القراءة - المستوى الثاني (ب)', category: 'BOOK', price: 8, image: `${S}/book4.jpg`, ageRange: '5 - 6 سنوات', keywords: ['تحدي القراءة', 'كتب تعليمية'] },
+    { title: 'تحدي القراءة - المستوى الثاني', category: 'BOOK', price: 8, image: `${S}/book3.jpg`, ageRange: '5 - 6 سنوات', keywords: ['تحدي القراءة', 'كتب تعليمية'] },
+    { title: 'اكتب وأمرح - المستوى الأول', category: 'BOOK', price: 8, image: `${S}/book2.jpg`, ageRange: '5 - 6 سنوات', keywords: ['كراسة أنشطة', 'كتابة'] },
+    { title: 'تحدي القراءة - المستوى الأول', category: 'BOOK', price: 8, image: `${S}/book1.jpg`, ageRange: '5 - 6 سنوات', keywords: ['تحدي القراءة', 'كتب تعليمية'] },
+    // posters
+    { title: 'معلقة الحروف الهجائية', category: 'POSTER', price: 5, image: `${S}/poster6.jpg`, ageRange: 'للأطفال', keywords: ['معلقة تعليمية', 'حروف هجائية'] },
+    { title: 'معلقة الأحرف القمرية والشمسية', category: 'POSTER', price: 5, image: `${S}/poster5.jpg`, ageRange: 'للأطفال', keywords: ['معلقة تعليمية', 'الأحرف القمرية'] },
+    { title: 'معلقة الحركات القصيرة', category: 'POSTER', price: 5, image: `${S}/poster4.jpg`, ageRange: 'للأطفال', keywords: ['معلقة تعليمية', 'الحركات القصيرة'] },
+    { title: 'معلقة الحركات الطويلة', category: 'POSTER', price: 5, image: `${S}/poster3.jpg`, ageRange: 'للأطفال', keywords: ['معلقة تعليمية', 'الحركات الطويلة'] },
+    { title: 'معلقة التنوين', category: 'POSTER', price: 5, image: `${S}/poster2.jpg`, ageRange: 'للأطفال', keywords: ['معلقة تعليمية', 'التنوين'] },
+    { title: 'معلقة المقطع الساكن', category: 'POSTER', price: 5, image: `${S}/poster1.jpg`, ageRange: 'للأطفال', keywords: ['معلقة تعليمية', 'المقطع الساكن'] },
+    // cards
+    { title: 'بطاقات الحروف والكلمات المصورة (1)', category: 'CARD', price: 6, image: `${S}/card6.jpg`, ageRange: 'للأطفال', keywords: ['بطاقات تعليمية', 'حروف وكلمات'] },
+    { title: 'بطاقات الحروف والكلمات المصورة (2)', category: 'CARD', price: 6, image: `${S}/card5.jpg`, ageRange: 'للأطفال', keywords: ['بطاقات تعليمية', 'حروف وكلمات'] },
+    { title: 'بطاقات الحروف والكلمات المصورة (3)', category: 'CARD', price: 6, image: `${S}/card4.jpg`, ageRange: 'للأطفال', keywords: ['بطاقات تعليمية', 'حروف وكلمات'] },
+    { title: 'بطاقات أشكال الحروف (1)', category: 'CARD', price: 6, image: `${S}/card3.jpg`, ageRange: 'للأطفال', keywords: ['بطاقات تعليمية', 'أشكال الحروف'] },
+    { title: 'بطاقات أشكال الحروف (2)', category: 'CARD', price: 6, image: `${S}/card2.jpg`, ageRange: 'للأطفال', keywords: ['بطاقات تعليمية', 'أشكال الحروف'] },
+    { title: 'بطاقات موضع الحرف', category: 'CARD', price: 6, image: `${S}/card1.jpg`, ageRange: 'للأطفال', keywords: ['بطاقات تعليمية', 'موضع الحرف'] },
+  ];
+  if ((await productsRepo.count()) === 0) {
+    let order = 0;
+    for (const d of productDefs) {
+      await productsService.create({
+        ...(d as any),
+        description: `${d.title} — منتج تعليمي أصلي من عالم دمدوم مناسب ${d.ageRange}. يساعد طفلك على تعلم الحروف والقراءة بطريقة ممتعة وتفاعلية، بجودة عالية وتصميم جذاب للأطفال.`,
+        metaTitle: `${d.title} - متجر دمدوم التعليمي`,
+        metaDescription: `اشترِ ${d.title} من متجر دمدوم التعليمي، منتج تعليمي أصلي للأطفال ${d.ageRange} يجعل تعلم القراءة ممتعاً.`,
+        published: true,
+      });
+      order++;
+    }
+    console.log(`   + ${order} products`);
   }
 
   console.log('\n✅ Seed complete!');

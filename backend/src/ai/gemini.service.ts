@@ -23,6 +23,15 @@ export class GeminiService {
     return !!this.client;
   }
 
+  // Fail fast to fallback if the network/API is slow or unreachable.
+  private timeoutMs = Number(this.config.get('GEMINI_TIMEOUT_MS')) || 25000;
+  private withTimeout<T>(p: Promise<T>): Promise<T> {
+    return Promise.race([
+      p,
+      new Promise<T>((_, rej) => setTimeout(() => rej(new Error('GEMINI_TIMEOUT')), this.timeoutMs)),
+    ]);
+  }
+
   /** Low-level: ask Gemini for strict JSON and parse it. Throws on failure. */
   async generateJSON<T = any>(prompt: string): Promise<T> {
     if (!this.client) throw new Error('GEMINI_DISABLED');
@@ -30,7 +39,7 @@ export class GeminiService {
       model: this.modelName,
       generationConfig: { responseMimeType: 'application/json', temperature: 0.8 },
     });
-    const res = await model.generateContent(prompt);
+    const res = await this.withTimeout(model.generateContent(prompt));
     const text = res.response.text();
     return this.parseJson<T>(text);
   }
@@ -38,7 +47,7 @@ export class GeminiService {
   async generateText(prompt: string): Promise<string> {
     if (!this.client) throw new Error('GEMINI_DISABLED');
     const model = this.client.getGenerativeModel({ model: this.modelName });
-    const res = await model.generateContent(prompt);
+    const res = await this.withTimeout(model.generateContent(prompt));
     return res.response.text();
   }
 

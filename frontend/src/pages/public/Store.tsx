@@ -1,43 +1,16 @@
-import { useState } from 'react';
-
-const A = '/assets/store';
-
-// index 0 = rightmost (RTL), matching the template grid
-const books = [
-  { img: `${A}/book6.jpg`, t: 'موسوعة أصدقاء مكتبة دمدوم', sub: 'العمر: 5 - 6 سنوات', price: '10.000' },
-  { img: `${A}/book5.jpg`, t: 'المستوى الثالث', sub: 'العمر: 5 - 6 سنوات', price: '8.000' },
-  { img: `${A}/book4.jpg`, t: 'المستوى الثاني', sub: 'العمر: 5 - 6 سنوات', price: '8.000' },
-  { img: `${A}/book3.jpg`, t: 'المستوى الثاني', sub: 'العمر: 5 - 6 سنوات', price: '8.000' },
-  { img: `${A}/book2.jpg`, t: 'المستوى الأول', sub: 'العمر: 5 - 6 سنوات', price: '8.000' },
-  { img: `${A}/book1.jpg`, t: 'المستوى الأول', sub: 'العمر: 5 - 6 سنوات', price: '8.000' },
-];
-const posters = [
-  { img: `${A}/poster6.jpg`, t: 'معلقة الحروف الهجائية', price: '5.000' },
-  { img: `${A}/poster5.jpg`, t: 'معلقة الأحرف القمرية والشمسية', price: '5.000' },
-  { img: `${A}/poster4.jpg`, t: 'معلقة الحركات القصيرة', price: '5.000' },
-  { img: `${A}/poster3.jpg`, t: 'معلقة الحركات الطويلة', price: '5.000' },
-  { img: `${A}/poster2.jpg`, t: 'معلقة التنوين', price: '5.000' },
-  { img: `${A}/poster1.jpg`, t: 'معلقة المقطع الساكن', price: '5.000' },
-];
-const cards = [
-  { img: `${A}/card6.jpg`, t: 'بطاقات الحروف والكلمات المصورة (1)', price: '6.000' },
-  { img: `${A}/card5.jpg`, t: 'بطاقات الحروف والكلمات المصورة (2)', price: '6.000' },
-  { img: `${A}/card4.jpg`, t: 'بطاقات الحروف والكلمات المصورة (3)', price: '6.000' },
-  { img: `${A}/card3.jpg`, t: 'بطاقات أشكال الحروف (1)', price: '6.000' },
-  { img: `${A}/card2.jpg`, t: 'بطاقات أشكال الحروف (2)', price: '6.000' },
-  { img: `${A}/card1.jpg`, t: 'بطاقات موضع الحرف', price: '6.000' },
-];
+import { useEffect, useState } from 'react';
+import { api } from '../../api';
 
 function Product({ p }: { p: any }) {
   const [added, setAdded] = useState(false);
   return (
     <div className="card p-3 text-center hover:-translate-y-1 transition flex flex-col">
       <div className="rounded-2xl overflow-hidden bg-slate-50 mb-2">
-        <img src={p.img} alt={p.t} loading="lazy" className="w-full h-40 object-contain" />
+        <img src={p.image} alt={p.title} loading="lazy" className="w-full h-40 object-contain" />
       </div>
-      <div className="font-black text-brand-ink text-sm leading-snug min-h-[2.4rem]">{p.t}</div>
-      {p.sub && <div className="text-xs text-slate-500 mt-1">{p.sub}</div>}
-      <div className="text-brand-pink font-black text-lg mt-2">{p.price} د.ت</div>
+      <div className="font-black text-brand-ink text-sm leading-snug min-h-[2.4rem]">{p.title}</div>
+      {p.ageRange && <div className="text-xs text-slate-500 mt-1">{p.ageRange}</div>}
+      <div className="text-brand-pink font-black text-lg mt-2">{Number(p.price).toFixed(3)} {p.currency || 'د.ت'}</div>
       <button onClick={() => setAdded(true)} className={`btn mt-2 text-sm w-full ${added ? 'bg-brand-green text-white' : 'btn-pink'}`}>
         {added ? '✓ أُضيف للسلة' : '🛒 إضافة إلى السلة'}
       </button>
@@ -69,6 +42,11 @@ const categories = [
 ];
 
 export default function Store() {
+  const [products, setProducts] = useState<any[]>([]);
+  useEffect(() => { api.get('/products/public').then((r) => setProducts(r.data)).catch(() => {}); }, []);
+  const byCat = (c: string) => products.filter((p) => p.category === c);
+  const books = byCat('BOOK'), posters = byCat('POSTER'), cards = byCat('CARD'), other = byCat('OTHER');
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-12">
       {/* Hero */}
@@ -101,9 +79,11 @@ export default function Store() {
         ))}
       </div>
 
-      <Shelf title="الكتب التعليمية" subtitle="سلسلة متكاملة لتنمية مهارات القراءة والكتابة" items={books} />
-      <Shelf title="المعلقات التعليمية" subtitle="معلقات عالية الجودة لتعليم الحروف والقراءة بطريقة ممتعة" items={posters} />
-      <Shelf title="البطاقات التعليمية" subtitle="مجموعة بطاقات ملونة وممتعة لتعلم الحروف والكلمات" items={cards} />
+      {products.length === 0 && <div className="card text-center text-slate-400 py-10">جاري تحميل المنتجات…</div>}
+      {books.length > 0 && <Shelf title="الكتب التعليمية" subtitle="سلسلة متكاملة لتنمية مهارات القراءة والكتابة" items={books} />}
+      {posters.length > 0 && <Shelf title="المعلقات التعليمية" subtitle="معلقات عالية الجودة لتعليم الحروف والقراءة بطريقة ممتعة" items={posters} />}
+      {cards.length > 0 && <Shelf title="البطاقات التعليمية" subtitle="مجموعة بطاقات ملونة وممتعة لتعلم الحروف والكلمات" items={cards} />}
+      {other.length > 0 && <Shelf title="منتجات أخرى" items={other} />}
 
       {/* trust bar */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">

@@ -13,6 +13,7 @@ import { ParentModule } from './parent/parent.module';
 import { ProgressModule } from './progress/progress.module';
 import { StudentModule } from './student/student.module';
 import { GamesModule } from './games/games.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { GamesModule } from './games/games.module';
     ProgressModule,
     StudentModule,
     GamesModule,
+    ProductsModule,
   ],
 })
 export class AppModule {}
