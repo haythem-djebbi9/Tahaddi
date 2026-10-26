@@ -55,6 +55,14 @@ export class GamesController {
     return this.games.remove(id);
   }
 
+  // Student: generate an age-appropriate educational game by theme (via Gemini)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.STUDENT)
+  @Post('kids')
+  genForKid(@CurrentUser() user: AuthUser, @Body() body: { theme: string; type?: GameType; count?: number }) {
+    return this.games.generateKidsGame(user.id, body.theme, body.type || 'QUIZ', body.count || 5);
+  }
+
   // Student plays & submits
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.STUDENT)

@@ -37,6 +37,16 @@ export default function StudentHome() {
         <div className="text-6xl">🚀</div>
       </div>
 
+      {/* AI games banner */}
+      <button onClick={() => nav('/learn/games')}
+        className="w-full text-right card bg-gradient-to-l from-brand-purple to-brand-pink text-white mb-6 flex items-center justify-between hover:-translate-y-0.5 transition">
+        <div>
+          <div className="text-xl font-black">🤖 ألعابي الذكية</div>
+          <div className="text-sm opacity-90 mt-1">اختر موضوعاً وسيصنع لك الذكاء الاصطناعي لعبة ممتعة مناسبة لعمرك!</div>
+        </div>
+        <div className="text-4xl">🎮</div>
+      </button>
+
       {/* My courses */}
       <h2 className="text-xl font-black text-brand-ink mb-3">دوراتي</h2>
       {data.myCourses.length === 0 ? (

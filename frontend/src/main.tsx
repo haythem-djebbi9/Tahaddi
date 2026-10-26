@@ -30,6 +30,7 @@ import ParentDashboard from './pages/parent/ParentDashboard';
 import ChildOverview from './pages/parent/ChildOverview';
 
 import StudentHome from './pages/student/StudentHome';
+import StudentGames from './pages/student/StudentGames';
 import CourseView from './pages/student/CourseView';
 import LessonView from './pages/student/LessonView';
 
@@ -72,6 +73,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
           <Route element={<ProtectedRoute roles={['STUDENT']} />}>
             <Route path="/learn" element={<StudentHome />} />
+            <Route path="/learn/games" element={<StudentGames />} />
             <Route path="/learn/courses/:id" element={<CourseView />} />
             <Route path="/learn/lessons/:id" element={<LessonView />} />
           </Route>

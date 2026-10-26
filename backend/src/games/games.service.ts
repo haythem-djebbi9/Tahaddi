@@ -66,6 +66,49 @@ export class GamesService {
     return this.games.save(game);
   }
 
+  /** Kid-facing: generate an age-appropriate educational game for a student. */
+  async generateKidsGame(studentId: string, theme: string, type: GameType = 'QUIZ', count = 5) {
+    const student = await this.users.findById(studentId);
+    const age = student?.age || 7;
+    const content = await this.buildKidsContent(theme, age, type, count);
+    const game = this.games.create({
+      title: `${this.typeLabel(type)} - ${theme}`,
+      type,
+      prompt: theme,
+      content,
+      aiGenerated: this.gemini.enabled,
+      rewardPoints: 25,
+    });
+    return this.games.save(game);
+  }
+
+  private ageBand(age: number) {
+    if (age <= 5) return 'سهل جداً: حروف وأرقام بسيطة حتى 10، كلمات من مقطعين، صور وألوان';
+    if (age <= 7) return 'سهل: كلمات قصيرة، جمع وطرح بسيط حتى 20، حيوانات وأشكال';
+    if (age <= 9) return 'متوسط: فهم جمل قصيرة، ضرب بسيط، معلومات عامة ممتعة';
+    return 'متقدم: استيعاب أعمق، تفكير منطقي، معلومات علمية مناسبة للعمر';
+  }
+
+  private async buildKidsContent(theme: string, age: number, type: GameType, count: number) {
+    if (this.gemini.enabled) {
+      try {
+        let shape = type === 'MATCH'
+          ? `{"pairs":[{"left":"عنصر","right":"المقابل"}]}  (عدد الأزواج: ${count})`
+          : `{"questions":[{"q":"سؤال","options":["أ","ب","ج","د"],"answerIndex":0,"explain":"شرح لطيف ومشجّع"}]}  (عدد الأسئلة: ${count})`;
+        const prompt = `أنت مصمم ألعاب تعليمية للأطفال العرب. صمّم لعبة تعليمية ممتعة وآمنة تماماً للأطفال.
+الطفل عمره ${age} سنوات. مستوى الصعوبة: ${this.ageBand(age)}.
+الموضوع التعليمي: "${theme}".
+المحتوى بالعربية الفصحى المبسّطة، إيجابي ومحفّز، بلا أي محتوى مخيف أو غير مناسب.
+اجعل الأسئلة واضحة ومناسبة تماماً لعمر ${age} سنوات، مع شرح قصير مشجّع لكل إجابة.
+أعِد JSON فقط بهذا الشكل بالضبط: ${shape}`;
+        return await this.gemini.generateJSON(prompt);
+      } catch {
+        // fall through to template
+      }
+    }
+    return this.template(type, count, theme);
+  }
+
   private typeLabel(t: GameType) {
     return { QUIZ: 'اختبار', MATCH: 'توصيل', MEMORY: 'ذاكرة', ORDER: 'ترتيب' }[t] || 'لعبة';
   }
