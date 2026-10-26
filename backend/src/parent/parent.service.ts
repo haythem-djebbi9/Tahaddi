@@ -25,16 +25,35 @@ export class ParentService {
     return rest;
   }
 
-  /** Parent creates a child account and is auto-linked. Returns login credentials. */
+  private slugifyUser(s: string) {
+    return (s || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9؀-ۿ]+/g, '')
+      .slice(0, 20);
+  }
+
+  /** Parent creates a child account (sets its username + password) and is auto-linked. */
   async createChild(parentId: string, dto: CreateChildDto) {
     const linkCode = await this.usersService.generateLinkCode();
-    const email = `${linkCode.toLowerCase().replace('-', '')}@tahaddi.kids`;
+
+    // Username the child will use to log in: parent's choice, else derived from name.
+    let username = this.slugifyUser(dto.username || dto.fullName) || linkCode.toLowerCase().replace('-', '');
+    if (await this.usersService.findByUsername(username)) {
+      username = `${username}${Math.floor(10 + Math.random() * 89)}`;
+    }
+    const email = `${username}@tahaddi.kids`;
+    if (await this.usersService.findByEmail(email)) {
+      throw new BadRequestException('اسم المستخدم مستخدم بالفعل، اختر اسماً آخر');
+    }
+
     const rawPassword = dto.password || 'tahaddi123';
     const hash = await bcrypt.hash(rawPassword, 10);
 
     const child = await this.users.save(
       this.users.create({
         email,
+        username,
         password: hash,
         fullName: dto.fullName,
         role: Role.STUDENT,
@@ -48,7 +67,7 @@ export class ParentService {
 
     return {
       child: this.sanitize(child),
-      credentials: { email, password: rawPassword, linkCode },
+      credentials: { username, email, password: rawPassword, linkCode },
     };
   }
 

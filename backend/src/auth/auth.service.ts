@@ -43,7 +43,7 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.users.findByEmail(dto.email);
+    const user = await this.users.findByLogin(dto.email);
     if (!user) throw new UnauthorizedException('بيانات الدخول غير صحيحة');
     const ok = await bcrypt.compare(dto.password, user.password);
     if (!ok) throw new UnauthorizedException('بيانات الدخول غير صحيحة');

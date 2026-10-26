@@ -108,15 +108,16 @@ function Field({ label, children }: { label: string; children: any }) {
 }
 
 function LessonsManager({ course, reload }: { course: any; reload: () => void }) {
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
+  const [form, setForm] = useState({ title: '', content: '', videoUrl: '', durationMin: 10, points: 15 });
   const [busy, setBusy] = useState(false);
+  const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
 
   const addLesson = async (e: React.FormEvent) => {
     e.preventDefault(); setBusy(true);
     try {
-      await api.post(`/courses/${course.id}/lessons`, { title, content, durationMin: 10, points: 15 });
-      setTitle(''); setContent(''); reload();
+      await api.post(`/courses/${course.id}/lessons`, form);
+      setForm({ title: '', content: '', videoUrl: '', durationMin: 10, points: 15 });
+      reload();
     } finally { setBusy(false); }
   };
 
@@ -124,9 +125,18 @@ function LessonsManager({ course, reload }: { course: any; reload: () => void })
     <div className="grid lg:grid-cols-3 gap-6">
       <form onSubmit={addLesson} className="card space-y-3 h-fit">
         <h3 className="font-black text-brand-ink">+ درس جديد</h3>
-        <input className="input" placeholder="عنوان الدرس" value={title} onChange={(e) => setTitle(e.target.value)} required />
-        <textarea className="input" rows={5} placeholder="محتوى الدرس (يُستخدم أيضاً لتوليد الألعاب الذكية وتحليل GEO)" value={content} onChange={(e) => setContent(e.target.value)} />
+        <input className="input" placeholder="عنوان الدرس" value={form.title} onChange={(e) => set('title', e.target.value)} required />
+        <textarea className="input" rows={4} placeholder="محتوى الدرس (يُستخدم أيضاً لتوليد الاختبار الذكي وتحليل GEO)" value={form.content} onChange={(e) => set('content', e.target.value)} />
+        <div>
+          <label className="label">🎬 رابط الفيديو (YouTube/Vimeo embed)</label>
+          <input className="input" placeholder="https://www.youtube.com/embed/..." value={form.videoUrl} onChange={(e) => set('videoUrl', e.target.value)} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div><label className="label">المدة (دقيقة)</label><input type="number" className="input" value={form.durationMin} onChange={(e) => set('durationMin', +e.target.value)} /></div>
+          <div><label className="label">النقاط</label><input type="number" className="input" value={form.points} onChange={(e) => set('points', +e.target.value)} /></div>
+        </div>
         <button disabled={busy} className="btn-blue w-full">{busy ? '…' : 'إضافة الدرس'}</button>
+        <p className="text-xs text-slate-400">بعد الإضافة: ارفع ملفات PDF وولّد اختباراً ذكياً داخل بطاقة الدرس.</p>
       </form>
 
       <div className="lg:col-span-2 space-y-4">
@@ -144,9 +154,17 @@ function LessonCard({ lesson, index, reload }: { lesson: any; index: number; rel
   const [uploading, setUploading] = useState(false);
   const [games, setGames] = useState<any[]>([]);
   const [genBusy, setGenBusy] = useState('');
+  const [video, setVideo] = useState(lesson.videoUrl || '');
+  const [videoSaved, setVideoSaved] = useState(false);
+  const [preview, setPreview] = useState<any>(null);
 
   const loadGames = () => api.get(`/games/lesson/${lesson.id}`).then((r) => setGames(r.data));
   useEffect(() => { loadGames(); }, [lesson.id]);
+
+  const saveVideo = async () => {
+    await api.put(`/courses/lessons/${lesson.id}`, { videoUrl: video });
+    setVideoSaved(true); setTimeout(() => setVideoSaved(false), 2000); reload();
+  };
 
   const upload = async (file: File) => {
     setUploading(true);
@@ -181,13 +199,26 @@ function LessonCard({ lesson, index, reload }: { lesson: any; index: number; rel
             <p className="text-sm text-slate-500 line-clamp-2">{lesson.content}</p>
           </div>
         </div>
-        <button onClick={delLesson} className="text-red-400 hover:text-red-600 text-sm">حذف</button>
+        <div className="flex items-center gap-2">
+          <span className="text-[11px] text-slate-400">⏱️ {lesson.durationMin}د • ⭐ {lesson.points}</span>
+          <button onClick={delLesson} className="text-red-400 hover:text-red-600 text-sm">حذف</button>
+        </div>
+      </div>
+
+      {/* Video */}
+      <div className="bg-rose-50 rounded-2xl p-3">
+        <div className="font-bold text-sm text-slate-600 mb-2">🎬 الفيديو</div>
+        <div className="flex gap-2">
+          <input className="input py-2 text-sm flex-1" placeholder="رابط embed للفيديو" value={video} onChange={(e) => setVideo(e.target.value)} />
+          <button onClick={saveVideo} className="btn-pink text-xs py-2 px-3">{videoSaved ? '✓' : 'حفظ'}</button>
+        </div>
+        {lesson.videoUrl && <div className="text-xs text-brand-green mt-1">✓ يوجد فيديو مرتبط بالدرس</div>}
       </div>
 
       {/* Materials */}
       <div className="bg-slate-50 rounded-2xl p-3">
         <div className="flex items-center justify-between mb-2">
-          <div className="font-bold text-sm text-slate-600">📄 الملفات (PDF / صور)</div>
+          <div className="font-bold text-sm text-slate-600">📄 ملفات PDF / صور</div>
           <button onClick={() => fileRef.current?.click()} disabled={uploading} className="btn-ghost text-xs py-1.5 px-3">
             {uploading ? 'يرفع…' : '+ رفع ملف'}
           </button>
@@ -207,13 +238,13 @@ function LessonCard({ lesson, index, reload }: { lesson: any; index: number; rel
         </div>
       </div>
 
-      {/* Games */}
+      {/* Quiz (AI) */}
       <div className="bg-blue-50 rounded-2xl p-3">
         <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-          <div className="font-bold text-sm text-slate-600">🎮 الألعاب الذكية</div>
+          <div className="font-bold text-sm text-slate-600">🎯 الاختبار الذكي (Gemini)</div>
           <div className="flex gap-1">
             <button onClick={() => genGame('QUIZ')} disabled={!!genBusy} className="btn-blue text-xs py-1.5 px-3">
-              {genBusy === 'QUIZ' ? '✨…' : '+ اختبار AI'}
+              {genBusy === 'QUIZ' ? '✨ يولّد…' : '✨ توليد اختبار'}
             </button>
             <button onClick={() => genGame('MATCH')} disabled={!!genBusy} className="btn-ghost text-xs py-1.5 px-3">
               {genBusy === 'MATCH' ? '✨…' : '+ توصيل'}
@@ -221,15 +252,46 @@ function LessonCard({ lesson, index, reload }: { lesson: any; index: number; rel
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {games.length === 0 && <span className="text-xs text-slate-400">لا ألعاب بعد</span>}
+          {games.length === 0 && <span className="text-xs text-slate-400">لا يوجد اختبار بعد — ولّد واحداً من محتوى الدرس.</span>}
           {games.map((g) => (
             <div key={g.id} className="chip bg-white border border-slate-200 text-xs gap-2">
-              🎯 {g.title.slice(0, 26)} {g.content?._fallback && <span className="text-amber-500" title="نموذج افتراضي — أضف مفتاح Gemini">⚠︎</span>}
+              <button onClick={() => setPreview(g)} className="hover:text-brand-blue">
+                {g.type === 'QUIZ' ? '🎯' : '🔗'} {g.title.slice(0, 24)}
+                {g.type === 'QUIZ' && g.content?.questions ? ` (${g.content.questions.length})` : ''}
+                {g.content?._fallback && <span className="text-amber-500" title="نموذج افتراضي — أضف مفتاح Gemini"> ⚠︎</span>}
+              </button>
               <button onClick={() => delGame(g.id)} className="text-red-400">✕</button>
             </div>
           ))}
         </div>
       </div>
+
+      {preview && (
+        <div className="fixed inset-0 bg-black/40 grid place-items-center z-50 p-4" onClick={() => setPreview(null)}>
+          <div className="card w-full max-w-lg max-h-[80vh] overflow-auto scrollbar-thin" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-black text-brand-ink">معاينة: {preview.title}</h3>
+              <button onClick={() => setPreview(null)} className="text-slate-400 text-xl">✕</button>
+            </div>
+            {preview.type === 'QUIZ' && (preview.content?.questions || []).map((q: any, i: number) => (
+              <div key={i} className="bg-slate-50 rounded-xl p-3 mb-2 text-sm">
+                <div className="font-bold text-brand-ink">{i + 1}. {q.q}</div>
+                <ul className="mt-1 space-y-0.5">
+                  {q.options.map((o: string, oi: number) => (
+                    <li key={oi} className={oi === q.answerIndex ? 'text-brand-green font-bold' : 'text-slate-600'}>
+                      {oi === q.answerIndex ? '✓' : '○'} {o}
+                    </li>
+                  ))}
+                </ul>
+                {q.explain && <div className="text-xs text-slate-400 mt-1">💡 {q.explain}</div>}
+              </div>
+            ))}
+            {preview.type === 'MATCH' && (preview.content?.pairs || []).map((p: any, i: number) => (
+              <div key={i} className="chip bg-slate-50 w-full justify-between text-sm mb-1"><span>{p.left}</span><span>← {p.right}</span></div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

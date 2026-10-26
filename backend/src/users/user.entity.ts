@@ -11,6 +11,10 @@ export class User {
   @Column({ unique: true })
   email: string;
 
+  // Simple login name (used mainly by children: set by their parent).
+  @Column({ nullable: true, unique: true })
+  username: string;
+
   @Column({ select: false })
   password: string;
 

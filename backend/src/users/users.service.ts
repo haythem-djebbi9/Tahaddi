@@ -22,6 +22,20 @@ export class UsersService {
       .getOne();
   }
 
+  // Login by email OR username (children log in with a simple username).
+  findByLogin(login: string) {
+    const v = (login || '').trim();
+    return this.repo
+      .createQueryBuilder('u')
+      .addSelect('u.password')
+      .where('LOWER(u.email) = LOWER(:v) OR LOWER(u.username) = LOWER(:v)', { v })
+      .getOne();
+  }
+
+  findByUsername(username: string) {
+    return this.repo.findOne({ where: { username } });
+  }
+
   findByLinkCode(code: string) {
     return this.repo.findOne({ where: { linkCode: code } });
   }

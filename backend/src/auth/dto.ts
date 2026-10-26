@@ -23,7 +23,8 @@ export class RegisterDto {
 }
 
 export class LoginDto {
-  @IsEmail()
+  // Accepts email OR username (children log in with a simple username).
+  @IsString()
   email: string;
 
   @IsString()
@@ -31,6 +32,7 @@ export class LoginDto {
 }
 
 // A parent creates a child account directly (and gets auto-linked).
+// The parent sets the child's own username + password.
 export class CreateChildDto {
   @IsString()
   fullName: string;
@@ -46,5 +48,11 @@ export class CreateChildDto {
 
   @IsString()
   @IsOptional()
+  @MinLength(3)
+  username?: string;
+
+  @IsString()
+  @IsOptional()
+  @MinLength(4)
   password?: string;
 }

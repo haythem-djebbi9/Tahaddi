@@ -38,8 +38,9 @@ export default function Login() {
         <form onSubmit={submit} className="card space-y-4">
           {err && <div className="bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold">{err}</div>}
           <div>
-            <label className="label">البريد الإلكتروني</label>
-            <input className="input" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <label className="label">البريد الإلكتروني أو اسم المستخدم</label>
+            <input className="input" value={email} onChange={(e) => setEmail(e.target.value)} required
+              placeholder="email@... أو اسم المستخدم للطفل" />
           </div>
           <div>
             <label className="label">كلمة المرور</label>

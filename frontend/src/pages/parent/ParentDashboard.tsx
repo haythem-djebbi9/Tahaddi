@@ -9,7 +9,7 @@ export default function ParentDashboard() {
   const [mode, setMode] = useState<'none' | 'create' | 'link'>('none');
   const [created, setCreated] = useState<any>(null);
   const [linkCode, setLinkCode] = useState('');
-  const [child, setChild] = useState({ fullName: '', age: 7, password: '' });
+  const [child, setChild] = useState({ fullName: '', age: 7, username: '', password: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -21,7 +21,7 @@ export default function ParentDashboard() {
     try {
       const { data } = await api.post('/parent/children', child);
       setCreated(data.credentials);
-      setChild({ fullName: '', age: 7, password: '' });
+      setChild({ fullName: '', age: 7, username: '', password: '' });
       load();
     } catch (e: any) { setErr(e?.response?.data?.message || 'خطأ'); }
     finally { setBusy(false); }
@@ -78,10 +78,12 @@ export default function ParentDashboard() {
               <h3 className="text-xl font-black text-brand-ink">تم إنشاء حساب الطفل!</h3>
               <p className="text-sm text-slate-500">احفظ بيانات دخول الطفل:</p>
               <div className="bg-slate-50 rounded-2xl p-4 text-right space-y-1 text-sm">
-                <div><b>البريد:</b> {created.email}</div>
-                <div><b>كلمة المرور:</b> {created.password}</div>
+                <div><b>اسم المستخدم:</b> <span className="font-mono text-brand-pink">{created.username}</span></div>
+                <div><b>كلمة المرور:</b> <span className="font-mono text-brand-pink">{created.password}</span></div>
+                <div><b>البريد (بديل للدخول):</b> {created.email}</div>
                 <div><b>رمز الطالب:</b> {created.linkCode}</div>
               </div>
+              <p className="text-xs text-slate-500">يسجّل طفلك الدخول باسم المستخدم وكلمة المرور أعلاه.</p>
               <button onClick={() => setMode('none')} className="btn-pink w-full">تم</button>
             </div>
           ) : (
@@ -90,8 +92,15 @@ export default function ParentDashboard() {
               {err && <div className="bg-red-50 text-red-600 rounded-xl p-2 text-sm">{err}</div>}
               <div><label className="label">اسم الطفل</label><input className="input" value={child.fullName} onChange={(e) => setChild({ ...child, fullName: e.target.value })} required /></div>
               <div><label className="label">العمر</label><input type="number" min={3} max={18} className="input" value={child.age} onChange={(e) => setChild({ ...child, age: +e.target.value })} /></div>
-              <div><label className="label">كلمة مرور الطفل (اختياري)</label><input className="input" placeholder="tahaddi123" value={child.password} onChange={(e) => setChild({ ...child, password: e.target.value })} /></div>
-              <button disabled={busy} className="btn-pink w-full">{busy ? '…' : 'إنشاء الحساب'}</button>
+              <div>
+                <label className="label">اسم مستخدم الطفل (للدخول)</label>
+                <input className="input" placeholder="مثال: sami" value={child.username}
+                  onChange={(e) => setChild({ ...child, username: e.target.value.replace(/\s/g, '') })} required minLength={3} />
+                <p className="text-xs text-slate-400 mt-1">إن تركته فارغاً سنولّده من اسم الطفل.</p>
+              </div>
+              <div><label className="label">كلمة مرور الطفل</label><input className="input" placeholder="4 أحرف على الأقل" value={child.password} onChange={(e) => setChild({ ...child, password: e.target.value })} required minLength={4} /></div>
+              <p className="text-xs text-slate-500 bg-blue-50 rounded-xl p-2">🔐 أنت تحدّد اسم المستخدم وكلمة المرور لطفلك — احفظهما لتسجيل دخوله.</p>
+              <button disabled={busy} className="btn-pink w-full">{busy ? '…' : 'إنشاء حساب الطفل'}</button>
             </form>
           )}
         </Modal>
