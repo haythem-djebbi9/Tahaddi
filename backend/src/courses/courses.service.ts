@@ -26,6 +26,20 @@ export class CoursesService {
       .slice(0, 60) || 'course-' + Date.now();
   }
 
+  // Ensure the slug is unique (append -2, -3, … on collision).
+  private async uniqueSlug(base: string, excludeId?: string): Promise<string> {
+    const root = this.slugify(base);
+    let slug = root;
+    let n = 1;
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const existing = await this.courses.findOne({ where: { slug } });
+      if (!existing || existing.id === excludeId) return slug;
+      n += 1;
+      slug = `${root}-${n}`.slice(0, 60);
+    }
+  }
+
   private async combinedContent(courseId: string, fallback = '') {
     const ls = await this.lessons.find({ where: { courseId } });
     const text = ls.map((l) => `${l.title}. ${l.content}`).join('\n');
@@ -47,13 +61,19 @@ export class CoursesService {
     course.seoScore = report.seo.score;
     course.geoScore = report.geo.score;
     course.seoReport = report;
-    return this.courses.save(course);
+    // Update only the SEO columns — avoid cascading the eager lessons relation.
+    await this.courses.update(course.id, {
+      seoScore: report.seo.score,
+      geoScore: report.geo.score,
+      seoReport: report,
+    } as any);
+    return course;
   }
 
   async create(dto: CreateCourseDto, teacherId: string) {
     const course = this.courses.create({
       ...dto,
-      slug: dto.slug ? this.slugify(dto.slug) : this.slugify(dto.title),
+      slug: await this.uniqueSlug(dto.slug || dto.title),
       keywords: dto.keywords || [],
       teacherId,
     });
@@ -67,7 +87,7 @@ export class CoursesService {
       throw new ForbiddenException('لا يمكنك تعديل دورة ليست لك');
     }
     Object.assign(course, dto);
-    if (dto.slug) course.slug = this.slugify(dto.slug);
+    if (dto.slug) course.slug = await this.uniqueSlug(dto.slug, id);
     const saved = await this.courses.save(course);
     return this.rescoreSeo(saved);
   }

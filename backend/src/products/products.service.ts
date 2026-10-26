@@ -19,6 +19,17 @@ export class ProductsService {
       .slice(0, 60) || 'product-' + Date.now();
   }
 
+  private async uniqueSlug(base: string, excludeId?: string): Promise<string> {
+    const root = this.slugify(base);
+    let slug = root; let n = 1;
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+      const existing = await this.repo.findOne({ where: { slug } });
+      if (!existing || existing.id === excludeId) return slug;
+      n += 1; slug = `${root}-${n}`.slice(0, 60);
+    }
+  }
+
   async rescoreSeo(p: Product) {
     const report = this.seo.analyze({
       title: p.title,
@@ -54,7 +65,7 @@ export class ProductsService {
   async create(dto: Partial<Product>) {
     const p = this.repo.create({
       ...dto,
-      slug: dto.slug ? this.slugify(dto.slug) : this.slugify(dto.title || ''),
+      slug: await this.uniqueSlug(dto.slug || dto.title || ''),
       keywords: dto.keywords || [],
     });
     const saved = await this.repo.save(p);
@@ -64,7 +75,7 @@ export class ProductsService {
   async update(id: string, dto: Partial<Product>) {
     const p = await this.findOne(id);
     Object.assign(p, dto);
-    if (dto.slug) p.slug = this.slugify(dto.slug);
+    if (dto.slug) p.slug = await this.uniqueSlug(dto.slug, id);
     const saved = await this.repo.save(p);
     return this.rescoreSeo(saved);
   }

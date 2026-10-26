@@ -8,7 +8,6 @@ export default function CourseEditor() {
   const { id } = useParams();
   const nav = useNavigate();
   const [course, setCourse] = useState<any>(null);
-  const [tab, setTab] = useState<'info' | 'lessons'>('info');
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -45,19 +44,19 @@ export default function CourseEditor() {
   return (
     <DashboardShell title="تحرير الدورة" accent="blue"
       right={<button onClick={() => nav('/teacher')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← الدورات</button>}>
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
         <div>
           <h1 className="text-2xl font-black text-brand-ink">{course.title}</h1>
-          <div className="text-sm text-slate-500">{PROGRAM_LABELS[course.program]} • SEO {course.seoScore} • GEO {course.geoScore}</div>
+          <div className="text-sm text-slate-500">{PROGRAM_LABELS[course.program]} • SEO {course.seoScore} • GEO {course.geoScore} • {course.lessons?.length || 0} دروس</div>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => setTab('info')} className={`px-4 py-2 rounded-full text-sm font-bold ${tab === 'info' ? 'bg-brand-blue text-white' : 'bg-slate-100'}`}>معلومات + SEO</button>
-          <button onClick={() => setTab('lessons')} className={`px-4 py-2 rounded-full text-sm font-bold ${tab === 'lessons' ? 'bg-brand-blue text-white' : 'bg-slate-100'}`}>الدروس ({course.lessons?.length || 0})</button>
+        <div className="flex gap-2 text-sm">
+          <a href="#lessons" className="px-4 py-2 rounded-full font-bold bg-brand-blue text-white">↓ إدارة الدروس ({course.lessons?.length || 0})</a>
         </div>
       </div>
 
-      {tab === 'info' ? (
-        <div className="grid lg:grid-cols-3 gap-6">
+      {/* ===== 1) معلومات الدورة + SEO ===== */}
+      <h2 className="text-lg font-black text-brand-ink mb-3">① معلومات الدورة و SEO</h2>
+      <div className="grid lg:grid-cols-3 gap-6 mb-10">
           <div className="lg:col-span-2 card space-y-4">
             {msg && <div className="bg-green-50 text-green-700 rounded-xl p-3 text-sm font-bold">{msg}</div>}
             <Field label="عنوان الدورة"><input className="input" value={course.title} onChange={(e) => set('title', e.target.value)} /></Field>
@@ -96,9 +95,15 @@ export default function CourseEditor() {
             }} />
           </div>
         </div>
-      ) : (
+
+      {/* ===== 2) الدروس: فيديو + PDF + اختبار ===== */}
+      <div id="lessons" className="border-t pt-6">
+        <div className="flex items-center justify-between mb-1 flex-wrap gap-2">
+          <h2 className="text-lg font-black text-brand-ink">② الدروس (فيديو + PDF + اختبار)</h2>
+          <span className="text-xs text-slate-400">أضف درساً من النموذج، ثم ارفع PDF وولّد اختباراً ذكياً داخل كل درس.</span>
+        </div>
         <LessonsManager course={course} reload={load} />
-      )}
+      </div>
     </DashboardShell>
   );
 }
