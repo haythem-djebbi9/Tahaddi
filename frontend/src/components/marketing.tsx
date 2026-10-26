@@ -11,14 +11,18 @@ export function SectionHeader({ title, subtitle, light }: { title: string; subti
   );
 }
 
-// Hero illustration: real brand artwork when `src` is given, else the mascot fallback.
+// Hero illustration: real brand artwork as a full scene with playful circles (template look).
 export function HeroArt({ src, alt = 'Tahaddi', size = 200 }: { src?: string; alt?: string; size?: number }) {
   if (src) {
     return (
       <div className="relative">
-        <div className="absolute -inset-3 bg-gradient-to-tr from-pink-200 to-blue-200 rounded-[2.5rem] rotate-2 opacity-40" />
-        <img src={src} alt={alt} loading="lazy"
-          className="relative w-full rounded-[2.2rem] shadow-card object-cover"
+        {/* playful solid circles like the template */}
+        <div className="absolute -top-5 -right-4 w-20 h-20 rounded-full bg-brand-pink/80 z-0" />
+        <div className="absolute -bottom-6 -left-5 w-28 h-28 rounded-full bg-sky-400/70 z-0" />
+        <div className="absolute top-1/2 -left-7 w-12 h-12 rounded-full bg-amber-300 z-0" />
+        <div className="absolute -top-3 left-10 w-10 h-10 rounded-full bg-purple-400/70 z-0" />
+        <img src={src} alt={alt} loading="eager"
+          className="relative z-10 w-full rounded-[2.2rem] shadow-card object-cover"
           style={{ objectPosition: 'left center' }} />
       </div>
     );
@@ -30,6 +34,18 @@ export function HeroArt({ src, alt = 'Tahaddi', size = 200 }: { src?: string; al
         <Mascot size={size} />
       </div>
     </div>
+  );
+}
+
+// Big decorative circles for hero sections (scattered like the template).
+export function HeroBlobs() {
+  return (
+    <>
+      <div className="pointer-events-none absolute -top-10 right-24 w-32 h-32 rounded-full bg-pink-300/40 z-0" />
+      <div className="pointer-events-none absolute top-24 -left-12 w-40 h-40 rounded-full bg-sky-300/40 z-0" />
+      <div className="pointer-events-none absolute bottom-6 left-1/3 w-20 h-20 rounded-full bg-amber-300/40 z-0" />
+      <div className="pointer-events-none absolute -bottom-8 right-10 w-28 h-28 rounded-full bg-purple-300/40 z-0" />
+    </>
   );
 }
 
