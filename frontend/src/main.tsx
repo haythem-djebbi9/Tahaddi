@@ -25,6 +25,7 @@ import Register from './pages/public/Register';
 import TeacherDashboard from './pages/teacher/TeacherDashboard';
 import CourseEditor from './pages/teacher/CourseEditor';
 import AdminStore from './pages/admin/AdminStore';
+import AdminDashboard from './pages/admin/AdminDashboard';
 
 import ParentDashboard from './pages/parent/ParentDashboard';
 import ChildOverview from './pages/parent/ChildOverview';
@@ -63,6 +64,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           </Route>
 
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
+            <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/store" element={<AdminStore />} />
           </Route>
 

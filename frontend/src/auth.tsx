@@ -76,7 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export const useAuth = () => useContext(Ctx);
 
 export const homeFor = (role?: string) =>
-  role === 'TEACHER' || role === 'ADMIN' ? '/teacher'
+  role === 'ADMIN' ? '/admin'
+  : role === 'TEACHER' ? '/teacher'
   : role === 'PARENT' ? '/parent'
   : role === 'STUDENT' ? '/learn'
   : '/';

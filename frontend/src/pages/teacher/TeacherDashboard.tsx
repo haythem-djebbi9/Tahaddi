@@ -8,6 +8,7 @@ export default function TeacherDashboard() {
   const nav = useNavigate();
   const { user } = useAuth();
   const [courses, setCourses] = useState<any[]>([]);
+  const [filter, setFilter] = useState('');
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ title: '', program: 'INTELLIGENCE', ageMin: 4, ageMax: 8 });
   const [busy, setBusy] = useState(false);
@@ -38,12 +39,22 @@ export default function TeacherDashboard() {
         <Stat label="متوسط GEO" value={avg('geoScore')} emoji="🤖" />
       </div>
 
-      <h2 className="text-xl font-black text-brand-ink mb-4">الدورات</h2>
+      <div className="flex items-center justify-between mb-4 flex-wrap gap-2">
+        <h2 className="text-xl font-black text-brand-ink">الدورات حسب الفئة</h2>
+        <div className="flex flex-wrap gap-2">
+          <FilterChip active={filter === ''} onClick={() => setFilter('')}>الكل ({courses.length})</FilterChip>
+          {Object.keys(PROGRAM_LABELS).map((p) => (
+            <FilterChip key={p} active={filter === p} onClick={() => setFilter(p)}>
+              {PROGRAM_LABELS[p]} ({courses.filter((c) => c.program === p).length})
+            </FilterChip>
+          ))}
+        </div>
+      </div>
       {courses.length === 0 ? (
-        <div className="card text-center text-slate-400 py-12">لا توجد دورات بعد. أنشئ دورتك الأولى!</div>
+        <div className="card text-center text-slate-400 py-12">لا توجد دورات بعد. أنشئ دورتك الأولى بالزر أعلى الصفحة!</div>
       ) : (
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {courses.map((c) => (
+          {(filter ? courses.filter((c) => c.program === filter) : courses).map((c) => (
             <button key={c.id} onClick={() => nav(`/teacher/courses/${c.id}`)} className="card text-right hover:-translate-y-1 transition">
               <div className="flex items-center justify-between">
                 <span className={`chip ${PROGRAM_COLORS[c.program]}`}>{PROGRAM_LABELS[c.program]}</span>
@@ -98,5 +109,14 @@ function Stat({ label, value, emoji }: { label: string; value: number; emoji: st
       <div className="text-2xl font-black text-brand-ink">{value}</div>
       <div className="text-xs text-slate-500">{label}</div>
     </div>
+  );
+}
+
+function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: any }) {
+  return (
+    <button onClick={onClick}
+      className={`px-3 py-1.5 rounded-full text-sm font-bold transition ${active ? 'bg-brand-blue text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+      {children}
+    </button>
   );
 }

@@ -1,0 +1,50 @@
+import { Controller, Get, UseGuards } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { RolesGuard } from '../common/roles.guard';
+import { Roles } from '../common/roles.decorator';
+import { Role, Program } from '../common/roles.enum';
+import { User } from '../users/user.entity';
+import { Course } from '../courses/course.entity';
+import { Lesson } from '../courses/lesson.entity';
+import { Enrollment } from '../courses/enrollment.entity';
+import { Product } from '../products/product.entity';
+
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles(Role.ADMIN)
+@Controller('admin')
+export class AdminController {
+  constructor(
+    @InjectRepository(User) private users: Repository<User>,
+    @InjectRepository(Course) private courses: Repository<Course>,
+    @InjectRepository(Lesson) private lessons: Repository<Lesson>,
+    @InjectRepository(Enrollment) private enrollments: Repository<Enrollment>,
+    @InjectRepository(Product) private products: Repository<Product>,
+  ) {}
+
+  @Get('overview')
+  async overview() {
+    const [courses, published, lessons, students, teachers, parents, products, enrollments] =
+      await Promise.all([
+        this.courses.count(),
+        this.courses.count({ where: { published: true } }),
+        this.lessons.count(),
+        this.users.count({ where: { role: Role.STUDENT } }),
+        this.users.count({ where: { role: Role.TEACHER } }),
+        this.users.count({ where: { role: Role.PARENT } }),
+        this.products.count(),
+        this.enrollments.count(),
+      ]);
+
+    const byProgram: Record<string, number> = {};
+    for (const p of Object.values(Program)) {
+      byProgram[p] = await this.courses.count({ where: { program: p as Program } });
+    }
+
+    return {
+      courses, published, drafts: courses - published, lessons,
+      students, teachers, parents, products, enrollments, byProgram,
+    };
+  }
+}
