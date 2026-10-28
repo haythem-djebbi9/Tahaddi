@@ -1,17 +1,25 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { api } from '../api';
 
-export function GamePlayer({ game, onFinish }: { game: any; onFinish?: (pts: number) => void }) {
+export function GamePlayer({ game, onFinish }: {
+  game: any;
+  onFinish?: (pts: number, result: { score: number; maxScore: number; percent: number; earnedPoints: number }) => void;
+}) {
   const [answers, setAnswers] = useState<any>({});
   const [result, setResult] = useState<any>(null);
   const [busy, setBusy] = useState(false);
+  // Shuffle match choices once per game, not on every render.
+  const shuffledRights = useMemo(
+    () => [...(game.content?.pairs || []).map((p: any) => p.right)].sort(() => Math.random() - 0.5),
+    [game.id],
+  );
 
   const submit = async (payload: any) => {
     setBusy(true);
     try {
       const { data } = await api.post(`/games/${game.id}/submit`, { answers: payload });
       setResult(data);
-      onFinish?.(data.earnedPoints);
+      onFinish?.(data.earnedPoints, data);
     } finally { setBusy(false); }
   };
 
@@ -41,7 +49,7 @@ export function GamePlayer({ game, onFinish }: { game: any; onFinish?: (pts: num
             <div className="font-black text-brand-ink mb-2">{i + 1}. {q.q}</div>
             <div className="grid sm:grid-cols-2 gap-2">
               {q.options.map((opt: string, oi: number) => (
-                <button key={oi} onClick={() => setAnswers({ ...answers, [i]: oi })}
+                <button key={oi} onClick={() => setAnswers((a: any) => ({ ...a, [i]: oi }))}
                   className={`text-right rounded-xl px-3 py-2 text-sm font-bold border-2 transition ${
                     answers[i] === oi ? 'border-brand-pink bg-pink-50' : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}>
@@ -61,7 +69,7 @@ export function GamePlayer({ game, onFinish }: { game: any; onFinish?: (pts: num
   // MATCH
   if (game.type === 'MATCH') {
     const pairs = game.content?.pairs || [];
-    const rights = [...pairs.map((p: any) => p.right)].sort(() => Math.random() - 0.5);
+    const rights = shuffledRights;
     const allAnswered = pairs.length > 0 && pairs.every((_: any, i: number) => answers[i]);
     return (
       <div className="space-y-3">
@@ -70,7 +78,7 @@ export function GamePlayer({ game, onFinish }: { game: any; onFinish?: (pts: num
           <div key={i} className="flex items-center gap-3">
             <span className="chip bg-brand-purple text-white min-w-[64px] justify-center">{p.left}</span>
             <span>←</span>
-            <select className="input flex-1" value={answers[i] || ''} onChange={(e) => setAnswers({ ...answers, [i]: e.target.value })}>
+            <select className="input flex-1" value={answers[i] || ''} onChange={(e) => { const v = e.target.value; setAnswers((a: any) => ({ ...a, [i]: v })); }}>
               <option value="">اختر…</option>
               {rights.map((r: string, ri: number) => <option key={ri} value={r}>{r}</option>)}
             </select>

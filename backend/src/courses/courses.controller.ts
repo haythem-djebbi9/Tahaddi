@@ -128,6 +128,23 @@ export class CoursesController {
     });
   }
 
+  // ---------- Lesson video upload (MP4 / WebM) ----------
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.TEACHER, Role.ADMIN)
+  @Post('lessons/:lessonId/video')
+  @UseInterceptors(FileInterceptor('file', {
+    storage,
+    limits: { fileSize: 500 * 1024 * 1024 },
+    fileFilter: (_req, file, cb) => {
+      const ok = /^video\//.test(file.mimetype);
+      cb(ok ? null : new BadRequestException('يسمح برفع ملفات الفيديو فقط (MP4, WebM)'), ok);
+    },
+  }))
+  uploadVideo(@Param('lessonId') lessonId: string, @UploadedFile() file: Express.Multer.File) {
+    if (!file) throw new BadRequestException('لم يتم رفع أي فيديو');
+    return this.courses.updateLesson(lessonId, { videoUrl: `/uploads/${file.filename}` });
+  }
+
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.TEACHER, Role.ADMIN)
   @Post('lessons/:lessonId/materials/link')

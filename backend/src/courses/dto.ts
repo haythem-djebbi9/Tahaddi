@@ -64,4 +64,7 @@ export class CreateLessonDto {
 
   @IsInt() @IsOptional()
   points?: number;
+
+  @IsString() @IsOptional()
+  section?: string;
 }

@@ -113,7 +113,11 @@ function Field({ label, children }: { label: string; children: any }) {
 }
 
 function LessonsManager({ course, reload }: { course: any; reload: () => void }) {
-  const [form, setForm] = useState({ title: '', content: '', videoUrl: '', durationMin: 10, points: 15 });
+  const lessons = [...(course.lessons || [])].sort((a: any, b: any) => a.order - b.order);
+  const lastSection = lessons.length ? lessons[lessons.length - 1].section || '' : '';
+  const sectionNames: string[] = Array.from(new Set(lessons.map((l: any) => l.section).filter(Boolean)));
+  const blank = { title: '', content: '', videoUrl: '', durationMin: 10, points: 15, section: lastSection };
+  const [form, setForm] = useState(blank);
   const [busy, setBusy] = useState(false);
   const set = (k: string, v: any) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -121,20 +125,37 @@ function LessonsManager({ course, reload }: { course: any; reload: () => void })
     e.preventDefault(); setBusy(true);
     try {
       await api.post(`/courses/${course.id}/lessons`, form);
-      setForm({ title: '', content: '', videoUrl: '', durationMin: 10, points: 15 });
+      setForm({ ...blank, section: form.section });
       reload();
     } finally { setBusy(false); }
   };
 
+  // Reorder by swapping with the neighbour, then renumber 0..n-1.
+  const move = async (i: number, dir: -1 | 1) => {
+    const j = i + dir;
+    if (j < 0 || j >= lessons.length) return;
+    const arr = [...lessons];
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    await Promise.all(arr.map((l: any, k: number) => (l.order !== k ? api.put(`/courses/lessons/${l.id}`, { order: k }) : null)));
+    reload();
+  };
+
   return (
     <div className="grid lg:grid-cols-3 gap-6">
-      <form onSubmit={addLesson} className="card space-y-3 h-fit">
+      <form onSubmit={addLesson} className="card space-y-3 h-fit lg:sticky lg:top-4">
         <h3 className="font-black text-brand-ink">+ درس جديد</h3>
-        <input className="input" placeholder="عنوان الدرس" value={form.title} onChange={(e) => set('title', e.target.value)} required />
-        <textarea className="input" rows={4} placeholder="محتوى الدرس (يُستخدم أيضاً لتوليد الاختبار الذكي وتحليل GEO)" value={form.content} onChange={(e) => set('content', e.target.value)} />
         <div>
-          <label className="label">🎬 رابط الفيديو (YouTube/Vimeo embed)</label>
-          <input className="input" placeholder="https://www.youtube.com/embed/..." value={form.videoUrl} onChange={(e) => set('videoUrl', e.target.value)} />
+          <label className="label">📂 الوحدة / الفصل</label>
+          <input className="input" list="section-names" placeholder="مثال: الوحدة الأولى: الحروف" value={form.section} onChange={(e) => set('section', e.target.value)} />
+          <datalist id="section-names">{sectionNames.map((s) => <option key={s} value={s} />)}</datalist>
+          <p className="text-[11px] text-slate-400 mt-1">الدروس تُجمّع حسب الوحدة في صفحة الطالب.</p>
+        </div>
+        <input className="input" placeholder="عنوان الدرس" value={form.title} onChange={(e) => set('title', e.target.value)} required />
+        <textarea className="input" rows={4} placeholder="شرح الدرس (يُستخدم أيضاً لتوليد الاختبار الذكي وتحليل GEO)" value={form.content} onChange={(e) => set('content', e.target.value)} />
+        <div>
+          <label className="label">🎬 رابط الفيديو (YouTube أو Vimeo — الرابط العادي يكفي)</label>
+          <input className="input" placeholder="https://www.youtube.com/watch?v=..." value={form.videoUrl} onChange={(e) => set('videoUrl', e.target.value)} />
+          <p className="text-[11px] text-slate-400 mt-1">أو ارفع ملف فيديو (MP4) من بطاقة الدرس بعد إضافته.</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div><label className="label">المدة (دقيقة)</label><input type="number" className="input" value={form.durationMin} onChange={(e) => set('durationMin', +e.target.value)} /></div>
@@ -145,17 +166,28 @@ function LessonsManager({ course, reload }: { course: any; reload: () => void })
       </form>
 
       <div className="lg:col-span-2 space-y-4">
-        {(course.lessons || []).length === 0 && <div className="card text-slate-400 text-center py-8">لا دروس بعد.</div>}
-        {(course.lessons || []).map((l: any, i: number) => (
-          <LessonCard key={l.id} lesson={l} index={i} reload={reload} />
+        {lessons.length === 0 && <div className="card text-slate-400 text-center py-8">لا دروس بعد.</div>}
+        {lessons.map((l: any, i: number) => (
+          <div key={l.id}>
+            {(i === 0 || (lessons[i - 1].section || '') !== (l.section || '')) && (
+              <div className="text-sm font-black text-brand-purple mb-2 mt-2">📂 {l.section || 'دروس بدون وحدة'}</div>
+            )}
+            <LessonCard lesson={l} index={i} reload={reload}
+              onUp={i > 0 ? () => move(i, -1) : undefined}
+              onDown={i < lessons.length - 1 ? () => move(i, 1) : undefined} />
+          </div>
         ))}
       </div>
     </div>
   );
 }
 
-function LessonCard({ lesson, index, reload }: { lesson: any; index: number; reload: () => void }) {
+function LessonCard({ lesson, index, reload, onUp, onDown }: {
+  lesson: any; index: number; reload: () => void; onUp?: () => void; onDown?: () => void;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const [videoPct, setVideoPct] = useState<number | null>(null);
   const [uploading, setUploading] = useState(false);
   const [games, setGames] = useState<any[]>([]);
   const [genBusy, setGenBusy] = useState('');
@@ -169,6 +201,22 @@ function LessonCard({ lesson, index, reload }: { lesson: any; index: number; rel
   const saveVideo = async () => {
     await api.put(`/courses/lessons/${lesson.id}`, { videoUrl: video });
     setVideoSaved(true); setTimeout(() => setVideoSaved(false), 2000); reload();
+  };
+
+  const uploadVideo = async (file: File) => {
+    setVideoPct(0);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const { data } = await api.post(`/courses/lessons/${lesson.id}/video`, fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        onUploadProgress: (e) => e.total && setVideoPct(Math.round((e.loaded / e.total) * 100)),
+      });
+      setVideo(data.videoUrl || '');
+      reload();
+    } catch (e: any) {
+      alert(e?.response?.data?.message || 'تعذّر رفع الفيديو');
+    } finally { setVideoPct(null); }
   };
 
   const upload = async (file: File) => {
@@ -204,17 +252,26 @@ function LessonCard({ lesson, index, reload }: { lesson: any; index: number; rel
             <p className="text-sm text-slate-500 line-clamp-2">{lesson.content}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] text-slate-400">⏱️ {lesson.durationMin}د • ⭐ {lesson.points}</span>
-          <button onClick={delLesson} className="text-red-400 hover:text-red-600 text-sm">حذف</button>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="text-[11px] text-slate-400 ml-1">⏱️ {lesson.durationMin}د • ⭐ {lesson.points}</span>
+          <button onClick={onUp} disabled={!onUp} title="تحريك لأعلى" className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30">↑</button>
+          <button onClick={onDown} disabled={!onDown} title="تحريك لأسفل" className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 disabled:opacity-30">↓</button>
+          <button onClick={delLesson} className="text-red-400 hover:text-red-600 text-sm mr-1">حذف</button>
         </div>
       </div>
 
       {/* Video */}
       <div className="bg-rose-50 rounded-2xl p-3">
-        <div className="font-bold text-sm text-slate-600 mb-2">🎬 الفيديو</div>
+        <div className="flex items-center justify-between mb-2">
+          <div className="font-bold text-sm text-slate-600">🎬 الفيديو</div>
+          <button onClick={() => videoRef.current?.click()} disabled={videoPct !== null} className="btn-ghost text-xs py-1.5 px-3">
+            {videoPct !== null ? `يرفع… ${videoPct}%` : '⬆ رفع ملف فيديو (MP4)'}
+          </button>
+          <input ref={videoRef} type="file" hidden accept="video/mp4,video/webm,video/*"
+            onChange={(e) => e.target.files?.[0] && uploadVideo(e.target.files[0])} />
+        </div>
         <div className="flex gap-2">
-          <input className="input py-2 text-sm flex-1" placeholder="رابط embed للفيديو" value={video} onChange={(e) => setVideo(e.target.value)} />
+          <input className="input py-2 text-sm flex-1" placeholder="أو الصق رابط YouTube / Vimeo" value={video} onChange={(e) => setVideo(e.target.value)} />
           <button onClick={saveVideo} className="btn-pink text-xs py-2 px-3">{videoSaved ? '✓' : 'حفظ'}</button>
         </div>
         {lesson.videoUrl && <div className="text-xs text-brand-green mt-1">✓ يوجد فيديو مرتبط بالدرس</div>}

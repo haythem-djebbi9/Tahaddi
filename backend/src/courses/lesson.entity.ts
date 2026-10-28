@@ -24,6 +24,10 @@ export class Lesson {
   @Column({ type: 'int', default: 0 })
   order: number;
 
+  // Chapter / unit name used to group lessons in the course player.
+  @Column({ default: '' })
+  section: string;
+
   @Column({ type: 'int', default: 10 })
   points: number;
 

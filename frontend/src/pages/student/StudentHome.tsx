@@ -14,7 +14,7 @@ export default function StudentHome() {
 
   const enroll = async (courseId: string) => {
     await api.post('/student/enroll', { courseId });
-    load();
+    nav(`/learn/courses/${courseId}`);
   };
 
   if (!data) return <DashboardShell title="عالمي" accent="purple"><div className="card">تحميل…</div></DashboardShell>;

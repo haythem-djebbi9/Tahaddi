@@ -9,6 +9,11 @@ import { User } from './users/user.entity';
 import { Role, Program } from './common/roles.enum';
 import { Course } from './courses/course.entity';
 import { Lesson } from './courses/lesson.entity';
+import { Material } from './courses/material.entity';
+
+// Short open-licensed demo clips (replace with real lesson videos).
+const BUNNY = 'https://test-videos.co.uk/vids/bigbuckbunny/mp4/h264/720/Big_Buck_Bunny_720_10s_1MB.mp4';
+const FLOWER = 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4';
 import { Enrollment } from './courses/enrollment.entity';
 import { ParentLink } from './parent/parent-link.entity';
 import { CoursesService } from './courses/courses.service';
@@ -22,6 +27,7 @@ async function run() {
   const users = app.get<Repository<User>>(getRepositoryToken(User));
   const courses = app.get<Repository<Course>>(getRepositoryToken(Course));
   const lessons = app.get<Repository<Lesson>>(getRepositoryToken(Lesson));
+  const materials = app.get<Repository<Material>>(getRepositoryToken(Material));
   const enrollments = app.get<Repository<Enrollment>>(getRepositoryToken(Enrollment));
   const links = app.get<Repository<ParentLink>>(getRepositoryToken(ParentLink));
   const coursesService = app.get(CoursesService);
@@ -69,9 +75,9 @@ async function run() {
       metaTitle: 'برنامج تنمية الذكاء والتركيز للأطفال - تحدي',
       metaDescription: 'برنامج تفاعلي ممتع لتنمية ذكاء وتركيز الأطفال من 4 إلى 6 سنوات عبر أنشطة وألعاب مصممة على أسس تربوية حديثة وآمنة.',
       lessons: [
-        { title: 'ما هو التركيز ولماذا هو مهم؟', content: 'نتعرف في هذا الدرس على معنى التركيز وكيف نقوّيه. التركيز هو قدرة الطفل على الانتباه لمهمة واحدة. سنتعلم خطوات بسيطة: 1) نختار مكاناً هادئاً 2) نبدأ بمهمة قصيرة 3) نكافئ أنفسنا. أمثلة وأنشطة ممتعة تساعد على ترسيخ المهارة.', durationMin: 12, points: 15 },
-        { title: 'لعبة الذاكرة البصرية', content: 'كيف نقوّي الذاكرة؟ من خلال ألعاب الذاكرة البصرية. نعرض للطفل صوراً ثم نخفيها ونسأله عنها. هذه الأنشطة تطوّر الذاكرة العاملة والانتباه للتفاصيل عند الأطفال.', durationMin: 10, points: 15 },
-        { title: 'ألغاز منطقية بسيطة', content: 'الألغاز المنطقية تنمّي التفكير. سنحل معاً ألغازاً مناسبة للعمر خطوة بخطوة لتطوير مهارة حل المشكلات.', durationMin: 15, points: 20 },
+        { title: 'ما هو التركيز ولماذا هو مهم؟', content: 'نتعرف في هذا الدرس على معنى التركيز وكيف نقوّيه. التركيز هو قدرة الطفل على الانتباه لمهمة واحدة. سنتعلم خطوات بسيطة: 1) نختار مكاناً هادئاً 2) نبدأ بمهمة قصيرة 3) نكافئ أنفسنا. أمثلة وأنشطة ممتعة تساعد على ترسيخ المهارة.', durationMin: 12, points: 15, section: 'الوحدة الأولى: التركيز والانتباه', videoUrl: FLOWER, pdf: { title: 'ورقة عمل: تمارين التركيز', url: '/assets/docs/worksheet-focus.pdf' } },
+        { title: 'لعبة الذاكرة البصرية', content: 'كيف نقوّي الذاكرة؟ من خلال ألعاب الذاكرة البصرية. نعرض للطفل صوراً ثم نخفيها ونسأله عنها. هذه الأنشطة تطوّر الذاكرة العاملة والانتباه للتفاصيل عند الأطفال.', durationMin: 10, points: 15, section: 'الوحدة الثانية: الذاكرة والتفكير', videoUrl: BUNNY },
+        { title: 'ألغاز منطقية بسيطة', content: 'الألغاز المنطقية تنمّي التفكير. سنحل معاً ألغازاً مناسبة للعمر خطوة بخطوة لتطوير مهارة حل المشكلات.', durationMin: 15, points: 20, section: 'الوحدة الثانية: الذاكرة والتفكير' },
       ],
     },
     {
@@ -83,9 +89,9 @@ async function run() {
       metaTitle: 'برنامج تحدي القراءة للأطفال - أكاديمية تحدي',
       metaDescription: 'رحلة ممتعة لتعليم القراءة والكتابة والفهم للأطفال من 6 إلى 8 سنوات عبر قصص وأنشطة تفاعلية تغرس حب القراءة.',
       lessons: [
-        { title: 'الحروف والأصوات', content: 'ما هي الحروف الهجائية؟ نتعرف على الحروف وأصواتها بطريقة ممتعة. كيف ننطق كل حرف؟ خطوات: 1) نسمع الصوت 2) نكرره 3) نجد كلمة تبدأ به. أنشطة صوتية وبصرية ممتعة.', durationMin: 12, points: 15 },
-        { title: 'قراءة الكلمات القصيرة', content: 'نتعلم دمج الحروف لتكوين كلمات قصيرة مثل: قمر، شمس، بيت. تمارين تدريجية لبناء الطلاقة في القراءة.', durationMin: 14, points: 15 },
-        { title: 'فهم القصة القصيرة', content: 'نقرأ قصة قصيرة ثم نجيب عن أسئلة الفهم: من؟ ماذا؟ أين؟ لماذا؟ لتنمية الفهم القرائي والتفكير.', durationMin: 16, points: 20 },
+        { title: 'الحروف والأصوات', content: 'ما هي الحروف الهجائية؟ نتعرف على الحروف وأصواتها بطريقة ممتعة. كيف ننطق كل حرف؟ خطوات: 1) نسمع الصوت 2) نكرره 3) نجد كلمة تبدأ به. أنشطة صوتية وبصرية ممتعة.', durationMin: 12, points: 15, section: 'الوحدة الأولى: الحروف والكلمات', videoUrl: BUNNY, pdf: { title: 'ورقة عمل: الحروف والأصوات', url: '/assets/docs/worksheet-letters.pdf' } },
+        { title: 'قراءة الكلمات القصيرة', content: 'نتعلم دمج الحروف لتكوين كلمات قصيرة مثل: قمر، شمس، بيت. تمارين تدريجية لبناء الطلاقة في القراءة.', durationMin: 14, points: 15, section: 'الوحدة الأولى: الحروف والكلمات', videoUrl: FLOWER },
+        { title: 'فهم القصة القصيرة', content: 'نقرأ قصة قصيرة ثم نجيب عن أسئلة الفهم: من؟ ماذا؟ أين؟ لماذا؟ لتنمية الفهم القرائي والتفكير.', durationMin: 16, points: 20, section: 'الوحدة الثانية: الفهم والقراءة' },
       ],
     },
     {
@@ -97,8 +103,8 @@ async function run() {
       metaTitle: 'برنامج تحدي الدماغ للأطفال - أكاديمية تحدي',
       metaDescription: 'برنامج تفاعلي لتطوير المهارات العقلية والذهنية للأطفال عبر ألعاب وأنشطة مصممة على أسس تربوية لمستقبل أقوى.',
       lessons: [
-        { title: 'تمارين الرياضة الدماغية', content: 'ما هي الرياضة الدماغية؟ تمارين ذهنية تنشّط الدماغ. نبدأ بتمارين الانتباه ثم الذاكرة ثم المنطق. كل تمرين يستغرق دقائق ويطوّر قدرة عقلية محددة.', durationMin: 12, points: 15 },
-        { title: 'التفكير الإبداعي', content: 'كيف نفكر بإبداع؟ من خلال أنشطة تحفّز الخيال: ماذا لو؟ استخدامات جديدة للأشياء. تنمّي الطلاقة والمرونة الفكرية.', durationMin: 14, points: 20 },
+        { title: 'تمارين الرياضة الدماغية', content: 'ما هي الرياضة الدماغية؟ تمارين ذهنية تنشّط الدماغ. نبدأ بتمارين الانتباه ثم الذاكرة ثم المنطق. كل تمرين يستغرق دقائق ويطوّر قدرة عقلية محددة.', durationMin: 12, points: 15, section: 'الوحدة الأولى: تمارين الدماغ', videoUrl: BUNNY, pdf: { title: 'ورقة عمل: الرياضة الدماغية', url: '/assets/docs/worksheet-brain.pdf' } },
+        { title: 'التفكير الإبداعي', content: 'كيف نفكر بإبداع؟ من خلال أنشطة تحفّز الخيال: ماذا لو؟ استخدامات جديدة للأشياء. تنمّي الطلاقة والمرونة الفكرية.', durationMin: 14, points: 20, section: 'الوحدة الأولى: تمارين الدماغ', videoUrl: FLOWER },
       ],
     },
   ];
@@ -115,8 +121,12 @@ async function run() {
       });
       course = await courses.save(course);
       let order = 0;
-      for (const l of d.lessons) {
-        await lessons.save(lessons.create({ ...l, courseId: course.id, order: order++ }));
+      for (const l of d.lessons as any[]) {
+        const { pdf, ...data } = l;
+        const saved = await lessons.save(lessons.create({ ...data, courseId: course.id, order: order++ } as Partial<Lesson>));
+        if (pdf) {
+          await materials.save(materials.create({ type: 'PDF', title: pdf.title, fileUrl: pdf.url, lessonId: saved.id }));
+        }
       }
       course = await courses.findOne({ where: { id: course.id }, relations: ['lessons'] });
       await coursesService.rescoreSeo(course);
