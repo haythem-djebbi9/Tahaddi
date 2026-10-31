@@ -12,6 +12,7 @@ import { RolesGuard } from '../common/roles.guard';
 import { Roles } from '../common/roles.decorator';
 import { Role } from '../common/roles.enum';
 import { CurrentUser, AuthUser } from '../common/current-user.decorator';
+import { PackagesService } from '../packages/packages.service';
 
 const storage = diskStorage({
   destination: join(process.cwd(), 'uploads'),
@@ -23,7 +24,7 @@ const storage = diskStorage({
 
 @Controller('courses')
 export class CoursesController {
-  constructor(private courses: CoursesService) {}
+  constructor(private courses: CoursesService, private packs: PackagesService) {}
 
   // ---------- Public ----------
   @Get('public')
@@ -68,8 +69,16 @@ export class CoursesController {
   // Single course (teacher editing view — full relations)
   @UseGuards(JwtAuthGuard)
   @Get(':id')
-  one(@Param('id') id: string) {
-    return this.courses.findOne(id);
+  async one(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    const course = await this.courses.findOne(id);
+    // Students without the approved package get an outline only (no videos / files / text).
+    if (user.role === Role.STUDENT && !(await this.packs.canAccessCourse(user.id, id))) {
+      return {
+        ...course, locked: true,
+        lessons: (course.lessons || []).map((l) => ({ ...l, content: '', videoUrl: null, materials: [] })),
+      };
+    }
+    return { ...course, locked: false };
   }
 
   // ---------- Lessons ----------
@@ -96,8 +105,10 @@ export class CoursesController {
 
   @UseGuards(JwtAuthGuard)
   @Get('lessons/:lessonId')
-  getLesson(@Param('lessonId') lessonId: string) {
-    return this.courses.getLesson(lessonId);
+  async getLesson(@Param('lessonId') lessonId: string, @CurrentUser() user: AuthUser) {
+    const lesson = await this.courses.getLesson(lessonId);
+    if (lesson && user.role === Role.STUDENT) await this.packs.assertCourseAccess(user.id, lesson.courseId);
+    return lesson;
   }
 
   // ---------- Materials (PDF upload) ----------

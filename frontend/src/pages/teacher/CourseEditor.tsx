@@ -11,8 +11,10 @@ export default function CourseEditor() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
 
+  const [subjects, setSubjects] = useState<any[]>([]);
   const load = () => api.get(`/courses/${id}`).then((r) => setCourse(r.data));
   useEffect(() => { load(); }, [id]);
+  useEffect(() => { api.get('/packages/subjects').then((r) => setSubjects(r.data)).catch(() => {}); }, []);
 
   if (!course) return <DashboardShell title="تحرير الدورة" accent="blue"><div className="card">تحميل…</div></DashboardShell>;
 
@@ -23,7 +25,7 @@ export default function CourseEditor() {
     try {
       const payload = {
         title: course.title, slug: course.slug, description: course.description,
-        program: course.program, ageMin: course.ageMin, ageMax: course.ageMax, level: course.level,
+        program: course.program, ageMin: course.ageMin, ageMax: course.ageMax, level: course.level, subjectId: course.subjectId || undefined,
         metaTitle: course.metaTitle, metaDescription: course.metaDescription,
         keywords: course.keywords || [], published: course.published,
       };
@@ -69,6 +71,12 @@ export default function CourseEditor() {
                 </select>
               </Field>
               <Field label="المستوى"><input className="input" value={course.level} onChange={(e) => set('level', e.target.value)} /></Field>
+              <Field label="المادة الدراسية (للباقات)">
+                <select className="input" value={course.subjectId || ''} onChange={(e) => set('subjectId', e.target.value)}>
+                  <option value="">— بدون مادة —</option>
+                  {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+                </select>
+              </Field>
               <Field label="من عمر"><input type="number" className="input" value={course.ageMin} onChange={(e) => set('ageMin', +e.target.value)} /></Field>
               <Field label="إلى عمر"><input type="number" className="input" value={course.ageMax} onChange={(e) => set('ageMax', +e.target.value)} /></Field>
             </div>

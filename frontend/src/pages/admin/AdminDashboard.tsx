@@ -38,19 +38,32 @@ export default function AdminDashboard() {
   return (
     <DashboardShell title="لوحة الإدارة" accent="purple"
       right={<div className="flex gap-2">
+        <button onClick={() => nav('/admin/packages')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">📦 الباقات والمواد</button>
         <button onClick={() => nav('/admin/store')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🛒 المتجر</button>
         <button onClick={() => setOpen(true)} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>
       </div>}>
 
+      {ov?.pendingRequests > 0 && (
+        <button onClick={() => nav('/admin/packages?tab=requests')}
+          className="w-full card mb-6 bg-gradient-to-l from-amber-100 to-pink-100 flex items-center justify-between text-right hover:-translate-y-0.5 transition">
+          <div>
+            <div className="text-lg font-black text-brand-navy">📥 {ov.pendingRequests} طلب اشتراك في باقة بانتظار موافقتك</div>
+            <div className="text-sm text-slate-600">راجع الطلبات واقبلها لفتح الدورات للطلاب.</div>
+          </div>
+          <span className="btn-pink text-sm">مراجعة الطلبات ←</span>
+        </button>
+      )}
+
       {/* Overview */}
       <h2 className="text-lg font-black text-brand-ink mb-3">نظرة عامة</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-7 gap-3 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 mb-8">
         <Stat emoji="📚" value={ov?.courses} label="الدورات" />
         <Stat emoji="🌍" value={ov?.published} label="منشورة" />
         <Stat emoji="📝" value={ov?.drafts} label="مسودات" />
         <Stat emoji="🎬" value={ov?.lessons} label="الدروس" />
         <Stat emoji="🧒" value={ov?.students} label="الطلاب" />
         <Stat emoji="👨‍👩‍👧" value={ov?.parents} label="الأولياء" />
+        <Stat emoji="📦" value={ov?.packages} label="الباقات" />
         <Stat emoji="🛒" value={ov?.products} label="منتجات المتجر" />
       </div>
 

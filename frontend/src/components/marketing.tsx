@@ -168,12 +168,14 @@ export function CtaBanner({
   title, subtitle, to = '/register', label = 'ابدأ رحلة طفلك الآن ←',
 }: { title: string; subtitle?: string; to?: string; label?: string }) {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-sky-50">
-      {/* template art: mascot+star on the left, castle on the right, grass at the bottom */}
+    <section className="relative overflow-hidden bg-[#cdeefc]">
+      {/* template art: mascot+star on the left, castle on the right; inner edges faded into the sky */}
       <img src="/assets/home/cta-left.png" alt="" aria-hidden
-        className="hidden md:block absolute bottom-0 left-0 h-full max-w-[34%] object-cover object-right-bottom" />
+        className="hidden md:block absolute bottom-0 left-0 h-full max-w-[36%] object-cover object-right-bottom"
+        style={{ WebkitMaskImage: 'linear-gradient(to left, transparent, #000 22%)', maskImage: 'linear-gradient(to left, transparent, #000 22%)' }} />
       <img src="/assets/home/cta-right.png" alt="" aria-hidden
-        className="hidden md:block absolute bottom-0 right-0 h-full max-w-[34%] object-cover object-left-bottom" />
+        className="hidden md:block absolute bottom-0 right-0 h-full max-w-[36%] object-cover object-left-bottom"
+        style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' }} />
       <div className="relative z-10 mx-auto max-w-xl px-6 py-14 md:py-16 text-center">
         <h2 className="text-2xl md:text-4xl font-black text-brand-navy drop-shadow-[0_2px_0_rgba(255,255,255,0.8)]">{title}</h2>
         {subtitle && <p className="mt-2 text-slate-700 font-medium">{subtitle}</p>}

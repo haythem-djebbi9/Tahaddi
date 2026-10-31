@@ -3,14 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS, PROGRAM_COLORS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { useAuth } from '../../auth';
+import { SubjectIcon, StatusBadge, colorOf } from '../../components/PackageUi';
 
 export default function StudentHome() {
   const nav = useNavigate();
   const { user } = useAuth();
   const [data, setData] = useState<any>(null);
+  const [packs, setPacks] = useState<any[]>([]);
 
   const load = () => api.get('/student/home').then((r) => setData(r.data));
-  useEffect(() => { load(); }, []);
+  useEffect(() => { load(); api.get('/packages/mine').then((r) => setPacks(r.data)).catch(() => {}); }, []);
 
   const enroll = async (courseId: string) => {
     await api.post('/student/enroll', { courseId });
@@ -47,6 +49,37 @@ export default function StudentHome() {
         <div className="text-4xl">🎮</div>
       </button>
 
+      {/* My packages */}
+      <div className="flex items-center justify-between mb-3">
+        <h2 className="text-xl font-black text-brand-ink">📦 باقاتي</h2>
+        <button onClick={() => nav('/packages')} className="text-sm font-bold text-brand-pink">تصفح كل الباقات ←</button>
+      </div>
+      {packs.length === 0 ? (
+        <button onClick={() => nav('/packages')} className="w-full card text-center text-slate-500 py-6 mb-8 hover:-translate-y-0.5 transition">
+          لا توجد باقات بعد — اختر باقة مادة (العربية، الرياضيات، الإيقاظ العلمي…) واطلبها، وتُفعَّل بعد موافقة الإدارة ←
+        </button>
+      ) : (
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          {packs.map((r: any) => {
+            const c = colorOf(r.package?.subject?.color);
+            const first = r.package?.courses?.[0];
+            return (
+              <div key={r.id} className={`rounded-3xl border ${c.border} ${c.bg} p-4 flex items-center gap-3`}>
+                <div className="bg-white rounded-2xl p-1.5 shadow-sm"><SubjectIcon icon={r.package?.subject?.icon} size={40} /></div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-black text-brand-navy text-sm truncate">{r.package?.title}</div>
+                  <div className="text-xs text-slate-500">{r.package?.grade} • {r.package?.courseCount} دورة</div>
+                  <div className="mt-1"><StatusBadge status={r.status} /></div>
+                </div>
+                {r.status === 'APPROVED' && first && (
+                  <button onClick={() => nav(`/learn/courses/${first.id}`)} className="btn bg-brand-green text-white text-xs py-2 px-3">تعلّم ←</button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       {/* My courses */}
       <h2 className="text-xl font-black text-brand-ink mb-3">دوراتي</h2>
       {data.myCourses.length === 0 ? (
@@ -76,7 +109,11 @@ export default function StudentHome() {
                 <span className={`chip ${PROGRAM_COLORS[c.program]}`}>{PROGRAM_LABELS[c.program]}</span>
                 <h3 className="font-black text-brand-ink mt-2">{c.title}</h3>
                 <p className="text-xs text-slate-500 mt-1 line-clamp-2">{c.metaDescription || c.description}</p>
-                <button onClick={() => enroll(c.id)} className="btn-pink w-full mt-3 text-sm">ابدأ الآن ←</button>
+                {c.locked ? (
+                  <button onClick={() => nav('/packages')} className="btn bg-amber-100 text-amber-700 w-full mt-3 text-sm">🔒 ضمن باقة — اطلبها ←</button>
+                ) : (
+                  <button onClick={() => enroll(c.id)} className="btn-pink w-full mt-3 text-sm">ابدأ الآن ←</button>
+                )}
               </div>
             ))}
           </div>

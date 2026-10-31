@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
+import { SubjectIcon, StatusBadge, colorOf, REQUESTER } from '../../components/PackageUi';
 
 export default function ChildOverview() {
   const { id } = useParams();
   const nav = useNavigate();
   const [data, setData] = useState<any>(null);
+  const [packs, setPacks] = useState<any[]>([]);
 
-  useEffect(() => { api.get(`/parent/children/${id}`).then((r) => setData(r.data)); }, [id]);
+  useEffect(() => {
+    api.get(`/parent/children/${id}`).then((r) => setData(r.data));
+    api.get(`/packages/child/${id}`).then((r) => setPacks(r.data)).catch(() => {});
+  }, [id]);
 
   if (!data) return <DashboardShell title="تقرير الطفل" accent="pink"><div className="card">تحميل…</div></DashboardShell>;
   const { student, stats, perCourse, recentActivity } = data;
@@ -68,6 +73,32 @@ export default function ChildOverview() {
               ))}
           </div>
         </div>
+      </div>
+      <div className="card mt-6">
+        <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+          <h3 className="font-black text-brand-ink">📦 باقات المواد</h3>
+          <button onClick={() => nav(`/packages?child=${id}`)} className="btn-pink text-sm py-2">+ طلب باقة لطفلي</button>
+        </div>
+        {packs.length === 0 ? (
+          <p className="text-sm text-slate-400">لا توجد باقات بعد. اطلب باقة مادة لطفلك، وتُفعَّل بعد موافقة الإدارة.</p>
+        ) : (
+          <div className="grid md:grid-cols-2 gap-3">
+            {packs.map((r) => {
+              const c = colorOf(r.package?.subject?.color);
+              return (
+                <div key={r.id} className={`rounded-2xl border ${c.border} ${c.bg} p-3 flex items-center gap-3`}>
+                  <div className="bg-white rounded-xl p-1"><SubjectIcon icon={r.package?.subject?.icon} size={36} /></div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-black text-sm text-brand-navy truncate">{r.package?.title}</div>
+                    <div className="text-xs text-slate-500">طلبها: {REQUESTER[r.requestedByRole] || '—'} • {new Date(r.createdAt).toLocaleDateString('ar-TN')}</div>
+                    {r.note && <div className="text-xs text-slate-500 mt-0.5">ملاحظة الإدارة: {r.note}</div>}
+                  </div>
+                  <StatusBadge status={r.status} />
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </DashboardShell>
   );

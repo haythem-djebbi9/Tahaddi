@@ -16,6 +16,7 @@ import StudentJourney from './pages/public/StudentJourney';
 import ForParents from './pages/public/ForParents';
 import ForTeachers from './pages/public/ForTeachers';
 import FAQ from './pages/public/FAQ';
+import Packages from './pages/public/Packages';
 import Store from './pages/public/Store';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
@@ -26,6 +27,7 @@ import TeacherDashboard from './pages/teacher/TeacherDashboard';
 import CourseEditor from './pages/teacher/CourseEditor';
 import AdminStore from './pages/admin/AdminStore';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AdminPackages from './pages/admin/AdminPackages';
 
 import ParentDashboard from './pages/parent/ParentDashboard';
 import ChildOverview from './pages/parent/ChildOverview';
@@ -51,6 +53,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/for-parents" element={<ForParents />} />
             <Route path="/for-teachers" element={<ForTeachers />} />
             <Route path="/faq" element={<FAQ />} />
+            <Route path="/packages" element={<Packages />} />
             <Route path="/store" element={<Store />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
@@ -66,6 +69,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/store" element={<AdminStore />} />
+            <Route path="/admin/packages" element={<AdminPackages />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['PARENT', 'ADMIN']} />}>

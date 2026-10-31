@@ -32,6 +32,9 @@ export class CreateCourseDto {
   published?: boolean;
 
   @IsString() @IsOptional()
+  subjectId?: string;
+
+  @IsString() @IsOptional()
   metaTitle?: string;
 
   @IsString() @IsOptional()

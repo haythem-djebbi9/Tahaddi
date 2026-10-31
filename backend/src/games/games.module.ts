@@ -7,9 +7,10 @@ import { Course } from '../courses/course.entity';
 import { GamesService } from './games.service';
 import { GamesController } from './games.controller';
 import { UsersModule } from '../users/users.module';
+import { PackagesModule } from '../packages/packages.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Game, GameAttempt, Lesson, Course]), UsersModule],
+  imports: [TypeOrmModule.forFeature([Game, GameAttempt, Lesson, Course]), UsersModule, PackagesModule],
   providers: [GamesService],
   controllers: [GamesController],
 })

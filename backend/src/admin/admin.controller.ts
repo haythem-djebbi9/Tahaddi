@@ -10,6 +10,8 @@ import { Course } from '../courses/course.entity';
 import { Lesson } from '../courses/lesson.entity';
 import { Enrollment } from '../courses/enrollment.entity';
 import { Product } from '../products/product.entity';
+import { PackageRequest } from '../packages/package-request.entity';
+import { LearningPackage } from '../packages/learning-package.entity';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
@@ -21,11 +23,13 @@ export class AdminController {
     @InjectRepository(Lesson) private lessons: Repository<Lesson>,
     @InjectRepository(Enrollment) private enrollments: Repository<Enrollment>,
     @InjectRepository(Product) private products: Repository<Product>,
+    @InjectRepository(PackageRequest) private requests: Repository<PackageRequest>,
+    @InjectRepository(LearningPackage) private packs: Repository<LearningPackage>,
   ) {}
 
   @Get('overview')
   async overview() {
-    const [courses, published, lessons, students, teachers, parents, products, enrollments] =
+    const [courses, published, lessons, students, teachers, parents, products, enrollments, packages, pendingRequests] =
       await Promise.all([
         this.courses.count(),
         this.courses.count({ where: { published: true } }),
@@ -35,6 +39,8 @@ export class AdminController {
         this.users.count({ where: { role: Role.PARENT } }),
         this.products.count(),
         this.enrollments.count(),
+        this.packs.count(),
+        this.requests.count({ where: { status: 'PENDING' } }),
       ]);
 
     const byProgram: Record<string, number> = {};
@@ -44,7 +50,7 @@ export class AdminController {
 
     return {
       courses, published, drafts: courses - published, lessons,
-      students, teachers, parents, products, enrollments, byProgram,
+      students, teachers, parents, products, enrollments, byProgram, packages, pendingRequests,
     };
   }
 }

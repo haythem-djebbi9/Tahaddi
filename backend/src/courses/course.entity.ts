@@ -38,6 +38,10 @@ export class Course {
   @Column({ default: false })
   published: boolean;
 
+  // Optional school subject (المادة) this course belongs to.
+  @Column({ nullable: true })
+  subjectId: string;
+
   // ---- SEO / GEO ----
   @Column({ default: '' })
   metaTitle: string;

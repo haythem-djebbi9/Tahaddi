@@ -6,14 +6,22 @@ import { Roles } from '../common/roles.decorator';
 import { Role } from '../common/roles.enum';
 import { CurrentUser, AuthUser } from '../common/current-user.decorator';
 import { GameType } from './game.entity';
+import { PackagesService } from '../packages/packages.service';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Lesson } from '../courses/lesson.entity';
 
 @Controller('games')
 export class GamesController {
-  constructor(private games: GamesService) {}
+  constructor(private games: GamesService, private packs: PackagesService, @InjectRepository(Lesson) private lessons: Repository<Lesson>) {}
 
   @UseGuards(JwtAuthGuard)
   @Get('lesson/:lessonId')
-  byLesson(@Param('lessonId') lessonId: string) {
+  async byLesson(@Param('lessonId') lessonId: string, @CurrentUser() user: AuthUser) {
+    if (user.role === Role.STUDENT) {
+      const lesson = await this.lessons.findOne({ where: { id: lessonId } });
+      if (lesson && !(await this.packs.canAccessCourse(user.id, lesson.courseId))) return [];
+    }
     return this.games.listForLesson(lessonId);
   }
 

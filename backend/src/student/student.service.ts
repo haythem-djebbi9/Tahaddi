@@ -4,6 +4,7 @@ import { Repository, Not, In } from 'typeorm';
 import { Enrollment } from '../courses/enrollment.entity';
 import { Course } from '../courses/course.entity';
 import { ProgressService } from '../progress/progress.service';
+import { PackagesService } from '../packages/packages.service';
 
 @Injectable()
 export class StudentService {
@@ -11,9 +12,11 @@ export class StudentService {
     @InjectRepository(Enrollment) private enrollments: Repository<Enrollment>,
     @InjectRepository(Course) private courses: Repository<Course>,
     private progress: ProgressService,
+    private packs: PackagesService,
   ) {}
 
   async enroll(studentId: string, courseId: string) {
+    await this.packs.assertCourseAccess(studentId, courseId);
     const course = await this.courses.findOne({ where: { id: courseId } });
     if (!course) throw new BadRequestException('الدورة غير موجودة');
     const existing = await this.enrollments.findOne({ where: { studentId, courseId } });
@@ -48,6 +51,9 @@ export class StudentService {
       take: 6,
       order: { createdAt: 'DESC' },
     });
-    return { summary, myCourses: mine, recommended };
+    const withLock = await Promise.all(recommended.map(async (c) => ({
+      ...c, locked: !(await this.packs.canAccessCourse(studentId, c.id)),
+    })));
+    return { summary, myCourses: mine, recommended: withLock };
   }
 }

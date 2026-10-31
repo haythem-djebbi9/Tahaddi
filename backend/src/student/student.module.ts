@@ -5,9 +5,10 @@ import { Course } from '../courses/course.entity';
 import { StudentService } from './student.service';
 import { StudentController } from './student.controller';
 import { ProgressModule } from '../progress/progress.module';
+import { PackagesModule } from '../packages/packages.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Enrollment, Course]), ProgressModule],
+  imports: [TypeOrmModule.forFeature([Enrollment, Course]), ProgressModule, PackagesModule],
   providers: [StudentService],
   controllers: [StudentController],
 })

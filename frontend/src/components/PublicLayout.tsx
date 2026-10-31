@@ -16,6 +16,7 @@ const programLinks = [
 
 const mainLinks = [
   { to: '/', label: 'الرئيسية' },
+  { to: '/packages', label: 'الباقات' },
   { to: '/platform', label: 'المنصة التعليمية' },
   { to: '/student-journey', label: 'رحلة التلميذ' },
   { to: '/for-parents', label: 'للأولياء' },

@@ -75,7 +75,7 @@ export default function CoursePlayer() {
 
   // Reset per-lesson state whenever the current lesson changes.
   useEffect(() => {
-    if (!lesson) return;
+    if (!lesson || course?.locked) return;
     setWatched(0);
     autoDone.current = false;
     startedAt.current = Date.now();
@@ -151,7 +151,26 @@ export default function CoursePlayer() {
         </div>
       </header>
 
-      {lessons.length === 0 ? (
+      {course.locked ? (
+        <div className="max-w-3xl mx-auto px-4 py-10">
+          <div className="card text-center bg-gradient-to-b from-amber-50 to-white">
+            <div className="text-6xl">🔒</div>
+            <h1 className="text-2xl font-black text-brand-navy mt-3">هذه الدورة ضمن باقة مادة</h1>
+            <p className="text-slate-600 mt-2">اطلب الباقة (أو اطلب من وليّ أمرك ذلك)، وستُفتح الدروس فور موافقة الإدارة.</p>
+            <button onClick={() => nav('/packages')} className="btn-pink mt-5">📦 اطلب الباقة ←</button>
+          </div>
+          <div className="card mt-6">
+            <div className="font-black text-brand-navy mb-3">محتوى الدورة ({lessons.length} دروس)</div>
+            {lessons.map((l, i) => (
+              <div key={l.id} className="flex items-center gap-3 py-2.5 border-t border-slate-100 text-slate-500">
+                <span className="w-6 h-6 rounded-full border-2 border-slate-300 grid place-items-center text-[11px] font-black">{i + 1}</span>
+                <span className="flex-1 font-bold text-sm">{l.title}</span>
+                <span className="text-xs">🔒 {l.durationMin} د</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : lessons.length === 0 ? (
         <div className="max-w-xl mx-auto mt-16 card text-center text-slate-500">لا توجد دروس في هذه الدورة بعد.</div>
       ) : (
         <div className="max-w-[1500px] mx-auto px-4 py-6 grid lg:grid-cols-[minmax(0,1fr)_370px] gap-6 items-start">

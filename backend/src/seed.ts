@@ -21,6 +21,9 @@ import { GamesService } from './games/games.service';
 import { ProgressService } from './progress/progress.service';
 import { Product } from './products/product.entity';
 import { ProductsService } from './products/products.service';
+import { Subject } from './packages/subject.entity';
+import { LearningPackage } from './packages/learning-package.entity';
+import { PackagesService } from './packages/packages.service';
 
 async function run() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
@@ -155,6 +158,116 @@ async function run() {
     const existingGames = await gamesService.listForLesson(firstCourse.lessons[0].id);
     if (!existingGames.length) {
       await gamesService.generateForLesson(firstCourse.lessons[0].id, 'QUIZ', 4);
+    }
+  }
+
+
+  console.log('🌱 Seeding subjects & packages...');
+  const subjectsRepo = app.get<Repository<Subject>>(getRepositoryToken(Subject));
+  const packagesRepo = app.get<Repository<LearningPackage>>(getRepositoryToken(LearningPackage));
+  const packagesService = app.get(PackagesService);
+
+  const subjectDefs = [
+    { name: 'العربية', icon: 'book', color: 'pink', description: 'القراءة والكتابة والتعبير والقواعد' },
+    { name: 'الرياضيات', icon: 'numbers', color: 'blue', description: 'الأعداد والحساب والهندسة وحل المسائل' },
+    { name: 'الإيقاظ العلمي', icon: 'bulb', color: 'green', description: 'اكتشاف الطبيعة والجسم والتجارب البسيطة' },
+    { name: 'الفرنسية', icon: 'play', color: 'purple', description: 'Lecture, écriture et vocabulaire' },
+    { name: 'الإنجليزية', icon: 'rocket', color: 'sky', description: 'Vocabulary, songs and first sentences' },
+    { name: 'التربية الإسلامية', icon: 'heart', color: 'amber', description: 'القيم والأخلاق والآداب' },
+  ];
+  const subj: Record<string, Subject> = {};
+  let sOrder = 0;
+  for (const d of subjectDefs) {
+    let s = await subjectsRepo.findOne({ where: { name: d.name } });
+    if (!s) s = await subjectsRepo.save(subjectsRepo.create({ ...d, order: sOrder }));
+    subj[d.name] = s;
+    sOrder++;
+  }
+
+  // Subject courses for primary school (created once).
+  const subjectCourses = [
+    {
+      slug: 'math-grade1-numbers', subject: 'الرياضيات', title: 'الرياضيات - السنة الأولى: الأعداد والجمع',
+      description: 'ما هي الأعداد؟ كيف نجمع؟ دورة ممتعة للسنة الأولى ابتدائي لتعلّم الأعداد من 1 إلى 20 والجمع والطرح البسيط عبر أمثلة من الحياة اليومية وأنشطة تفاعلية وألعاب حسابية مناسبة للأطفال من 6 إلى 7 سنوات.',
+      ageMin: 6, ageMax: 7, keywords: ['رياضيات', 'الأعداد', 'الجمع', 'السنة الأولى ابتدائي'],
+      lessons: [
+        { section: 'الوحدة الأولى: الأعداد', title: 'الأعداد من 1 إلى 10', content: 'نتعرف على الأعداد من 1 إلى 10: كيف نكتبها وكيف نعدّ الأشياء من حولنا. نعدّ التفاح والأقلام والنجوم.', videoUrl: BUNNY, durationMin: 10, points: 15 },
+        { section: 'الوحدة الأولى: الأعداد', title: 'الأعداد من 11 إلى 20', content: 'نكمل العدّ حتى 20 ونقارن بين الأعداد: أيهما أكبر؟ أيهما أصغر؟', videoUrl: FLOWER, durationMin: 12, points: 15 },
+        { section: 'الوحدة الثانية: الجمع والطرح', title: 'الجمع البسيط', content: 'ما هو الجمع؟ عندما نضيف أشياء إلى أشياء. 2 + 3 = 5. نتدرّب بأمثلة ممتعة من الحياة اليومية.', durationMin: 12, points: 20 },
+      ],
+    },
+    {
+      slug: 'science-grade2-living', subject: 'الإيقاظ العلمي', title: 'الإيقاظ العلمي - السنة الثانية: النبات والحيوان',
+      description: 'ماذا يحتاج النبات لينمو؟ كيف يعيش الحيوان؟ دورة الإيقاظ العلمي للسنة الثانية ابتدائي تكتشف فيها الطفلة والطفل عالم النبات والحيوان عبر تجارب بسيطة وصور وفيديوهات وأسئلة ممتعة.',
+      ageMin: 7, ageMax: 8, keywords: ['إيقاظ علمي', 'النبات', 'الحيوان', 'السنة الثانية ابتدائي'],
+      lessons: [
+        { section: 'الوحدة الأولى: النبات', title: 'ماذا يحتاج النبات لينمو؟', content: 'النبات يحتاج إلى الماء وضوء الشمس والتربة. نجرّب زراعة بذرة ونراقبها كل يوم.', videoUrl: FLOWER, durationMin: 10, points: 15 },
+        { section: 'الوحدة الثانية: الحيوان', title: 'الحيوانات من حولنا', content: 'نتعرف على الحيوانات الأليفة والبرية: أين تعيش؟ ماذا تأكل؟ كيف تتحرك؟', videoUrl: BUNNY, durationMin: 12, points: 15 },
+        { section: 'الوحدة الثانية: الحيوان', title: 'غذاء الحيوانات', content: 'بعض الحيوانات تأكل النبات وبعضها يأكل اللحم. نصنّف الحيوانات حسب غذائها.', durationMin: 12, points: 20 },
+      ],
+    },
+    {
+      slug: 'french-grade1-sounds', subject: 'الفرنسية', title: 'Le français - 1ère année : les sons et les lettres',
+      description: 'Comment lire les premières lettres ? Un cours de français pour la première année primaire : les voyelles, les premiers sons et les mots simples, avec des vidéos, des activités et des jeux adaptés aux enfants de 6 à 7 ans.',
+      ageMin: 6, ageMax: 7, keywords: ['français', 'les sons', 'lecture', '1ère année'],
+      lessons: [
+        { section: 'Unité 1 : les voyelles', title: 'Les voyelles a, e, i, o, u', content: 'Nous découvrons les voyelles et leurs sons avec des mots simples : ami, île, olive.', videoUrl: BUNNY, durationMin: 10, points: 15 },
+        { section: 'Unité 2 : les premiers mots', title: 'Lire mes premiers mots', content: 'Nous assemblons les lettres pour lire : papa, maman, la lune.', videoUrl: FLOWER, durationMin: 12, points: 20 },
+      ],
+    },
+  ];
+  for (const d of subjectCourses) {
+    let course = await courses.findOne({ where: { slug: d.slug } });
+    if (!course) {
+      course = await courses.save(courses.create({
+        title: d.title, slug: d.slug, description: d.description, program: Program.INTELLIGENCE,
+        ageMin: d.ageMin, ageMax: d.ageMax, keywords: d.keywords, metaTitle: d.title.slice(0, 60),
+        metaDescription: d.description.slice(0, 158), published: true, teacherId: teacher.id,
+        level: 'المستوى الأول', subjectId: subj[d.subject].id,
+      }));
+      let order = 0;
+      for (const l of d.lessons) {
+        const saved = await lessons.save(lessons.create({ ...l, courseId: course.id, order: order++ } as Partial<Lesson>));
+        await gamesService.generateForLesson(saved.id, 'QUIZ', 4).catch(() => null);
+      }
+      course = await courses.findOne({ where: { id: course.id }, relations: ['lessons'] });
+      await coursesService.rescoreSeo(course);
+    }
+  }
+  // the existing reading course belongs to العربية
+  const reading = await courses.findOne({ where: { slug: 'reading-challenge-beginner' } });
+  if (reading && !reading.subjectId) await courses.update(reading.id, { subjectId: subj['العربية'].id });
+
+  const packDefs = [
+    { title: 'باقة العربية - السنة الأولى', subject: 'العربية', grade: 'السنة الأولى ابتدائي', slugs: ['reading-challenge-beginner'],
+      description: 'تعلّم الحروف والأصوات وقراءة الكلمات القصيرة وفهم القصة، مع أوراق عمل واختبارات.' },
+    { title: 'باقة الرياضيات - السنة الأولى', subject: 'الرياضيات', grade: 'السنة الأولى ابتدائي', slugs: ['math-grade1-numbers'],
+      description: 'الأعداد من 1 إلى 20 والجمع والطرح البسيط بأنشطة وألعاب حسابية.' },
+    { title: 'باقة الإيقاظ العلمي - السنة الثانية', subject: 'الإيقاظ العلمي', grade: 'السنة الثانية ابتدائي', slugs: ['science-grade2-living'],
+      description: 'اكتشاف عالم النبات والحيوان بالتجارب والصور والفيديوهات.' },
+    { title: 'باقة الفرنسية - السنة الأولى', subject: 'الفرنسية', grade: 'السنة الأولى ابتدائي', slugs: ['french-grade1-sounds'],
+      description: 'Les voyelles, les premiers sons et la lecture des premiers mots.' },
+  ];
+  const packByTitle: Record<string, LearningPackage> = {};
+  for (const d of packDefs) {
+    let pk = await packagesRepo.findOne({ where: { title: d.title } });
+    if (!pk) {
+      const list = await courses.find({ where: d.slugs.map((slug) => ({ slug })) });
+      pk = await packagesRepo.save(packagesRepo.create({
+        title: d.title, description: d.description, grade: d.grade, subjectId: subj[d.subject].id,
+        published: true, courses: list,
+      }));
+    }
+    packByTitle[d.title] = pk;
+  }
+  // سامي already learns Arabic -> approved; his parent asked for maths -> pending (admin decides).
+  const sami = await users.findOne({ where: { email: 'student@tahaddi.kids' } });
+  if (sami) {
+    const mine = await packagesService.forStudent(sami.id);
+    if (!mine.length) {
+      await packagesService.grant(sami.id, packByTitle['باقة العربية - السنة الأولى'].id, admin.id);
+      await packagesService.request(sami.id, packByTitle['باقة الرياضيات - السنة الأولى'].id,
+        { id: parent.id, role: Role.PARENT }, 'أرجو تفعيل باقة الرياضيات لسامي');
     }
   }
 
