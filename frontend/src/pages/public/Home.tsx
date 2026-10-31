@@ -1,199 +1,210 @@
 import { Link } from 'react-router-dom';
-import { SectionHeader, HeroArt, IconCard, StepsRow, Testimonials, CtaBanner } from '../../components/marketing';
+import {
+  SectionHeader, IconCard, StepsRow, Testimonials, CtaBanner, CheckItem, TrustRow,
+} from '../../components/marketing';
 
+// RTL order as in the template: brain on the right … intelligence on the left.
 const programs = [
-  { to: '/programs/intelligence', title: 'تنمية الذكاء والتركيز', color: 'from-amber-100 to-amber-50', btn: 'btn-yellow', img: '/assets/prog-intelligence.jpg',
-    desc: 'أنشطة وتمارين ممتعة لتنمية الذكاء والتركيز ومجموعة من القدرات والمهارات الأساسية بطريقة تفاعلية.' },
-  { to: '/programs/reading', title: 'تحدي القراءة', color: 'from-pink-100 to-pink-50', btn: 'btn-pink', img: '/assets/prog-reading.jpg',
-    desc: 'رحلة شيقة لإتقان مهارات القراءة والكتابة والفهم بطريقة ممتعة وتفاعلية.' },
-  { to: '/programs/brain', title: 'تحدي الدماغ', color: 'from-blue-100 to-blue-50', btn: 'btn-blue', img: '/assets/prog-brain.jpg',
+  { to: '/programs/brain', pre: 'برنامج', title: 'تحدي الدماغ', img: '/assets/prog-brain.jpg',
+    bg: 'bg-sky-50', title_c: 'text-brand-blue', btn: 'bg-brand-blue hover:bg-blue-600 text-white',
     desc: 'أنشطة وتمارين لتطوير التركيز والذاكرة والتفكير الإبداعي وبناء الثقة بالنفس.' },
+  { to: '/programs/reading', pre: 'برنامج', title: 'تحدي القراءة', img: '/assets/prog-reading.jpg',
+    bg: 'bg-pink-50', title_c: 'text-brand-pink', btn: 'bg-brand-pink hover:bg-pink-600 text-white',
+    desc: 'رحلة شيقة لإتقان مهارات القراءة والكتابة والفهم بطريقة ممتعة وتفاعلية.' },
+  { to: '/programs/intelligence', pre: 'برنامج', title: 'تنمية الذكاء والتركيز', img: '/assets/prog-intelligence.jpg',
+    bg: 'bg-amber-50', title_c: 'text-amber-500', btn: 'bg-amber-400 hover:bg-amber-500 text-white',
+    desc: 'أنشطة وتمارين ممتعة لتنمية الذكاء والتركيز ومجموعة من القدرات والمهارات الأساسية بطريقة تفاعلية.' },
 ];
 
+// RTL order as in the template (first item = rightmost).
 const worldItems = [
-  { emoji: '🎮', title: 'ألعاب', sub: 'تعلم من خلال اللعب' },
-  { emoji: '🎬', title: 'فيديوهات', sub: 'شرح بسيط وجذاب' },
-  { emoji: '📚', title: 'كتب تفاعلية', sub: 'قصص وكتب رقمية' },
-  { emoji: '🧩', title: 'أنشطة', sub: 'متنوعة وتفاعلية' },
-  { emoji: '🏆', title: 'تحديات', sub: 'جمع النقاط والإنجازات' },
-  { emoji: '📊', title: 'متابعة التقدم', sub: 'تقارير وأوسمة واضحة' },
-];
+  { icon: 'chart', title: 'متابعة التقدم', sub: 'تقارير وأوسمة واضحة' },
+  { icon: 'trophy', title: 'تحديات', sub: 'جمع النقاط والإنجازات' },
+  { icon: 'puzzle', title: 'أنشطة', sub: 'متنوعة وتفاعلية' },
+  { icon: 'book', title: 'كتب تفاعلية', sub: 'قصص وكتب رقمية' },
+  { icon: 'play', title: 'فيديوهات', sub: 'شرح بسيط وجذاب' },
+  { icon: 'gamepad', title: 'ألعاب', sub: 'تعلم من خلال اللعب' },
+] as const;
 
 const steps = [
   { n: 1, title: 'التعلم', sub: 'اكتشاف مفاهيم جديدة في بيئة ممتعة' },
   { n: 2, title: 'اللعب', sub: 'التطبيق من خلال الألعاب والأنشطة' },
-  { n: 3, title: 'الممارسة', sub: 'أنشطة وتحديات تفاعلية' },
+  { n: 3, title: 'الممارسة', sub: 'أنشطة وتدريبات تفاعلية' },
   { n: 4, title: 'التحديات', sub: 'إنجاز المهام وجمع النقاط' },
-  { n: 5, title: 'التقدم', sub: 'متابعة المستوى والانتقال لأعلى' },
+  { n: 5, title: 'التقدم', sub: 'متابعة المستوى والانتقال إلى مستويات أعلى' },
 ];
 
 const values = [
-  { emoji: '🌱', title: 'تنمية الذات', color: 'bg-green-50' },
-  { emoji: '🎯', title: 'المثابرة', color: 'bg-amber-50' },
-  { emoji: '🤸', title: 'المرونة', color: 'bg-blue-50' },
-  { emoji: '💗', title: 'التفكير الإيجابي', color: 'bg-pink-50' },
-  { emoji: '🤝', title: 'التسامح', color: 'bg-purple-50' },
-];
+  { icon: 'group', title: 'التسامح', sub: 'احترام الآخرين وتقبل الاختلافات', color: 'bg-violet-50' },
+  { icon: 'heartLg', title: 'التفكير الإيجابي', sub: 'رؤية الجانب المشرق دائماً', color: 'bg-pink-50' },
+  { icon: 'shieldBlue', title: 'المرونة', sub: 'مواجهة التحديات بثقة', color: 'bg-sky-50' },
+  { icon: 'mountain', title: 'المثابرة', sub: 'الاستمرار وعدم اليأس', color: 'bg-amber-50' },
+  { icon: 'plant', title: 'تنمية الذات', sub: 'الإيمان بالقدرات واكتشاف الإمكانات', color: 'bg-emerald-50' },
+] as const;
 
 const storeCats = [
-  { emoji: '📚', title: 'قصص الأطفال' },
-  { emoji: '🗂️', title: 'ملفات تعليمية' },
-  { emoji: '🃏', title: 'بطاقات تعليمية' },
-  { emoji: '✏️', title: 'كراسات الأنشطة' },
-  { emoji: '🎨', title: 'مواد تعليمية أخرى' },
+  { img: '/assets/home/store-stories.jpg', title: 'قصص الأطفال' },
+  { img: '/assets/home/store-files.jpg', title: 'ملفات تعليمية' },
+  { img: '/assets/home/store-cards.jpg', title: 'بطاقات تعليمية' },
+  { img: '/assets/home/store-activity.jpg', title: 'كراسات الأنشطة' },
+  { img: '/assets/home/store-other.jpg', title: 'مواد تعليمية أخرى' },
 ];
 
 const testimonials = [
-  { name: 'أم ليلى', text: 'لاحظت تطوراً كبيراً في مهارات القراءة والثقة بالنفس لدى ابنتي.' },
-  { name: 'أب أحمد', text: 'المنصة ممتعة وسهلة الاستخدام وطفلي يتقدم كل يوم.' },
   { name: 'أم محمد', text: 'محتوى رائع وأنشطة محفّزة، أصبح ابني أكثر تركيزاً وأقل تشتتاً.' },
+  { name: 'أب أحمد', text: 'المنصة ممتعة وسهلة الاستخدام وطفلي يتقدم كل يوم.' },
+  { name: 'أم ليلى', text: 'لاحظت تطوراً كبيراً في مهارات القراءة والثقة بالنفس لدى ابنتي.' },
 ];
 
 export default function Home() {
   return (
     <div className="overflow-hidden">
-      {/* HERO */}
-      <section className="relative bg-gradient-to-b from-sky-50 to-white">
-        <div className="blob bg-pink-200 w-40 h-40 -top-6 right-10" />
-        <div className="blob bg-blue-200 w-28 h-28 top-40 left-6" />
-        <div className="mx-auto max-w-7xl px-4 py-16 grid md:grid-cols-2 gap-8 items-center relative z-10">
+      {/* ===== HERO: full-bleed castle scene, text on the right ===== */}
+      <section className="relative md:min-h-[600px]">
+        {/* the castle scene; its right edge already fades to white like the template */}
+        <img src="/assets/home/hero-scene.jpg" alt="" aria-hidden
+          className="hidden md:block absolute top-0 left-0 h-full w-[62%] object-cover object-left-top"
+          style={{ WebkitMaskImage: 'linear-gradient(to left, transparent 0%, #000 14%)', maskImage: 'linear-gradient(to left, transparent 0%, #000 14%)' }} />
+        <img src="/assets/home/hero-scene.jpg" alt="" aria-hidden className="md:hidden w-full" />
+        <span aria-hidden className="hidden md:block absolute -left-10 bottom-16 w-28 h-28 rounded-full bg-brand-pink" />
+        <span aria-hidden className="hidden md:block absolute left-16 -bottom-8 w-24 h-24 rounded-full bg-sky-400" />
+        <span aria-hidden className="hidden md:block absolute -right-10 bottom-0 w-24 h-24 rounded-full bg-sky-400/90" />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 md:py-20 grid md:grid-cols-[1fr_1.1fr]">
           <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black leading-tight text-brand-ink">
-              عالم جديد يتعلم فيه طفلك <br />
-              <span className="text-brand-pink">باللعب</span> <span className="text-brand-blue">والقراءة والتفاعل</span>
+            <h1 className="text-4xl md:text-[3.2rem] font-black leading-[1.25] text-brand-navy">
+              عالم جديد يتعلم فيه طفلك
+              <br />
+              <span className="text-brand-blue">باللعب </span>
+              <span className="text-amber-500">والقراءة </span>
+              <span className="text-brand-pink">والتفاعل</span>
             </h1>
-            <p className="mt-5 text-lg text-slate-600 leading-relaxed">
+            <p className="mt-5 text-lg text-slate-600 leading-relaxed max-w-xl md:mr-0 mx-auto">
               أكاديمية تحدي تجمع بين التعليم، التفاعل والمرح. نساعد كل طفل على تنمية مهاراته
               واكتشاف قدراته والوصول إلى أفضل نسخة من نفسه.
             </p>
-            <div className="mt-7 flex gap-3 justify-center md:justify-start">
-              <Link to="/register" className="btn-pink text-lg">ابدأ رحلة طفلك الآن ←</Link>
-              <Link to="/programs" className="btn-ghost text-lg">اكتشف البرامج</Link>
-            </div>
-            <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-bold text-slate-600">
-              <span className="chip bg-amber-100 text-amber-700 justify-center">⭐ يدعم النمو الشامل</span>
-              <span className="chip bg-blue-100 text-blue-700 justify-center">🛡️ محتوى آمن ومناسب</span>
-              <span className="chip bg-green-100 text-green-700 justify-center">✅ بيئة موثوقة</span>
-              <span className="chip bg-pink-100 text-pink-700 justify-center">💗 مناسب لكل طفل</span>
-            </div>
+            <Link to="/register" className="btn-pink mt-7 text-lg px-8">ابدأ رحلة طفلك الآن ←</Link>
+            <TrustRow items={[
+              { icon: 'heart', text: 'يدعم النمو الشامل' },
+              { icon: 'shield', text: 'بيئة تعليمية موثوقة' },
+              { icon: 'people', text: 'مناسب لكل طفل' },
+              { icon: 'star', text: 'محتوى آمن ومناسب' },
+            ]} />
           </div>
-          <HeroArt src="/assets/hero-home.jpg" alt="تحدي أكاديمي كيدز" />
         </div>
       </section>
 
-      {/* PROGRAMS */}
-      <section className="mx-auto max-w-7xl px-4 py-16">
+      {/* ===== 3 PROGRAMS ===== */}
+      <section className="relative mx-auto max-w-7xl px-4 py-14">
         <SectionHeader title="برامجنا الثلاثة" subtitle="رحلة متكاملة لبناء مهارات الطفل في مختلف المجالات" />
         <div className="grid md:grid-cols-3 gap-6">
           {programs.map((p) => (
-            <div key={p.to} className={`rounded-3xl p-7 bg-gradient-to-b ${p.color} shadow-soft`}>
-              <div className="rounded-2xl overflow-hidden mb-4 bg-white/40">
-                <img src={p.img} alt={p.title} loading="lazy" className="w-full h-36 object-contain" />
+            <div key={p.to} className={`rounded-3xl overflow-hidden ${p.bg} border border-white shadow-sm flex flex-col text-center md:text-right`}>
+              <img src={p.img} alt={p.title} loading="lazy" className="w-full h-48 object-cover object-top" />
+              <div className="px-6 pb-6 flex flex-col flex-1">
+              <div className="mt-1 text-2xl font-black text-brand-navy">{p.pre}</div>
+              <h3 className={`text-3xl font-black leading-tight ${p.title_c}`}>{p.title}</h3>
+              <p className="text-slate-600 mt-3 text-[15px] leading-relaxed flex-1">{p.desc}</p>
+              <Link to={p.to} className={`btn ${p.btn} mt-5 text-sm self-center md:self-start`}>اكتشف البرنامج ←</Link>
               </div>
-              <h3 className="text-xl font-black text-brand-ink">برنامج {p.title}</h3>
-              <p className="text-slate-600 mt-2 text-sm leading-relaxed">{p.desc}</p>
-              <Link to={p.to} className={`${p.btn} mt-5 text-sm`}>اكتشف البرنامج ←</Link>
             </div>
           ))}
         </div>
       </section>
 
-      {/* DIGITAL WORLD */}
-      <section className="bg-slate-50 py-16">
+      {/* ===== DIGITAL WORLD ===== */}
+      <section className="relative mx-auto max-w-7xl px-4 pb-14">
+        <SectionHeader title="عالم رقمي متكامل لطفلك" subtitle="كل ما يحتاجه في منصة واحدة تفاعلية وآمنة" />
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
+          {worldItems.map((w, i) => <IconCard key={w.title} icon={w.icon} title={w.title} sub={w.sub} color="bg-white" index={i} />)}
+        </div>
+      </section>
+
+      {/* ===== HOW IT WORKS + TABLET SCENE ===== */}
+      <section className="relative pt-4">
         <div className="mx-auto max-w-7xl px-4">
-          <SectionHeader title="عالم رقمي متكامل لطفلك" subtitle="كل ما يحتاجه في منصة واحدة تفاعلية وآمنة" />
-          <div className="grid grid-cols-2 md:grid-cols-6 gap-4">
-            {worldItems.map((w) => <IconCard key={w.title} {...w} />)}
+          <SectionHeader title="كيف يعمل ؟" subtitle="رحلة تعلم بسيطة وممتعة" />
+          <div className="pt-6"><StepsRow steps={steps} /></div>
+        </div>
+        <img src="/assets/home/tablet-scene.jpg" alt="منصة تحدي" loading="lazy" className="w-full mt-6 block" />
+      </section>
+
+      {/* ===== WHY TAHADDI ===== */}
+      <section className="relative mx-auto max-w-7xl px-4 py-14">
+        <SectionHeader title="لماذا تحدي ؟" subtitle="نساعد الأطفال على النمو بالمهارات والقيم الصحيحة" />
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          {values.map((v, i) => <IconCard key={v.title} icon={v.icon} title={v.title} sub={v.sub} color={v.color} index={i} />)}
+        </div>
+      </section>
+
+      {/* ===== PARENTS / TEACHERS (photo cards) ===== */}
+      <section className="mx-auto max-w-7xl px-4 pb-14 grid md:grid-cols-2 gap-6">
+        <PhotoCard photo="/assets/home/teacher-photo.jpg" title="للمعلمين" tag="علّم .. ألهم .. اصنع أثراً" tagColor="text-brand-sky"
+          items={['أدوات تدريس متكاملة', 'إدارة الفصول والطلاب', 'محتوى رقمي جاهز', 'متابعة التقدم والتقييم']}
+          cta={{ to: '/for-teachers', label: '← انضم كمعلم', cls: 'btn-blue' }} />
+        <PhotoCard photo="/assets/home/parent-photo.jpg" title="للأولياء" tag="رحلة طفلك .. راحة بالك" tagColor="text-brand-sky"
+          items={['متابعة تقدم الطفل', 'معرفة المستوى والأنشطة', 'الاطلاع على التقارير', 'دعم تعلمه في المنزل']}
+          cta={{ to: '/for-parents', label: '← اكتشف مساحة الأولياء', cls: 'btn-pink' }} />
+      </section>
+
+      {/* ===== STORE ===== */}
+      <section className="relative mx-auto max-w-7xl px-4 pb-12">
+        <div className="flex items-end justify-between mb-6 flex-wrap gap-3">
+          <div className="text-center md:text-right flex-1">
+            <h2 className="text-2xl md:text-4xl font-black text-brand-navy">المتجر التعليمي</h2>
+            <p className="mt-2 font-bold text-brand-sky">أحضر تجربة تحدي إلى المنزل</p>
           </div>
+          <Link to="/store" className="btn bg-white border-2 border-brand-sky text-brand-sky text-sm py-2">تصفح المتجر ←</Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+          {storeCats.map((c) => (
+            <Link key={c.title} to="/store" className="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center hover:-translate-y-1 transition">
+              <img src={c.img} alt={c.title} loading="lazy" className="w-full h-24 object-contain" />
+              <div className="font-black text-brand-navy text-sm mt-2">{c.title}</div>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <SectionHeader title="كيف يعمل ؟" subtitle="رحلة تعلم بسيطة وممتعة" />
-        <StepsRow steps={steps} />
-        <div className="mt-10 relative">
-          <div className="absolute -top-6 right-1/4 w-24 h-24 rounded-full bg-pink-200/50 z-0" />
-          <div className="absolute -bottom-6 left-1/4 w-28 h-28 rounded-full bg-sky-200/50 z-0" />
-          <img src="/assets/how-tablet.jpg" alt="منصة تحدي" loading="lazy"
-            className="relative z-10 mx-auto rounded-[2rem] shadow-card max-w-4xl w-full object-cover" />
-        </div>
-      </section>
-
-      {/* VALUES */}
-      <section className="bg-gradient-to-b from-white to-pink-50 py-16">
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeader title="لماذا تحدي ؟" subtitle="نساعد الأطفال على النمو بالمهارات والقيم الصحيحة" />
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {values.map((v) => <IconCard key={v.title} {...v} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* PARENT / TEACHER */}
-      <section className="mx-auto max-w-7xl px-4 py-16 grid md:grid-cols-2 gap-6">
-        <div className="card bg-gradient-to-br from-pink-50 to-white">
-          <img src="/assets/hero-parents.jpg" alt="للأولياء" loading="lazy" className="w-full h-44 object-cover rounded-2xl mb-4" style={{ objectPosition: 'left center' }} />
-          <h3 className="text-2xl font-black text-brand-pink">للأولياء</h3>
-          <p className="text-slate-600 mt-1">رحلة طفلك.. راحة بالك</p>
-          <ul className="mt-4 space-y-2 text-slate-700 text-sm">
-            <li>✅ متابعة تقدم الطفل</li><li>✅ معرفة المستوى والأنشطة</li>
-            <li>✅ الاطلاع على التقارير</li><li>✅ دعم تعلّمه في المنزل</li>
-          </ul>
-          <Link to="/for-parents" className="btn-pink mt-5 text-sm">اكتشف مساحة الأولياء ←</Link>
-        </div>
-        <div className="card bg-gradient-to-br from-blue-50 to-white">
-          <img src="/assets/hero-teachers.jpg" alt="للمعلمين" loading="lazy" className="w-full h-44 object-cover rounded-2xl mb-4" style={{ objectPosition: 'left center' }} />
-          <h3 className="text-2xl font-black text-brand-blue">للمعلمين</h3>
-          <p className="text-slate-600 mt-1">علّم.. ألهم.. اصنع أثراً</p>
-          <ul className="mt-4 space-y-2 text-slate-700 text-sm">
-            <li>✅ أدوات تدريس متكاملة</li><li>✅ إدارة الفصول والطلاب</li>
-            <li>✅ محتوى رقمي جاهز</li><li>✅ متابعة التقدم والتقييم</li>
-          </ul>
-          <Link to="/for-teachers" className="btn-blue mt-5 text-sm">انضم كمعلم ←</Link>
-        </div>
-      </section>
-
-      {/* STORE */}
-      <section className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeader title="المتجر التعليمي" subtitle="أحضر تجربة تحدي إلى المنزل" />
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-            {storeCats.map((c) => <IconCard key={c.title} emoji={c.emoji} title={c.title} />)}
-          </div>
-          <div className="text-center mt-6"><Link to="/store" className="btn-pink">تصفح المتجر ←</Link></div>
-        </div>
-      </section>
-
-      {/* BOOK + QR */}
-      <section className="mx-auto max-w-7xl px-4 py-16">
-        <div className="card bg-gradient-to-l from-amber-50 to-pink-50 grid md:grid-cols-2 gap-8 items-center">
+      {/* ===== BOOK + QR ===== */}
+      <section className="mx-auto max-w-7xl px-4 pb-12">
+        <div className="rounded-3xl bg-gradient-to-l from-sky-50 to-amber-50 border border-white shadow-sm grid md:grid-cols-[1.1fr_1fr_1.2fr] items-center gap-6 p-6">
+          <img src="/assets/home/video-tablet.jpg" alt="فيديو تعليمي" loading="lazy" className="w-full rounded-2xl" />
           <div className="text-center md:text-right">
-            <h2 className="text-2xl md:text-3xl font-black text-brand-ink">الكتاب يفتح الباب لعالم أوسع من التعلم</h2>
-            <p className="mt-3 text-slate-600">امسح رمز QR للوصول إلى فيديوهات وألعاب وأنشطة تفاعلية مرتبطة بالكتاب.</p>
-            <div className="mt-5 flex items-center gap-4 justify-center md:justify-start">
-              <div className="w-24 h-24 bg-white rounded-2xl grid place-items-center text-5xl shadow-soft">▦</div>
-              <div className="text-sm font-bold text-slate-500">امسح الرمز</div>
+            <h2 className="text-2xl md:text-3xl font-black text-brand-navy leading-snug">الكتاب يفتح الباب<br />لعالم أوسع من التعلم</h2>
+            <p className="mt-3 text-slate-600 text-sm leading-relaxed">امسح رمز QR للوصول إلى فيديوهات وألعاب وأنشطة تفاعلية مرتبطة بالكتاب.</p>
+            <div className="mt-4 inline-flex flex-col items-center">
+              <img src="/assets/home/qr.png" alt="رمز QR" className="w-24 h-24 rounded-xl bg-white p-1 shadow-sm" />
+              <span className="text-xs font-bold text-brand-navy mt-1">امسح الرمز</span>
             </div>
           </div>
-          <div className="grid place-items-center">
-            <div className="relative w-64 h-40 bg-gradient-to-br from-brand-blue to-brand-purple rounded-2xl shadow-card grid place-items-center text-white">
-              <span className="text-5xl">▶️</span>
-              <span className="absolute bottom-2 text-xs opacity-80">فيديو تعريفي</span>
-            </div>
-          </div>
+          <img src="/assets/home/book-promo.jpg" alt="كتاب تحدي القراءة" loading="lazy" className="w-full rounded-2xl" />
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
-      <section className="bg-slate-50 py-16">
-        <div className="mx-auto max-w-7xl px-4">
-          <SectionHeader title="ماذا يقول أولياء الأمور والطلاب ؟" />
-          <Testimonials items={testimonials} />
-        </div>
+      {/* ===== TESTIMONIALS ===== */}
+      <section className="mx-auto max-w-7xl px-4 pb-14">
+        <SectionHeader title="ماذا يقول أولياء الأمور والطلاب ؟" />
+        <Testimonials items={testimonials} />
       </section>
 
       <CtaBanner title="هل أنت مستعد لبدء رحلة طفلك ؟" subtitle="انضم إلى أكاديمية تحدي اليوم، وامنح طفلك تجربة تعلم ممتعة وأكثر إشراقاً." />
+    </div>
+  );
+}
+
+function PhotoCard({ photo, title, tag, tagColor, items, cta }: {
+  photo: string; title: string; tag: string; tagColor: string; items: string[];
+  cta: { to: string; label: string; cls: string };
+}) {
+  return (
+    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden grid grid-cols-[1.05fr_1fr] items-stretch">
+      <div className="p-6 flex flex-col">
+        <h3 className="text-3xl font-black text-brand-navy">{title}</h3>
+        <p className={`font-bold mt-1 ${tagColor}`}>{tag}</p>
+        <ul className="mt-4 space-y-2 text-sm flex-1">{items.map((t) => <CheckItem key={t}>{t}</CheckItem>)}</ul>
+        <Link to={cta.to} className={`${cta.cls} mt-4 text-sm self-start`}>{cta.label}</Link>
+      </div>
+      <img src={photo} alt={title} loading="lazy" className="w-full h-full object-cover" />
     </div>
   );
 }

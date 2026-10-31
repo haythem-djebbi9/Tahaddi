@@ -13,6 +13,8 @@ export default {
           yellow: '#FBBF24',
           green: '#22C55E',
           ink: '#1E293B',
+          navy: '#1B2A6B',
+          sky: '#2B9BE0',
           cream: '#FFF7F2',
         },
       },

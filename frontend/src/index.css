@@ -35,7 +35,9 @@ h1, h2, h3, .font-display {
   }
   .label { @apply block text-sm font-bold text-slate-600 mb-1.5; }
   .chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold; }
-  .section-title { @apply text-3xl md:text-4xl font-black text-brand-ink; }
+  .section-title { @apply text-3xl md:text-4xl font-black text-brand-navy; }
+  /* template-style feature tile: pastel card, 3D icon, navy title */
+  .tile { @apply rounded-2xl p-4 text-center border border-slate-100 shadow-sm transition hover:-translate-y-1 hover:shadow-soft; }
 }
 
 /* playful blobs */

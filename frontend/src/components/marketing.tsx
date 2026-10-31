@@ -2,11 +2,49 @@ import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Mascot } from './Mascot';
 
+// ---- 3D icon library (cut from the brand templates) ----
+export const ICONS = {
+  gamepad: '/assets/icons/gamepad.png', play: '/assets/icons/play.png', book: '/assets/icons/book.png',
+  puzzle: '/assets/icons/puzzle.png', trophy: '/assets/icons/trophy.png', chart: '/assets/icons/chart.png',
+  people: '/assets/icons/people.png', devices: '/assets/icons/devices.png', person: '/assets/icons/person.png',
+  target: '/assets/icons/target.png', sliders: '/assets/icons/sliders.png', star: '/assets/icons/star.png',
+  desktop: '/assets/icons/desktop.png', mobile: '/assets/icons/mobile.png', tablet: '/assets/icons/tablet.png',
+  heart: '/assets/icons/heart.png', heartLg: '/assets/icons/heart-lg.png', shieldCheck: '/assets/icons/shield-check.png',
+  lock: '/assets/icons/lock.png', parents: '/assets/icons/parents.png', shield: '/assets/icons/shield.png',
+  shieldBlue: '/assets/icons/shield-blue.png', group: '/assets/icons/group.png', mountain: '/assets/icons/mountain.png',
+  plant: '/assets/icons/plant.png', rocket: '/assets/icons/rocket.png', gears: '/assets/icons/gears.png',
+  bulb: '/assets/icons/bulb.png', brain: '/assets/icons/brain.png', targetGreen: '/assets/icons/target-green.png',
+  headBrain: '/assets/icons/head-brain.png', maze: '/assets/icons/maze.png', numbers: '/assets/icons/numbers.png',
+  cubes: '/assets/icons/cubes.png', puzzle2: '/assets/icons/puzzle2.png', gearPurple: '/assets/icons/gear-purple.png',
+  database: '/assets/icons/database.png', personBlue: '/assets/icons/person-blue.png', brainGym: '/assets/icons/brain-gym.png',
+  targetBlue: '/assets/icons/target-blue.png', headBulb: '/assets/icons/head-bulb.png', puzzlePink: '/assets/icons/puzzle-pink.png',
+  cubesGreen: '/assets/icons/cubes-green.png', palette: '/assets/icons/palette.png', lotus: '/assets/icons/lotus.png',
+  infinity: '/assets/icons/infinity.png',
+} as const;
+export type IconName = keyof typeof ICONS;
+
+// Emoji used across the pages -> the matching 3D icon from the templates.
+export const EMOJI_ICON: Record<string, IconName> = {
+  '🎮': 'gamepad', '🎬': 'play', '▶️': 'play', '📖': 'book', '📚': 'book', '📘': 'book', '📕': 'book',
+  '🧩': 'puzzle', '🏆': 'trophy', '📊': 'chart', '📈': 'chart', '👨‍👩‍👧': 'parents', '👥': 'people',
+  '🙌': 'people', '🤝': 'group', '👧': 'person', '🧒': 'person', '🧑‍🏫': 'personBlue', '👩‍🏫': 'personBlue',
+  '🎯': 'target', '⭐': 'star', '🌟': 'star', '💻': 'desktop', '🖥️': 'desktop', '📱': 'mobile',
+  '💗': 'heart', '❤️': 'heart', '🛡️': 'shield', '🔒': 'lock', '🔐': 'lock', '🚀': 'rocket',
+  '⚙️': 'gears', '💡': 'bulb', '🧠': 'brain', '🏋️': 'brainGym', '🎨': 'palette', '🌱': 'plant',
+  '🔢': 'numbers', '🟦': 'cubes', '🌀': 'maze', '🧭': 'targetBlue', '🗂️': 'database', '🏫': 'group',
+};
+
+export const AVATARS = ['/assets/home/avatar-1.jpg', '/assets/home/avatar-2.jpg', '/assets/home/avatar-3.jpg'];
+
+export function Icon3D({ name, size = 56, className = '' }: { name: IconName; size?: number; className?: string }) {
+  return <img src={ICONS[name]} alt="" aria-hidden style={{ height: size, width: 'auto' }} className={`mx-auto object-contain drop-shadow-sm ${className}`} />;
+}
+
 export function SectionHeader({ title, subtitle, light }: { title: string; subtitle?: string; light?: boolean }) {
   return (
-    <div className="text-center mb-10">
-      <h2 className={`text-3xl md:text-4xl font-black ${light ? 'text-white' : 'text-brand-ink'}`}>{title}</h2>
-      {subtitle && <p className={`mt-2 ${light ? 'text-white/80' : 'text-slate-500'}`}>{subtitle}</p>}
+    <div className="text-center mb-8">
+      <h2 className={`text-2xl md:text-4xl font-black ${light ? 'text-white' : 'text-brand-navy'}`}>{title}</h2>
+      {subtitle && <p className={`mt-2 font-bold ${light ? 'text-white/85' : 'text-brand-sky'}`}>{subtitle}</p>}
     </div>
   );
 }
@@ -16,11 +54,9 @@ export function HeroArt({ src, alt = 'Tahaddi', size = 200 }: { src?: string; al
   if (src) {
     return (
       <div className="relative">
-        {/* playful solid circles like the template */}
         <div className="absolute -top-5 -right-4 w-20 h-20 rounded-full bg-brand-pink/80 z-0" />
         <div className="absolute -bottom-6 -left-5 w-28 h-28 rounded-full bg-sky-400/70 z-0" />
         <div className="absolute top-1/2 -left-7 w-12 h-12 rounded-full bg-amber-300 z-0" />
-        <div className="absolute -top-3 left-10 w-10 h-10 rounded-full bg-purple-400/70 z-0" />
         <img src={src} alt={alt} loading="eager"
           className="relative z-10 w-full rounded-[2.2rem] shadow-card object-cover"
           style={{ objectPosition: 'left center' }} />
@@ -29,7 +65,6 @@ export function HeroArt({ src, alt = 'Tahaddi', size = 200 }: { src?: string; al
   }
   return (
     <div className="relative grid place-items-center">
-      <div className="absolute inset-0 bg-gradient-to-tr from-pink-200 to-blue-200 rounded-[3rem] rotate-3 opacity-40" />
       <div className="relative bg-white rounded-[3rem] shadow-card p-8 grid place-items-center">
         <Mascot size={size} />
       </div>
@@ -37,24 +72,35 @@ export function HeroArt({ src, alt = 'Tahaddi', size = 200 }: { src?: string; al
   );
 }
 
-// Big decorative circles for hero sections (scattered like the template).
-export function HeroBlobs() {
+// Scattered solid circles at the edges of a section, like the template.
+export function EdgeDots({ variant = 0 }: { variant?: number }) {
+  const sets = [
+    ['-right-10 top-10 w-24 h-24 bg-sky-400', '-left-8 bottom-10 w-16 h-16 bg-amber-300'],
+    ['-left-10 top-16 w-24 h-24 bg-amber-300', '-right-8 bottom-6 w-20 h-20 bg-brand-pink'],
+    ['-right-12 top-1/3 w-28 h-28 bg-brand-pink', '-left-6 top-10 w-14 h-14 bg-sky-400'],
+  ];
   return (
     <>
-      <div className="pointer-events-none absolute -top-10 right-24 w-32 h-32 rounded-full bg-pink-300/40 z-0" />
-      <div className="pointer-events-none absolute top-24 -left-12 w-40 h-40 rounded-full bg-sky-300/40 z-0" />
-      <div className="pointer-events-none absolute bottom-6 left-1/3 w-20 h-20 rounded-full bg-amber-300/40 z-0" />
-      <div className="pointer-events-none absolute -bottom-8 right-10 w-28 h-28 rounded-full bg-purple-300/40 z-0" />
+      {sets[variant % sets.length].map((c, i) => (
+        <span key={i} aria-hidden className={`pointer-events-none absolute rounded-full opacity-90 ${c}`} />
+      ))}
     </>
   );
 }
 
-export function IconCard({ emoji, title, sub, color = 'bg-white' }: { emoji: string; title: string; sub?: string; color?: string }) {
+// Pastel tile with a 3D icon (falls back to an emoji when no icon is given).
+const TILE_BG = ['bg-violet-50', 'bg-pink-50', 'bg-amber-50', 'bg-sky-50', 'bg-emerald-50', 'bg-orange-50'];
+export function IconCard({ emoji, icon, title, sub, color, index = 0 }: {
+  emoji?: string; icon?: IconName; title: string; sub?: string; color?: string; index?: number;
+}) {
+  const resolved = icon || (emoji ? EMOJI_ICON[emoji] : undefined);
   return (
-    <div className={`rounded-3xl p-5 text-center shadow-soft hover:-translate-y-1 transition ${color}`}>
-      <div className="text-4xl mb-2">{emoji}</div>
-      <div className="font-black text-brand-ink text-sm md:text-base">{title}</div>
-      {sub && <div className="text-xs text-slate-500 mt-1 leading-relaxed">{sub}</div>}
+    <div className={`tile ${color || TILE_BG[index % TILE_BG.length]}`}>
+      <div className="h-16 grid place-items-center mb-2">
+        {resolved ? <Icon3D name={resolved} size={60} /> : <span className="text-4xl">{emoji}</span>}
+      </div>
+      <div className="font-black text-brand-navy text-base md:text-lg leading-snug">{title}</div>
+      {sub && <div className="text-[13px] text-slate-500 mt-1 leading-relaxed">{sub}</div>}
     </div>
   );
 }
@@ -62,22 +108,25 @@ export function IconCard({ emoji, title, sub, color = 'bg-white' }: { emoji: str
 export function CheckItem({ children }: { children: ReactNode }) {
   return (
     <li className="flex items-start gap-2 text-slate-700">
-      <span className="mt-0.5 text-brand-green font-black">✓</span>
+      <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-brand-green text-white grid place-items-center text-[11px] font-black">✓</span>
       <span>{children}</span>
     </li>
   );
 }
 
-// Steps row with connectors (RTL numbered journey).
+// Steps row with arrow connectors (RTL numbered journey), like the template.
+const STEP_COLORS = ['bg-blue-500', 'bg-orange-500', 'bg-emerald-500', 'bg-violet-500', 'bg-brand-pink', 'bg-sky-500'];
 export function StepsRow({ steps }: { steps: { n: number; title: string; sub: string }[] }) {
-  const colors = ['bg-blue-500', 'bg-brand-pink', 'bg-brand-green', 'bg-amber-500', 'bg-purple-500', 'bg-rose-500'];
   return (
-    <div className="grid md:grid-cols-5 gap-4">
+    <div className="flex flex-col md:flex-row items-stretch gap-2">
       {steps.map((s, i) => (
-        <div key={s.n} className="card text-center relative">
-          <div className={`mx-auto w-11 h-11 grid place-items-center rounded-full text-white font-black text-lg mb-2 ${colors[i % colors.length]}`}>{s.n}</div>
-          <div className="font-black text-brand-ink">{s.title}</div>
-          <div className="text-xs text-slate-500 mt-1 leading-relaxed">{s.sub}</div>
+        <div key={s.n} className="flex flex-col md:flex-row items-center flex-1 gap-2">
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 text-center w-full h-full">
+            <div className={`mx-auto -mt-9 mb-2 w-12 h-12 grid place-items-center rounded-full text-white font-black text-lg ring-4 ring-white ${STEP_COLORS[i % STEP_COLORS.length]}`}>{s.n}</div>
+            <div className="font-black text-brand-navy text-lg">{s.title}</div>
+            <div className="text-sm text-slate-500 mt-1 leading-relaxed">{s.sub}</div>
+          </div>
+          {i < steps.length - 1 && <span className="text-brand-sky text-2xl font-black md:rotate-0 rotate-90">‹</span>}
         </div>
       ))}
     </div>
@@ -85,33 +134,27 @@ export function StepsRow({ steps }: { steps: { n: number; title: string; sub: st
 }
 
 export function Stars({ n = 5 }: { n?: number }) {
-  return <div className="text-brand-yellow tracking-tight">{'★'.repeat(n)}</div>;
+  return <div className="text-brand-yellow tracking-tight text-lg">{'★'.repeat(n)}</div>;
 }
 
-export function KidAvatar({ seed = 0, size = 44 }: { seed?: number; size?: number }) {
-  const sets = ['from-pink-300 to-rose-300', 'from-blue-300 to-sky-300', 'from-amber-300 to-yellow-300',
-    'from-purple-300 to-fuchsia-300', 'from-green-300 to-emerald-300'];
-  const faces = ['🧒', '👧', '👦', '🙂', '😊'];
+export function KidAvatar({ seed = 0, size = 52 }: { seed?: number; size?: number }) {
   return (
-    <div className={`rounded-full bg-gradient-to-br ${sets[seed % sets.length]} grid place-items-center`}
-      style={{ width: size, height: size, fontSize: size * 0.5 }}>
-      {faces[seed % faces.length]}
-    </div>
+    <img src={AVATARS[seed % AVATARS.length]} alt="" style={{ width: size, height: size }}
+      className="rounded-full object-cover ring-2 ring-pink-100 shrink-0" />
   );
 }
 
 export function Testimonials({ items }: { items: { name: string; text: string; sub?: string }[] }) {
   return (
-    <div className="grid md:grid-cols-3 gap-6">
+    <div className="grid md:grid-cols-3 gap-5">
       {items.map((t, i) => (
-        <div key={i} className="card">
-          <Stars />
-          <p className="text-slate-700 mt-3 leading-relaxed">“{t.text}”</p>
-          <div className="mt-4 flex items-center gap-3">
-            <KidAvatar seed={i} />
-            <div>
-              <div className="font-black text-brand-ink text-sm">{t.name}</div>
-              {t.sub && <div className="text-xs text-slate-400">{t.sub}</div>}
+        <div key={i} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex gap-4 items-start">
+          <KidAvatar seed={i} />
+          <div className="flex-1">
+            <p className="text-slate-700 text-sm leading-relaxed">“{t.text}”</p>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="font-black text-brand-navy text-sm">{t.name}{t.sub && <span className="text-xs text-slate-400 font-normal"> — {t.sub}</span>}</div>
+              <Stars />
             </div>
           </div>
         </div>
@@ -120,18 +163,21 @@ export function Testimonials({ items }: { items: { name: string; text: string; s
   );
 }
 
-// The green "castle & landscape" CTA banner at the bottom of every marketing page (original art via CSS + emoji).
+// The castle & landscape CTA band (real template art) used at the bottom of the pages.
 export function CtaBanner({
   title, subtitle, to = '/register', label = 'ابدأ رحلة طفلك الآن ←',
 }: { title: string; subtitle?: string; to?: string; label?: string }) {
   return (
-    <section className="relative overflow-hidden"
-      style={{ backgroundImage: 'url(/assets/cta-banner.jpg)', backgroundSize: 'cover', backgroundPosition: 'center' }}>
-      <div className="absolute inset-0 bg-white/55 backdrop-blur-[1px]" />
-      <div className="relative z-10 mx-auto max-w-3xl px-4 py-16 text-center">
-        <h2 className="text-3xl md:text-4xl font-black text-brand-ink drop-shadow">{title}</h2>
-        {subtitle && <p className="mt-2 text-slate-800 font-medium">{subtitle}</p>}
-        <Link to={to} className="btn-pink mt-6 text-lg shadow-card">{label}</Link>
+    <section className="relative overflow-hidden bg-gradient-to-b from-sky-200 via-sky-100 to-sky-50">
+      {/* template art: mascot+star on the left, castle on the right, grass at the bottom */}
+      <img src="/assets/home/cta-left.png" alt="" aria-hidden
+        className="hidden md:block absolute bottom-0 left-0 h-full max-w-[34%] object-cover object-right-bottom" />
+      <img src="/assets/home/cta-right.png" alt="" aria-hidden
+        className="hidden md:block absolute bottom-0 right-0 h-full max-w-[34%] object-cover object-left-bottom" />
+      <div className="relative z-10 mx-auto max-w-xl px-6 py-14 md:py-16 text-center">
+        <h2 className="text-2xl md:text-4xl font-black text-brand-navy drop-shadow-[0_2px_0_rgba(255,255,255,0.8)]">{title}</h2>
+        {subtitle && <p className="mt-2 text-slate-700 font-medium">{subtitle}</p>}
+        <Link to={to} className="btn-pink mt-6 text-lg shadow-card px-8">{label}</Link>
       </div>
     </section>
   );
@@ -147,12 +193,11 @@ export function PageHero({
   const hl = { pink: 'text-brand-pink', blue: 'text-brand-blue', purple: 'text-brand-purple' }[accent];
   return (
     <section className="relative bg-gradient-to-b from-sky-50 to-white overflow-hidden">
-      <div className="blob bg-pink-200 w-40 h-40 -top-6 right-10" />
-      <div className="blob bg-blue-200 w-28 h-28 top-40 left-6" />
+      <EdgeDots />
       <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center relative z-10">
         <div className="text-center md:text-right">
           {badge && <span className="chip bg-amber-100 text-amber-700 mb-3">{badge}</span>}
-          <h1 className="text-3xl md:text-5xl font-black leading-tight text-brand-ink">
+          <h1 className="text-3xl md:text-5xl font-black leading-tight text-brand-navy">
             {title} {highlight && <span className={hl}>{highlight}</span>}
           </h1>
           <p className="mt-4 text-lg text-slate-600 leading-relaxed">{desc}</p>
@@ -168,5 +213,19 @@ export function PageHero({
         <div>{art || <HeroArt />}</div>
       </div>
     </section>
+  );
+}
+
+// Row of small 3D-icon trust badges (used under heroes).
+export function TrustRow({ items }: { items: { icon: IconName; text: string }[] }) {
+  return (
+    <div className="mt-7 flex flex-wrap gap-x-7 gap-y-4 justify-center md:justify-start">
+      {items.map((it) => (
+        <div key={it.text} className="flex flex-col items-center w-20 text-center">
+          <Icon3D name={it.icon} size={38} />
+          <span className="text-[11px] font-bold text-brand-navy mt-1 leading-tight">{it.text}</span>
+        </div>
+      ))}
+    </div>
   );
 }
