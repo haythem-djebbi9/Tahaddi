@@ -151,8 +151,11 @@ export class GamesService {
     const lesson = await this.lessons.findOne({ where: { id: lessonId }, relations: ['course'] });
     if (!lesson) throw new NotFoundException('الدرس غير موجود');
     const content = await this.buildContent(lesson, type, count);
+    // number extra games of the same type so a lesson never shows two identical titles
+    const same = await this.games.count({ where: { lessonId, type } });
+    const label = same ? `${this.typeLabel(type)} ${same + 1}` : this.typeLabel(type);
     const game = this.games.create({
-      title: `${this.typeLabel(type)} - ${lesson.title}`,
+      title: `${label} - ${lesson.title}`,
       type,
       prompt: lesson.title,
       content,
