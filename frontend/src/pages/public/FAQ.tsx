@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SectionHeader, HeroArt } from '../../components/marketing';
+import { SectionHeader, BannerHero } from '../../components/marketing';
 
 const categories = [
   { key: 'about', emoji: '🏫', label: 'عن الأكاديمية', color: 'bg-pink-50' },
@@ -76,16 +76,10 @@ export default function FAQ() {
 
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-sky-100 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-pink">الأسئلة الشائعة</h1>
-            <p className="mt-3 text-lg text-slate-600">كل ما تريد معرفته عن تحدي أكاديمي كيدز</p>
-            <p className="mt-1 text-slate-500">إجابات واضحة ... لتجربة تعليمية أفضل !</p>
-          </div>
-          <HeroArt src="/assets/hero-faq.jpg" alt="الأسئلة الشائعة" />
-        </div>
-      </section>
+      <BannerHero left="/assets/heroes/faq-l.jpg" right="/assets/heroes/faq-r.jpg"
+        title={<span className="text-brand-pink">الأسئلة الشائعة</span>}
+        subtitle="كل ما تريد معرفته عن تحدي أكاديمي كيدز"
+        desc="إجابات واضحة ... لتجربة تعليمية أفضل !" />
 
       <section className="mx-auto max-w-7xl px-4 -mt-6 relative z-10">
         <div className="flex flex-wrap gap-2 justify-center">

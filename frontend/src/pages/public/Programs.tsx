@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../../api';
-import { SectionHeader, HeroArt, IconCard, Testimonials, CtaBanner, CheckItem } from '../../components/marketing';
+import { SectionHeader, IconCard, Testimonials, CtaBanner, CheckItem, InnerHero } from '../../components/marketing';
 
 const programs = [
   { to: '/programs/intelligence', title: 'تنمية الذكاء والتركيز', color: 'from-amber-100 to-amber-50', btn: 'btn-yellow', emoji: '💡',
@@ -50,17 +50,14 @@ export default function Programs() {
 
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-sky-50 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-ink">برامجنا التعليمية</h1>
-            <p className="mt-3 text-xl font-bold text-brand-pink">3 برامج متكاملة لبناء جيل أكثر ذكاءً وإبداعاً</p>
-            <p className="mt-4 text-slate-600 leading-relaxed">برامج مصممة خصيصاً للأطفال تجمع بين التعلم واللعب، لمساعدتهم على تطوير مهاراتهم في بيئة آمنة وممتعة.</p>
-            <Link to="/register" className="btn-pink mt-6 text-lg">ابدأ الآن ←</Link>
-          </div>
-          <HeroArt src="/assets/hero-programs.jpg" alt="برامجنا التعليمية" />
-        </div>
-      </section>
+      <InnerHero img="/assets/heroes/programs.jpg"
+        title={<>برامجنا <span className="text-brand-pink">التعليمية</span></>}
+        subtitle="3 برامج متكاملة لبناء جيل أكثر ذكاءً وإبداعاً"
+        desc="برامج مصممة خصيصاً للأطفال تجمع بين التعلم واللعب، لمساعدتهم على تطوير مهاراتهم في بيئة آمنة وممتعة."
+        trust={[
+          { icon: 'bulb', text: 'تنمية الذكاء' }, { icon: 'book', text: 'تحدي القراءة' },
+          { icon: 'brain', text: 'تحدي الدماغ' }, { icon: 'shield', text: 'بيئة آمنة' },
+        ]} />
 
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionHeader title="اختر البرنامج المناسب لطفلك" subtitle="ثلاثة برامج متكاملة، كل واحد منها يركّز على جانب أساسي من تطور الطفل" />

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SectionHeader, HeroArt, IconCard, StepsRow, Testimonials, CtaBanner } from './marketing';
+import { SectionHeader, IconCard, StepsRow, Testimonials, CtaBanner, InnerHero } from './marketing';
 
 export interface ProgramData {
   accent: 'pink' | 'blue' | 'amber';
@@ -29,27 +29,17 @@ export function ProgramPage({ data }: { data: ProgramData }) {
   return (
     <div className="overflow-hidden">
       {/* HERO */}
-      <section className={`relative bg-gradient-to-b ${accentHero[data.accent]} to-white`}>
-        <div className="blob bg-pink-200 w-40 h-40 -top-6 right-10" />
-        <div className="blob bg-blue-200 w-28 h-28 top-40 left-6" />
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center relative z-10">
-          <div className="text-center md:text-right">
-            <div className="text-sm text-slate-400 mb-2">الرئيسية ‹ برامجنا ‹ {data.title}</div>
-            <span className={`chip bg-white shadow-soft ${accentText[data.accent]} mb-2`}>{data.badge}</span>
-            <h1 className="text-4xl md:text-5xl font-black text-brand-ink">برنامج <span className={accentText[data.accent]}>{data.title}</span></h1>
-            <p className="mt-3 text-lg font-bold text-slate-700">{data.tagline}</p>
-            <p className="mt-4 text-slate-600 leading-relaxed">{data.desc}</p>
-            <div className="mt-6 flex gap-3 justify-center md:justify-start">
-              <Link to="/register" className="btn-pink text-lg">ابدأ الآن ←</Link>
-              <button className="btn-ghost text-lg">▶ شاهد فيديو تعريفي</button>
-            </div>
-            <div className="mt-6 flex flex-wrap gap-3 justify-center md:justify-start">
-              {data.heroBadges.map((b, i) => <span key={i} className="chip bg-white shadow-soft text-slate-700 text-sm">{b.emoji} {b.text}</span>)}
-            </div>
-          </div>
-          <HeroArt src={data.heroImg} alt={data.title} />
+      <InnerHero img={data.heroImg}
+        title={<>برنامج <span className={accentText[data.accent]}>{data.title}</span></>}
+        subtitle={data.tagline} desc={data.desc} cta={null}>
+        <div className="mt-7 flex flex-wrap gap-3 justify-center md:justify-start">
+          <Link to="/register" className="btn-pink text-lg px-7 shadow-card">ابدأ الآن ←</Link>
+          <Link to="/programs" className="btn-ghost text-lg">كل البرامج</Link>
         </div>
-      </section>
+        <div className="mt-6 flex flex-wrap gap-2 justify-center md:justify-start">
+          {data.heroBadges.map((b, i) => <span key={i} className="chip bg-white shadow-soft text-slate-700 text-sm">{b.emoji} {b.text}</span>)}
+        </div>
+      </InnerHero>
 
       {/* OUTCOMES */}
       <section className="mx-auto max-w-7xl px-4 py-16">

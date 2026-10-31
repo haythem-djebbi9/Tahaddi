@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BannerHero } from '../../components/marketing';
 import { api } from '../../api';
 
 function Product({ p }: { p: any }) {
@@ -48,23 +49,19 @@ export default function Store() {
   const books = byCat('BOOK'), posters = byCat('POSTER'), cards = byCat('CARD'), other = byCat('OTHER');
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12">
-      {/* Hero */}
-      <div className="rounded-3xl bg-gradient-to-l from-pink-100 to-blue-100 p-6 md:p-8 mb-8 grid md:grid-cols-2 gap-6 items-center">
-        <div className="text-center md:text-right">
-          <h1 className="text-3xl md:text-4xl font-black text-brand-pink">متجر دمدوم التعليمي</h1>
-          <p className="text-slate-700 mt-2 font-bold">كتب • معلقات • بطاقات تعليمية</p>
-          <p className="text-slate-600 mt-1 text-sm">رحلة ممتعة في عالم الحروف والقراءة</p>
-          <div className="flex flex-wrap gap-2 justify-center md:justify-start mt-4 text-sm font-bold">
-            <span className="chip bg-white text-brand-blue">🚚 شحن سريع</span>
-            <span className="chip bg-white text-brand-green">🔒 دفع آمن</span>
-            <span className="chip bg-white text-amber-600">🎁 منتجات أصلية</span>
-            <span className="chip bg-white text-brand-pink">👶 مناسبة للأطفال</span>
+    <div className="overflow-hidden">
+      <BannerHero left="/assets/heroes/store-l.jpg" right="/assets/heroes/store-r.jpg"
+        title={<span className="text-brand-pink">متجر دمدوم التعليمي</span>}
+        subtitle="كتب • معلقات • بطاقات تعليمية"
+        desc="رحلة ممتعة في عالم الحروف والقراءة">
+          <div className="mt-5 flex flex-wrap gap-2 justify-center">
+            <span className="chip bg-white/90 shadow-soft text-brand-blue text-sm font-bold">🚚 شحن سريع</span>
+            <span className="chip bg-white/90 shadow-soft text-brand-green text-sm font-bold">🔒 دفع آمن</span>
+            <span className="chip bg-white/90 shadow-soft text-amber-600 text-sm font-bold">🎁 منتجات أصلية</span>
+            <span className="chip bg-white/90 shadow-soft text-brand-pink text-sm font-bold">👶 مناسبة للأطفال</span>
           </div>
-        </div>
-        <img src="/assets/hero-store.jpg" alt="متجر دمدوم" loading="eager" className="w-full rounded-2xl shadow-card object-cover" style={{ objectPosition: 'left center' }} />
-      </div>
-
+      </BannerHero>
+    <div className="mx-auto max-w-7xl px-4 py-12">
       {/* Categories */}
       <div className="grid md:grid-cols-3 gap-4 mb-10">
         {categories.map((c) => (
@@ -97,6 +94,7 @@ export default function Store() {
         <p className="mt-2 opacity-90">منتجات تعليمية مبتكرة من عالم دمدوم</p>
         <button className="btn bg-white text-brand-pink mt-5">تسوق الآن ←</button>
       </div>
+    </div>
     </div>
   );
 }

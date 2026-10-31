@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SectionHeader, HeroArt, IconCard, Testimonials, CtaBanner, CheckItem } from '../../components/marketing';
+import { SectionHeader, IconCard, Testimonials, CtaBanner, CheckItem, InnerHero } from '../../components/marketing';
 
 const why = [
   { emoji: '🚀', title: 'ثقة أكبر', sub: 'يساعد طفلك على بناء الثقة بالنفس وتحقيق إنجازات حقيقية.', color: 'bg-amber-50' },
@@ -32,17 +32,14 @@ const testimonials = [
 export default function ForParents() {
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-sky-50 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-pink">للأولياء</h1>
-            <p className="mt-2 text-2xl font-black text-brand-blue">شريككم في رحلة نمو طفلك</p>
-            <p className="mt-4 text-slate-600 leading-relaxed">نؤمن أن كل طفل يمكنه أن يتعلم ويطوّر مهاراته في بيئة أمنة وممتعة، ونعمل معكم خطوة بخطوة لمنح طفلك أفضل بداية لمستقبله.</p>
-            <Link to="/register" className="btn-pink mt-6 text-lg">ابدأ الآن ←</Link>
-          </div>
-          <HeroArt src="/assets/hero-parents.jpg" alt="للأولياء" />
-        </div>
-      </section>
+      <InnerHero img="/assets/heroes/parents.jpg"
+        title={<span className="text-brand-pink">للأولياء</span>}
+        subtitle={<span className="text-brand-blue">شريككم في رحلة نمو طفلك</span>}
+        desc="نؤمن أن كل طفل يمكنه أن يتعلم ويطوّر مهاراته في بيئة آمنة وممتعة، ونعمل معكم خطوة بخطوة لمنح طفلك أفضل بداية لمستقبله."
+        trust={[
+          { icon: 'chart', text: 'تقارير تقدّم واضحة' }, { icon: 'lock', text: 'حساب طفل آمن' },
+          { icon: 'parents', text: 'متابعة من الولي' }, { icon: 'heart', text: 'محتوى مناسب' },
+        ]} />
 
       <section className="bg-sky-50 py-16">
         <div className="mx-auto max-w-7xl px-4">

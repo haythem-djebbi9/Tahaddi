@@ -2,7 +2,7 @@ import { ProgramPage, ProgramData } from '../../components/ProgramPage';
 
 const data: ProgramData = {
   accent: 'amber',
-  heroImg: '/assets/hero-intelligence.jpg',
+  heroImg: '/assets/heroes/intelligence.jpg',
   badge: 'برنامجنا الأول',
   title: 'تنمية الذكاء والتركيز',
   tagline: 'برنامج متكامل من الأنشطة والألعاب التفاعلية',

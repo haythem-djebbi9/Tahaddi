@@ -218,6 +218,70 @@ export function PageHero({
   );
 }
 
+const fadeTo = (dir: 'left' | 'right', stop = 14) => {
+  const m = `linear-gradient(to ${dir}, transparent 0%, #000 ${stop}%)`;
+  return { WebkitMaskImage: m, maskImage: m };
+};
+
+// Template "style A" hero: full-bleed scene on the left fading into white, text block on the right.
+export function InnerHero({
+  img, title, subtitle, desc, cta = { to: '/register', label: 'ابدأ رحلة طفلك الآن ←' }, trust, children, position = 'left top',
+}: {
+  img: string; title: ReactNode; subtitle?: ReactNode; desc?: ReactNode;
+  cta?: { to: string; label: string } | null; trust?: { icon: IconName; text: string }[];
+  children?: ReactNode; position?: string;
+}) {
+  return (
+    <section className="relative md:min-h-[480px] lg:min-h-[520px] bg-white">
+      <img src={img} alt="" aria-hidden loading="eager"
+        className="hidden md:block absolute inset-y-0 left-0 h-full w-[58%] object-cover"
+        style={{ objectPosition: position, ...fadeTo('left') }} />
+      <img src={img} alt="" aria-hidden className="md:hidden w-full max-h-72 object-cover" style={{ objectPosition: position }} />
+      <span aria-hidden className="hidden md:block absolute -left-10 bottom-10 w-24 h-24 rounded-full bg-brand-pink/90" />
+      <span aria-hidden className="hidden md:block absolute left-14 -bottom-8 w-20 h-20 rounded-full bg-sky-400/90" />
+      <span aria-hidden className="hidden md:block absolute -right-10 bottom-4 w-24 h-24 rounded-full bg-sky-300/80" />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-9 md:py-16 grid md:grid-cols-[1fr_1.15fr]">
+        <div className="text-center md:text-right">
+          <h1 className="text-[2rem] md:text-5xl font-black leading-[1.25] text-brand-navy">{title}</h1>
+          {subtitle && <p className="mt-3 text-lg md:text-2xl font-black text-brand-navy/90">{subtitle}</p>}
+          {desc && <p className="mt-4 text-base md:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto md:mr-0">{desc}</p>}
+          {children}
+          {cta && <Link to={cta.to} className="btn-pink mt-7 text-lg px-8 shadow-card">{cta.label}</Link>}
+          {trust && <TrustRow items={trust} />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// Template "style B" banner: room scene on both sides, centred title (store, about, faq, contact, journey).
+export function BannerHero({
+  left, right, title, subtitle, desc, children,
+}: { left: string; right?: string; title: ReactNode; subtitle?: ReactNode; desc?: ReactNode; children?: ReactNode }) {
+  return (
+    <section className="relative overflow-hidden bg-[#fbf3e6]">
+      {/* soft blurred copy of the art fills the middle, like the room behind the template title */}
+      <img src={left} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-50" />
+      <div aria-hidden className="absolute inset-0 bg-white/45" />
+      <img src={left} alt="" aria-hidden
+        className="hidden md:block absolute inset-y-0 left-0 h-full max-w-[34%] object-cover object-right"
+        style={fadeTo('left', 25)} />
+      {right && (
+        <img src={right} alt="" aria-hidden
+          className="hidden md:block absolute inset-y-0 right-0 h-full max-w-[26%] object-cover object-left"
+          style={fadeTo('right', 25)} />
+      )}
+      <img src={left} alt="" aria-hidden className="md:hidden relative w-full max-h-60 object-cover object-right" />
+      <div className="relative z-10 mx-auto max-w-2xl px-6 py-9 md:py-20 text-center">
+        <h1 className="text-[2rem] md:text-5xl font-black leading-tight text-brand-navy drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">{title}</h1>
+        {subtitle && <p className="mt-3 text-lg md:text-2xl font-black text-brand-navy drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">{subtitle}</p>}
+        {desc && <p className="mt-3 text-base md:text-lg text-slate-700 font-medium leading-relaxed">{desc}</p>}
+        {children}
+      </div>
+    </section>
+  );
+}
+
 // Row of small 3D-icon trust badges (used under heroes).
 export function TrustRow({ items }: { items: { icon: IconName; text: string }[] }) {
   return (

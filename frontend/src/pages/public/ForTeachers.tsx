@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SectionHeader, HeroArt, IconCard, Testimonials, CtaBanner } from '../../components/marketing';
+import { SectionHeader, IconCard, Testimonials, CtaBanner, InnerHero } from '../../components/marketing';
 
 const why = [
   { emoji: '💻', title: 'يساعدك على إلهام الطلاب', sub: 'أنشطة ممتعة ومحفزة تزيد من تفاعل الأطفال وحب التعلم.', color: 'bg-pink-50' },
@@ -32,22 +32,15 @@ const testimonials = [
 export default function ForTeachers() {
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-blue-50 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-blue">للمعلمين</h1>
-            <p className="mt-2 text-2xl font-black text-brand-ink">أدوات ذكية لتعليم أكثر تفاعلاً وفعالية</p>
-            <p className="mt-4 text-slate-600 leading-relaxed">نمنح المعلمين منصة تعليمية متكاملة تساعدهم على تقديم تجربة تعليمية حديثة، ممتعة ونتائج ملموسة لمساعدة كل طفل على تطوير مهاراته وتحقيق إمكاناته.</p>
-            <Link to="/register" className="btn-blue mt-6 text-lg">ابدأ الآن ←</Link>
-            <div className="mt-6 flex flex-wrap gap-2 justify-center md:justify-start text-sm">
-              <span className="chip bg-white shadow-soft">📊 يدعم التعلم داخل الصف</span>
-              <span className="chip bg-white shadow-soft">👍 سهل الاستخدام</span>
-              <span className="chip bg-white shadow-soft">👥 مناسب لجميع المعلمين</span>
-            </div>
-          </div>
-          <HeroArt src="/assets/hero-teachers.jpg" alt="للمعلمين" />
-        </div>
-      </section>
+      <InnerHero img="/assets/heroes/teachers.jpg"
+        title={<span className="text-brand-blue">للمعلمين</span>}
+        subtitle="أدوات ذكية لتعليم أكثر تفاعلاً وفعالية"
+        desc="نمنح المعلمين منصة تعليمية متكاملة تساعدهم على تقديم تجربة تعليمية حديثة، ممتعة ونتائج ملموسة لمساعدة كل طفل على تطوير مهاراته وتحقيق إمكاناته."
+        cta={{ to: '/register', label: 'ابدأ الآن ←' }}
+        trust={[
+          { icon: 'chart', text: 'يدعم التعلم داخل الصف' }, { icon: 'target', text: 'سهل الاستخدام' },
+          { icon: 'people', text: 'لجميع المعلمين' }, { icon: 'puzzle', text: 'أنشطة جاهزة' },
+        ]} />
 
       <section className="bg-sky-50 py-16">
         <div className="mx-auto max-w-7xl px-4">

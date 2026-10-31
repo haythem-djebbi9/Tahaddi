@@ -1,4 +1,4 @@
-import { SectionHeader, IconCard, Testimonials, CtaBanner, HeroArt } from '../../components/marketing';
+import { SectionHeader, IconCard, Testimonials, CtaBanner, BannerHero } from '../../components/marketing';
 
 const values = [
   { emoji: '💗', label: 'المتعة' },
@@ -36,17 +36,10 @@ const testimonials = [
 export default function About() {
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-sky-100 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-pink">من نحن ؟</h1>
-            <p className="mt-2 text-2xl font-black text-brand-ink">أكاديمية تحدي للأطفال</p>
-            <p className="text-sm font-bold text-brand-blue">TAHADDI Academy Kids</p>
-            <p className="mt-4 text-lg text-slate-600 leading-relaxed">نؤمن أن كل طفل قادر على التعلم .. عندما يكون ممتعاً !</p>
-          </div>
-          <HeroArt src="/assets/hero-about.jpg" alt="من نحن" />
-        </div>
-      </section>
+      <BannerHero left="/assets/heroes/about-l.jpg" right="/assets/heroes/about-r.jpg"
+        title={<span className="text-brand-pink">من نحن ؟</span>}
+        subtitle={<>أكاديمية تحدي للأطفال<span className="block text-sm md:text-base text-brand-blue mt-1">TAHADDI Academy Kids</span></>}
+        desc={<>نؤمن أن كل طفل قادر على التعلم ..<br /><span className="text-brand-pink font-black">عندما يكون ممتعاً !</span></>} />
 
       {/* STORY */}
       <section className="mx-auto max-w-7xl px-4 py-12 grid md:grid-cols-2 gap-8 items-center">

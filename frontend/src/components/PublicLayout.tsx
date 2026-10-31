@@ -1,36 +1,63 @@
-import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
 import { BrandLogo } from './BrandLogo';
 
-function Logo() {
-  return <BrandLogo height={48} />;
-}
+type Item = { to: string; label: string; desc?: string };
+type Entry = { label: string; to?: string; items?: Item[] };
 
-const programLinks = [
-  { to: '/programs', label: 'نظرة عامة على البرامج' },
-  { to: '/programs/intelligence', label: 'تنمية الذكاء والتركيز' },
-  { to: '/programs/reading', label: 'تحدي القراءة' },
-  { to: '/programs/brain', label: 'تحدي الدماغ' },
+// Grouped navigation (template-style: few clear entries, the rest in dropdowns).
+const NAV: Entry[] = [
+  { label: 'الرئيسية', to: '/' },
+  { label: 'برامجنا', items: [
+    { to: '/programs', label: 'كل البرامج', desc: 'نظرة عامة على البرامج الثلاثة' },
+    { to: '/programs/intelligence', label: 'تنمية الذكاء والتركيز', desc: '4 - 12 سنة' },
+    { to: '/programs/reading', label: 'تحدي القراءة', desc: '6 - 14 سنة' },
+    { to: '/programs/brain', label: 'تحدي الدماغ', desc: '6 - 12 سنة' },
+  ] },
+  { label: 'الباقات', to: '/packages' },
+  { label: 'المنصة', items: [
+    { to: '/platform', label: 'المنصة التعليمية', desc: 'ماذا يجد طفلك داخل المنصة' },
+    { to: '/student-journey', label: 'رحلة التلميذ', desc: 'كيف يتعلم طفلك خطوة بخطوة' },
+  ] },
+  { label: 'للأولياء', to: '/for-parents' },
+  { label: 'للمعلمين', to: '/for-teachers' },
+  { label: 'المتجر', to: '/store' },
+  { label: 'عن تحدي', items: [
+    { to: '/about', label: 'من نحن', desc: 'قصتنا ورؤيتنا وقيمنا' },
+    { to: '/faq', label: 'الأسئلة الشائعة', desc: 'إجابات واضحة لكل استفساراتك' },
+    { to: '/contact', label: 'اتصل بنا', desc: 'نحن هنا لمساعدتك' },
+  ] },
 ];
 
-const mainLinks = [
-  { to: '/', label: 'الرئيسية' },
-  { to: '/packages', label: 'الباقات' },
-  { to: '/platform', label: 'المنصة التعليمية' },
-  { to: '/student-journey', label: 'رحلة التلميذ' },
-  { to: '/for-parents', label: 'للأولياء' },
-  { to: '/for-teachers', label: 'للمعلمين' },
-  { to: '/store', label: 'المتجر' },
-  { to: '/about', label: 'من نحن' },
-  { to: '/faq', label: 'الأسئلة الشائعة' },
-  { to: '/contact', label: 'اتصل بنا' },
-];
-
-const linkCls = ({ isActive }: { isActive: boolean }) =>
-  `px-2.5 py-2 font-bold text-[13px] whitespace-nowrap transition border-b-2 ${
-    isActive ? 'text-brand-navy border-brand-navy' : 'text-slate-600 border-transparent hover:text-brand-pink'
+const topCls = (active: boolean) =>
+  `relative px-3 py-2 font-bold text-[14px] whitespace-nowrap transition ${
+    active ? 'text-brand-navy after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-brand-pink' : 'text-slate-600 hover:text-brand-pink'
   }`;
+
+function Dropdown({ entry, active }: { entry: Entry; active: boolean }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
+      <button className={topCls(active)} onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        {entry.label} <span className="text-[10px] opacity-60">▾</span>
+      </button>
+      {open && (
+        <div className="absolute top-full right-0 pt-2 z-50">
+          <div className="bg-white rounded-2xl shadow-card border border-slate-100 p-2 w-64">
+            {entry.items!.map((it) => (
+              <Link key={it.to} to={it.to} onClick={() => setOpen(false)}
+                className="block rounded-xl px-3 py-2.5 hover:bg-pink-50 group">
+                <div className="font-black text-sm text-brand-navy group-hover:text-brand-pink">{it.label}</div>
+                {it.desc && <div className="text-xs text-slate-400 mt-0.5">{it.desc}</div>}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 const SOCIAL: [string, string][] = [
   ['Facebook', 'M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z'],
@@ -54,28 +81,24 @@ function Social() {
 export function PublicLayout() {
   const { user, logout } = useAuth();
   const nav = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
-  const [progOpen, setProgOpen] = useState(false);
+
+  // New page -> start at the top and close the mobile menu.
+  useEffect(() => { window.scrollTo(0, 0); setOpen(false); }, [pathname]);
+
+  const isActive = (e: Entry) =>
+    e.to ? (e.to === '/' ? pathname === '/' : pathname.startsWith(e.to)) : !!e.items?.some((i) => pathname === i.to || (i.to !== '/programs' && pathname.startsWith(i.to)));
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100">
-        <div className="mx-auto max-w-[1400px] px-4 h-16 flex items-center justify-between gap-2">
-          <Logo />
-          <nav className="hidden lg:flex items-center gap-0.5">
-            <NavLink to="/" end className={linkCls}>الرئيسية</NavLink>
-            {/* Programs dropdown */}
-            <div className="relative" onMouseEnter={() => setProgOpen(true)} onMouseLeave={() => setProgOpen(false)}>
-              <button className="px-3 py-2 rounded-full font-bold text-sm text-slate-600 hover:text-brand-pink">برامجنا ▾</button>
-              {progOpen && (
-                <div className="absolute top-full right-0 bg-white rounded-2xl shadow-card border border-slate-100 py-2 w-56">
-                  {programLinks.map((l) => (
-                    <Link key={l.to} to={l.to} className="block px-4 py-2 text-sm font-bold text-slate-600 hover:bg-pink-50 hover:text-brand-pink">{l.label}</Link>
-                  ))}
-                </div>
-              )}
-            </div>
-            {mainLinks.slice(1).map((l) => <NavLink key={l.to} to={l.to} className={linkCls}>{l.label}</NavLink>)}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-[0_2px_12px_-8px_rgba(0,0,0,0.15)]">
+        <div className="mx-auto max-w-[1400px] px-4 h-[68px] flex items-center justify-between gap-3">
+          <BrandLogo height={50} />
+          <nav className="hidden xl:flex items-center">
+            {NAV.map((e) => e.items
+              ? <Dropdown key={e.label} entry={e} active={isActive(e)} />
+              : <NavLink key={e.to} to={e.to!} end={e.to === '/'} className={() => topCls(isActive(e))}>{e.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-2 shrink-0">
             {user ? (
@@ -86,26 +109,34 @@ export function PublicLayout() {
             ) : (
               <>
                 <Link to="/register" className="btn-pink text-sm py-2 px-4 hidden sm:inline-flex">ابدأ رحلة طفلك الآن</Link>
-                <Link to="/login" className="flex items-center gap-1.5 text-sm font-bold text-brand-navy px-2">
-                  <span className="w-8 h-8 rounded-full bg-brand-blue text-white grid place-items-center">
+                <Link to="/login" className="flex items-center gap-1.5 text-sm font-bold text-brand-navy px-1">
+                  <span className="w-9 h-9 rounded-full bg-brand-blue text-white grid place-items-center">
                     <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-9 2-9 6v2h18v-2c0-4-5-6-9-6z" /></svg>
                   </span>
                   <span className="hidden md:inline">تسجيل الدخول</span>
                 </Link>
               </>
             )}
-            <Link to="/store" aria-label="بحث" className="w-8 h-8 rounded-full bg-brand-blue text-white hidden md:grid place-items-center">
-              <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none" stroke="white" strokeWidth="2.5"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            </Link>
-            <button onClick={() => setOpen(!open)} className="lg:hidden text-2xl px-2">☰</button>
+            <button onClick={() => setOpen(!open)} aria-label="القائمة"
+              className="xl:hidden w-10 h-10 rounded-full bg-slate-100 text-brand-navy text-xl grid place-items-center">{open ? '✕' : '☰'}</button>
           </div>
         </div>
         {/* Mobile menu */}
         {open && (
-          <div className="lg:hidden border-t border-slate-100 bg-white px-4 py-3 flex flex-col gap-1 max-h-[70vh] overflow-auto">
-            <NavLink to="/" end className={linkCls} onClick={() => setOpen(false)}>الرئيسية</NavLink>
-            {programLinks.map((l) => <NavLink key={l.to} to={l.to} className={linkCls} onClick={() => setOpen(false)}>{l.label}</NavLink>)}
-            {mainLinks.slice(1).map((l) => <NavLink key={l.to} to={l.to} className={linkCls} onClick={() => setOpen(false)}>{l.label}</NavLink>)}
+          <div className="xl:hidden border-t border-slate-100 bg-white px-4 py-4 max-h-[75vh] overflow-auto">
+            <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1">
+              {NAV.map((e) => e.items ? (
+                <div key={e.label} className="py-2">
+                  <div className="text-xs font-black text-brand-pink mb-1">{e.label}</div>
+                  {e.items.map((it) => (
+                    <Link key={it.to} to={it.to} className={`block rounded-xl px-3 py-2 font-bold ${pathname === it.to ? 'bg-pink-50 text-brand-pink' : 'text-brand-navy'}`}>{it.label}</Link>
+                  ))}
+                </div>
+              ) : (
+                <Link key={e.to} to={e.to!} className={`block rounded-xl px-3 py-2.5 font-black ${isActive(e) ? 'bg-pink-50 text-brand-pink' : 'text-brand-navy'}`}>{e.label}</Link>
+              ))}
+            </div>
+            {!user && <Link to="/register" className="btn-pink w-full mt-4 sm:hidden">ابدأ رحلة طفلك الآن</Link>}
           </div>
         )}
       </header>

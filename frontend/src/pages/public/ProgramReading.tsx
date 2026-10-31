@@ -2,7 +2,7 @@ import { ProgramPage, ProgramData } from '../../components/ProgramPage';
 
 const data: ProgramData = {
   accent: 'pink',
-  heroImg: '/assets/hero-reading.jpg',
+  heroImg: '/assets/heroes/reading.jpg',
   badge: 'برنامجنا الثاني',
   title: 'تحدي القراءة',
   tagline: 'رحلة شيقة لإتقان مهارات القراءة والكتابة والفهم',

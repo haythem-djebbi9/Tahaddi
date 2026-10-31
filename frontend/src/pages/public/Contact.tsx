@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SectionHeader, HeroArt } from '../../components/marketing';
+import { SectionHeader, BannerHero } from '../../components/marketing';
 
 const methods = [
   { emoji: '🎧', title: 'دعم سريع ومتجاوب', color: 'bg-pink-50' },
@@ -30,16 +30,10 @@ export default function Contact() {
 
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-sky-100 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-6 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-pink">تواصل معنا</h1>
-            <p className="mt-2 text-2xl font-black text-brand-ink">نحن دائماً هنا لمساعدتكم !</p>
-            <p className="mt-4 text-slate-600 leading-relaxed">لأي سؤال، استفسار أو طلب مخصص، فريقنا جاهز للرد عليكم في أقرب وقت ممكن.</p>
-          </div>
-          <HeroArt src="/assets/hero-contact.jpg" alt="تواصل معنا" />
-        </div>
-      </section>
+      <BannerHero left="/assets/heroes/contact-l.jpg" right="/assets/heroes/contact-r.jpg"
+        title={<span className="text-brand-pink">تواصل معنا</span>}
+        subtitle="نحن دائماً هنا لمساعدتكم !"
+        desc="لأي سؤال، استفسار أو طلب مخصص، فريقنا جاهز للرد عليكم في أقرب وقت ممكن." />
 
       <section className="mx-auto max-w-7xl px-4 -mt-4 relative z-10">
         <div className="grid grid-cols-2 md:grid-cols-6 gap-3">

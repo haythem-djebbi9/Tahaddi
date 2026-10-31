@@ -1,4 +1,4 @@
-import { SectionHeader, IconCard, CtaBanner, HeroArt } from '../../components/marketing';
+import { SectionHeader, IconCard, CtaBanner, BannerHero } from '../../components/marketing';
 
 const steps = [
   { n: 1, title: 'يدخل التلميذ إلى حسابه', emoji: '🔐' },
@@ -21,22 +21,17 @@ const features = [
 export default function StudentJourney() {
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-sky-100 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-pink">رحلة التلميذ</h1>
-            <p className="mt-2 text-2xl font-black text-brand-ink">داخل المنصة التعليمية</p>
-            <p className="mt-3 text-lg text-slate-600">عالم كامل من التعلم الممتع ينتظر طفلك !</p>
-            <div className="mt-5 flex flex-wrap gap-2 justify-center md:justify-start text-sm font-bold">
-              <span className="chip bg-white shadow-soft text-brand-pink">دروس تفاعلية</span>
-              <span className="chip bg-white shadow-soft text-brand-blue">ألعاب تعليمية</span>
-              <span className="chip bg-white shadow-soft text-brand-purple">كتب رقمية</span>
-              <span className="chip bg-white shadow-soft text-amber-600">تحديات وجوائز</span>
-            </div>
+      <BannerHero left="/assets/heroes/journey-l.jpg" right="/assets/heroes/journey-r.jpg"
+        title={<span className="text-brand-pink">رحلة التلميذ</span>}
+        subtitle="داخل المنصة التعليمية"
+        desc="عالم كامل من التعلم الممتع ينتظر طفلك !">
+          <div className="mt-5 flex flex-wrap gap-2 justify-center">
+            <span className="chip bg-white/90 shadow-soft text-brand-pink text-sm font-bold">دروس تفاعلية</span>
+            <span className="chip bg-white/90 shadow-soft text-brand-blue text-sm font-bold">ألعاب تعليمية</span>
+            <span className="chip bg-white/90 shadow-soft text-brand-purple text-sm font-bold">كتب رقمية</span>
+            <span className="chip bg-white/90 shadow-soft text-amber-600 text-sm font-bold">تحديات وجوائز</span>
           </div>
-          <HeroArt src="/assets/hero-journey.jpg" alt="رحلة التلميذ" />
-        </div>
-      </section>
+      </BannerHero>
 
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionHeader title="كيف يبدأ طفلك رحلته ؟" />

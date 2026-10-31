@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SectionHeader, HeroArt, IconCard, Testimonials, CtaBanner, CheckItem } from '../../components/marketing';
+import { SectionHeader, IconCard, Testimonials, CtaBanner, CheckItem, InnerHero } from '../../components/marketing';
 
 const inside = [
   { emoji: '🎮', title: 'ألعاب تفاعلية', sub: 'ألعاب تعليمية ممتعة تنمي المهارات' },
@@ -39,23 +39,14 @@ const testimonials = [
 export default function Platform() {
   return (
     <div className="overflow-hidden">
-      <section className="relative bg-gradient-to-b from-sky-50 to-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-5xl font-black text-brand-ink">المنصة <span className="text-brand-pink">التعليمية</span></h1>
-            <p className="mt-3 text-xl font-bold text-slate-700">عالم تفاعلي أمن وممتع لطفلك</p>
-            <p className="mt-4 text-slate-600 leading-relaxed">منصة رقمية متكاملة تجمع بين التعليم واللعب، تمنح طفلك تجربة شخصية تساعد على تنمية مهاراته العقلية والقرائية والحياتية بطريقة ممتعة وتفاعلية.</p>
-            <Link to="/register" className="btn-pink mt-6 text-lg">ابدأ الآن ←</Link>
-            <div className="mt-6 flex flex-wrap gap-2 justify-center md:justify-start text-xs">
-              <span className="chip bg-white shadow-soft">🔄 متاحة على جميع الأجهزة</span>
-              <span className="chip bg-white shadow-soft">👧 مناسبة 4-12 سنة</span>
-              <span className="chip bg-white shadow-soft">⭐ محتوى عالي الجودة</span>
-              <span className="chip bg-white shadow-soft">🛡️ آمنة للأطفال</span>
-            </div>
-          </div>
-          <HeroArt src="/assets/hero-platform.jpg" alt="المنصة التعليمية" />
-        </div>
-      </section>
+      <InnerHero img="/assets/heroes/platform.jpg"
+        title={<>المنصة <span className="text-brand-pink">التعليمية</span></>}
+        subtitle="عالم تفاعلي آمن وممتع لطفلك"
+        desc="منصة رقمية متكاملة تجمع بين التعليم واللعب، تمنح طفلك تجربة شخصية تساعد على تنمية مهاراته العقلية والقرائية والحياتية بطريقة ممتعة وتفاعلية."
+        trust={[
+          { icon: 'devices', text: 'على جميع الأجهزة' }, { icon: 'person', text: 'مناسبة 4-12 سنة' },
+          { icon: 'star', text: 'محتوى عالي الجودة' }, { icon: 'shield', text: 'آمنة للأطفال' },
+        ]} />
 
       <section className="mx-auto max-w-7xl px-4 py-16">
         <SectionHeader title="ماذا يجد طفلك داخل المنصة؟" subtitle="محتوى متنوع وتفاعلي يجمع بين التعليم والترفيه" />
