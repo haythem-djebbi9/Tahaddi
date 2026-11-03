@@ -149,7 +149,7 @@ export function Testimonials({ items }: { items: { name: string; text: string; s
     <div className="grid md:grid-cols-3 gap-5">
       {items.map((t, i) => (
         <div key={i} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex gap-4 items-start">
-          <KidAvatar seed={i} />
+          <KidAvatar seed={i} size={60} />
           <div className="flex-1">
             <p className="text-slate-700 text-sm leading-relaxed">“{t.text}”</p>
             <div className="mt-3 flex items-center justify-between gap-2">

@@ -36,7 +36,7 @@ export default function StudentHome() {
             <span className="chip bg-white text-pink-600">🎖️ {s.badges} أوسمة</span>
           </div>
         </div>
-        <div className="text-6xl">🚀</div>
+        <img src="/assets/mascot/happy.jpg" alt="دمدوم" className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover ring-4 ring-white shadow-card game-pop" />
       </div>
 
       {/* AI games banner */}

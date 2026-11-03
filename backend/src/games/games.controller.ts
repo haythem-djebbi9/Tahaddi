@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
-import { GamesService } from './games.service';
+import { GamesService, Level } from './games.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/roles.guard';
 import { Roles } from '../common/roles.decorator';
@@ -31,6 +31,13 @@ export class GamesController {
   @Get('course/:courseId')
   byCourse(@Param('courseId') courseId: string) {
     return this.games.listForCourse(courseId);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.STUDENT)
+  @Get('my/recent')
+  recent(@CurrentUser() user: AuthUser) {
+    return this.games.recent(user.id);
   }
 
   @UseGuards(JwtAuthGuard)
@@ -69,9 +76,18 @@ export class GamesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.STUDENT)
   @Post('kids')
-  genForKid(@CurrentUser() user: AuthUser, @Body() body: { theme: string; type?: GameType | 'RANDOM'; count?: number }) {
+  genForKid(@CurrentUser() user: AuthUser, @Body() body: { theme: string; type?: GameType | 'RANDOM'; count?: number; level?: string }) {
     const type = body.type === 'RANDOM' ? 'RANDOM' : typeOr(body.type);
-    return this.games.generateKidsGame(user.id, body.theme, type, Math.min(body.count || 5, 8));
+    const level = (['easy', 'normal', 'hard'].includes(body.level as string) ? body.level : 'normal') as Level;
+    return this.games.generateKidsGame(user.id, body.theme, type, Math.min(body.count || 5, 8), level);
+  }
+
+  // Student: a gentle AI clue for one question (never the answer)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.STUDENT, Role.TEACHER, Role.ADMIN)
+  @Post(':id/hint')
+  hint(@Param('id') id: string, @Body('index') index: number) {
+    return this.games.hint(id, Number(index) || 0);
   }
 
   // Student plays & submits

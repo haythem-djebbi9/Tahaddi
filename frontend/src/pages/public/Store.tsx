@@ -11,9 +11,9 @@ function Product({ p }: { p: any }) {
   const out = p.stock <= 0;
   const add = () => { cart.add(p); setAdded(true); setTimeout(() => setAdded(false), 1400); };
   return (
-    <div className="card p-3 text-center hover:-translate-y-1 transition flex flex-col">
-      <div className="rounded-2xl overflow-hidden bg-slate-50 mb-2">
-        <img src={p.image} alt={p.title} loading="lazy" className="w-full h-40 object-contain" />
+    <div className="group card p-3 text-center hover:-translate-y-1 hover:shadow-card transition flex flex-col">
+      <div className="rounded-2xl overflow-hidden bg-slate-50 mb-2 aspect-[5/6]">
+        <img src={p.image} alt={p.title} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-500 group-hover:scale-105" />
       </div>
       <div className="font-black text-brand-ink text-sm leading-snug min-h-[2.4rem]">{p.title}</div>
       {p.ageRange && <div className="text-xs text-slate-500 mt-1">{p.ageRange}</div>}

@@ -3,8 +3,8 @@ import {
 } from 'typeorm';
 import { Lesson } from '../courses/lesson.entity';
 
-export type GameType = 'QUIZ' | 'TRUEFALSE' | 'MATCH' | 'MEMORY' | 'ORDER' | 'WORD';
-export const GAME_TYPES: GameType[] = ['QUIZ', 'TRUEFALSE', 'MATCH', 'MEMORY', 'ORDER', 'WORD'];
+export type GameType = 'QUIZ' | 'TRUEFALSE' | 'MATCH' | 'MEMORY' | 'ORDER' | 'WORD' | 'STORY';
+export const GAME_TYPES: GameType[] = ['QUIZ', 'TRUEFALSE', 'MATCH', 'MEMORY', 'ORDER', 'WORD', 'STORY'];
 
 @Entity('games')
 export class Game {
@@ -23,6 +23,7 @@ export class Game {
   // Generated structure: QUIZ => { questions:[{q, options[], answerIndex, explain}] }
   // TRUEFALSE => { statements:[{s, answer, explain}] }  MATCH / MEMORY => { pairs:[{left,right}] }
   // ORDER => { instruction, items:[in correct order] }  WORD => { words:[{word, hint, emoji}] }
+  // STORY => { title, scenes:[{text, emoji, question, options[], answerIndex, explain}], moral }
   @Column({ type: 'jsonb' })
   content: any;
 

@@ -70,7 +70,7 @@ export function ProgramPage({ data }: { data: ProgramData }) {
         <div className="mx-auto max-w-7xl px-4 grid md:grid-cols-2 gap-8 items-center">
           <div className="relative grid place-items-center">
             <div className="bg-slate-900 rounded-[2rem] p-3 shadow-card w-full max-w-md">
-              <img src="/assets/hero-platform.jpg" alt="تجربة تفاعلية"
+              <img src="/assets/heroes/platform.jpg" alt="تجربة تفاعلية" loading="lazy" decoding="async"
                 className="rounded-2xl w-full object-cover aspect-video" style={{ objectPosition: 'left center' }} />
             </div>
           </div>

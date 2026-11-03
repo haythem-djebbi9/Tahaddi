@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
@@ -23,6 +23,10 @@ export default function StudentGames() {
   const nav = useNavigate();
   const { user, refresh } = useAuth();
   const [type, setType] = useState('RANDOM');
+  const [level, setLevel] = useState('normal');
+  const [recent, setRecent] = useState<any[]>([]);
+  const loadRecent = () => api.get('/games/my/recent').then((r) => setRecent(r.data)).catch(() => {});
+  useEffect(() => { loadRecent(); }, []);
   const [busy, setBusy] = useState('');
   const [game, setGame] = useState<any>(null);
   const [theme, setTheme] = useState('');
@@ -33,7 +37,7 @@ export default function StudentGames() {
     if (!t.trim()) return;
     setBusy(t); setErr(''); setGame(null); setTheme(t);
     try {
-      const { data } = await api.post('/games/kids', { theme: t, type: ty, count: 5 });
+      const { data } = await api.post('/games/kids', { theme: t, type: ty, count: 5, level });
       setGame(data);
     } catch {
       setErr('تعذّر إنشاء اللعبة الآن، حاول مرة أخرى.');
@@ -48,14 +52,40 @@ export default function StudentGames() {
           <h1 className="text-2xl font-black text-brand-ink">ألعاب ذكية من صنع الذكاء الاصطناعي 🤖</h1>
           <p className="text-slate-600 mt-1">اختر نوع اللعبة والموضوع، وسيصنع لك دمدوم لعبة جديدة مناسبة لعمرك ({user?.age || 7} سنوات)!</p>
         </div>
-        <div className="text-5xl">🎮</div>
+        <img src="/assets/mascot/call.jpg" alt="دمدوم" className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover ring-4 ring-white shadow-card" />
       </div>
 
       {!game && (
         <>
+          {recent.length > 0 && (
+            <div className="mb-6">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-lg font-black text-brand-ink">🏅 آخر ألعابي</h2>
+                <span className="chip bg-amber-100 text-amber-700 text-xs">⭐ {recent.reduce((s, r) => s + (r.percent >= 90 ? 3 : r.percent >= 60 ? 2 : r.percent > 0 ? 1 : 0), 0)} نجمة</span>
+              </div>
+              <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-thin">
+                {recent.map((r) => (
+                  <div key={r.id} className="shrink-0 w-40 rounded-2xl bg-white border border-slate-100 shadow-sm p-3 text-center">
+                    <div className="text-2xl">{gameMeta(r.type).emoji}</div>
+                    <div className="text-xs font-bold text-brand-ink truncate mt-1">{r.title}</div>
+                    <div className="text-amber-400 tracking-widest">{'★'.repeat(r.percent >= 90 ? 3 : r.percent >= 60 ? 2 : r.percent > 0 ? 1 : 0)}<span className="text-slate-200">{'★'.repeat(3 - (r.percent >= 90 ? 3 : r.percent >= 60 ? 2 : r.percent > 0 ? 1 : 0))}</span></div>
+                    <div className="text-[11px] text-slate-400">{r.percent}%</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* step 1: game type */}
-          <h2 className="text-lg font-black text-brand-ink mb-3">① اختر نوع اللعبة</h2>
-          <div className="grid grid-cols-3 md:grid-cols-7 gap-3 mb-7">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <h2 className="text-lg font-black text-brand-ink">① اختر نوع اللعبة</h2>
+            <div className="flex items-center gap-1 bg-white rounded-full p-1 shadow-sm">
+              {[['easy', '🐣 سهل'], ['normal', '🙂 عادي'], ['hard', '🔥 تحدٍّ']].map(([k, v]) => (
+                <button key={k} onClick={() => setLevel(k)} className={`px-3 py-1 rounded-full text-sm font-bold transition ${level === k ? 'bg-brand-pink text-white' : 'text-slate-600'}`}>{v}</button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-4 md:grid-cols-8 gap-3 mb-7">
             {[{ key: 'RANDOM', label: 'مفاجأة', emoji: '🎲', desc: 'نوع عشوائي' }, ...GAME_TYPES].map((g) => (
               <button key={g.key} onClick={() => setType(g.key)}
                 className={`rounded-2xl p-3 text-center border-2 transition ${type === g.key ? 'border-brand-pink bg-pink-50 shadow-soft -translate-y-0.5' : 'border-slate-100 bg-white hover:border-pink-200'}`}>
@@ -104,7 +134,7 @@ export default function StudentGames() {
             <h3 className="text-xl font-black text-brand-ink">{gameMeta(game.type).emoji} {gameMeta(game.type).label} — {theme}</h3>
             <button onClick={() => setGame(null)} className="btn-ghost text-sm py-1.5">← ألعاب أخرى</button>
           </div>
-          <GamePlayer key={game.id} game={game} onFinish={() => refresh()} />
+          <GamePlayer key={game.id} game={game} onFinish={() => { refresh(); loadRecent(); }} />
           <div className="text-center mt-4 flex flex-wrap gap-2 justify-center">
             <button onClick={() => generate(theme)} disabled={!!busy} className="btn-blue text-sm">{busy ? '✨…' : '✨ لعبة جديدة بنفس الموضوع'}</button>
             <button onClick={() => generate(theme, 'RANDOM')} disabled={!!busy} className="btn-ghost text-sm">🎲 نوع آخر مفاجئ</button>

@@ -10,6 +10,7 @@ export const GAME_TYPES = [
   { key: 'MEMORY', label: 'ذاكرة', emoji: '🧠', desc: 'اقلب البطاقات وجد الأزواج' },
   { key: 'ORDER', label: 'ترتيب', emoji: '🔢', desc: 'رتّب العناصر بالترتيب الصحيح' },
   { key: 'WORD', label: 'كوّن الكلمة', emoji: '🔤', desc: 'رتّب الحروف لتكوين الكلمة' },
+  { key: 'STORY', label: 'قصة تفاعلية', emoji: '📖', desc: 'اقرأ القصة واختر ما يحدث' },
 ] as const;
 export const gameMeta = (t: string) => GAME_TYPES.find((g) => g.key === t) || GAME_TYPES[0];
 
@@ -54,6 +55,45 @@ function SpeakBtn({ text }: { text: string }) {
   );
 }
 
+// Damdoom, the brain mascot, reacts to what the child does.
+type Mood = 'idle' | 'ok' | 'bad' | 'hint';
+const FACE: Record<Mood, string> = { idle: '/assets/mascot/happy.jpg', ok: '/assets/mascot/happy.jpg', bad: '/assets/mascot/read.jpg', hint: '/assets/mascot/call.jpg' };
+const CHEER = ['أنت رائع! استمر 🌟', 'إجابة ذكية! 🧠', 'هكذا يفعل الأبطال! 🦸', 'ممتاز، أنا فخور بك! 💗'];
+const COMFORT = ['لا بأس، كل الأبطال يخطئون أحياناً 💪', 'جرّب مرة أخرى، أنت تقترب! 🤔', 'الخطأ يعلّمنا شيئاً جديداً 📚'];
+const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
+
+function Buddy({ mood, text }: { mood: Mood; text: string }) {
+  return (
+    <div className="flex items-center gap-3 mb-4">
+      <img key={mood + text} src={FACE[mood]} alt="دمدوم"
+        className={`w-16 h-16 md:w-20 md:h-20 rounded-full object-cover ring-4 shadow-soft shrink-0 ${mood === 'ok' ? 'ring-emerald-300 game-pop' : mood === 'bad' ? 'ring-amber-300 game-shake' : mood === 'hint' ? 'ring-sky-300 game-pop' : 'ring-pink-200'}`} />
+      <div key={text} className="relative game-pop bg-white border-2 border-slate-100 rounded-2xl rounded-tr-none px-4 py-2.5 shadow-soft text-sm md:text-base font-bold text-brand-ink flex-1">
+        {text}
+      </div>
+    </div>
+  );
+}
+
+function HintBtn({ gameId, index, onHint, preview }: { gameId: string; index: number; onHint: (t: string) => void; preview?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [used, setUsed] = useState<number | null>(null);
+  const ask = async () => {
+    setBusy(true);
+    try {
+      const { data } = await api.post(`/games/${gameId}/hint`, { index });
+      onHint(data.hint); setUsed(index);
+    } catch { onHint('فكّر جيداً واقرأ السؤال مرة أخرى 🤔'); setUsed(index); }
+    finally { setBusy(false); }
+  };
+  void preview;
+  return (
+    <button type="button" onClick={ask} disabled={busy || used === index}
+      className="chip bg-sky-50 text-sky-700 text-xs border border-sky-200 hover:bg-sky-100 disabled:opacity-40">
+      {busy ? '✨ دمدوم يفكّر…' : used === index ? '💡 استعملت المساعدة' : '💡 ساعدني يا دمدوم'}
+    </button>
+  );
+}
+
 const PRAISE = ['أحسنت! 🌟', 'رائع! 🎉', 'ممتاز! 👏', 'عبقري! 🧠', 'برافو! ⭐'];
 const praise = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
 
@@ -92,6 +132,12 @@ export function GamePlayer({ game, onFinish, preview }: {
   const [result, setResult] = useState<Result | null>(null);
   const [round, setRound] = useState(0); // remounts the game on "play again"
   const [busy, setBusy] = useState(false);
+  const [mood, setMood] = useState<Mood>('idle');
+  const [say, setSay] = useState(`هيا نلعب! ${gameMeta(game.type).desc} 😊`);
+  const react = (kind: 'ok' | 'bad' | 'hint', text?: string) => {
+    setMood(kind);
+    setSay(text || (kind === 'ok' ? pick(CHEER) : kind === 'bad' ? pick(COMFORT) : ''));
+  };
 
   const finish = async (answers: any, local: { score: number; total: number }) => {
     if (preview) {
@@ -110,10 +156,10 @@ export function GamePlayer({ game, onFinish, preview }: {
     } finally { setBusy(false); }
   };
 
-  if (result) return <EndScreen result={result} preview={preview} onAgain={() => { setResult(null); setRound((r) => r + 1); }} />;
+  if (result) return <EndScreen result={result} preview={preview} onAgain={() => { setResult(null); setRound((r) => r + 1); setMood('idle'); setSay('هيا نحاول من جديد! 🚀'); }} />;
   if (busy) return <div className="text-center py-10 text-slate-500 animate-pulse">⏳ نحسب نتيجتك…</div>;
 
-  const props = { content: game.content || {}, finish };
+  const props = { content: game.content || {}, finish, react, gameId: game.id, preview };
   const body: Record<string, ReactNode> = {
     QUIZ: <Quiz key={round} {...props} />,
     TRUEFALSE: <TrueFalse key={round} {...props} />,
@@ -121,6 +167,7 @@ export function GamePlayer({ game, onFinish, preview }: {
     MEMORY: <Memory key={round} {...props} />,
     ORDER: <Order key={round} {...props} />,
     WORD: <Word key={round} {...props} />,
+    STORY: <Story key={round} {...props} />,
   };
   return (
     <div>
@@ -128,12 +175,19 @@ export function GamePlayer({ game, onFinish, preview }: {
         <span className="text-xl">{gameMeta(game.type).emoji}</span> {gameMeta(game.type).desc}
         {preview && <span className="chip bg-blue-50 text-brand-blue text-[11px] mr-auto">معاينة — لا تُحفظ النتيجة</span>}
       </div>
+      <Buddy mood={mood} text={say} />
       {body[game.type] || body.QUIZ}
     </div>
   );
 }
 
-type GameProps = { content: any; finish: (answers: any, local: { score: number; total: number }) => void };
+type GameProps = {
+  content: any;
+  finish: (answers: any, local: { score: number; total: number }) => void;
+  react: (kind: 'ok' | 'bad' | 'hint', text?: string) => void;
+  gameId: string;
+  preview?: boolean;
+};
 
 function EndScreen({ result, onAgain, preview }: { result: Result; onAgain: () => void; preview?: boolean }) {
   const stars = result.percent >= 90 ? 3 : result.percent >= 60 ? 2 : result.percent > 0 ? 1 : 0;
@@ -157,7 +211,7 @@ function EndScreen({ result, onAgain, preview }: { result: Result; onAgain: () =
 }
 
 // ---------- QUIZ: one question at a time with instant feedback ----------
-function Quiz({ content, finish }: GameProps) {
+function Quiz({ content, finish, react, gameId, preview }: GameProps) {
   const qs: any[] = content.questions || [];
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
@@ -167,7 +221,7 @@ function Quiz({ content, finish }: GameProps) {
   const q = qs[i];
   const pick = (oi: number) => {
     if (picked !== null) return;
-    setPicked(oi); setAnswers((a) => ({ ...a, [i]: oi })); beep(oi === q.answerIndex);
+    setPicked(oi); setAnswers((a) => ({ ...a, [i]: oi })); beep(oi === q.answerIndex); react(oi === q.answerIndex ? 'ok' : 'bad');
   };
   const next = () => {
     if (i + 1 >= qs.length) return finish({ ...answers }, { score, total: qs.length });
@@ -181,6 +235,7 @@ function Quiz({ content, finish }: GameProps) {
           <div className="flex-1 text-lg md:text-xl font-black text-brand-ink leading-relaxed">{q.q}</div>
           <SpeakBtn text={`${q.q}. ${q.options.join('، ')}`} />
         </div>
+        {picked === null && <div className="mt-2"><HintBtn gameId={gameId} index={i} preview={preview} onHint={(t) => react('hint', t)} /></div>}
         <div className="grid sm:grid-cols-2 gap-3 mt-4">
           {q.options.map((opt: string, oi: number) => {
             const state = picked === null ? '' : oi === q.answerIndex ? 'right' : oi === picked ? 'wrong' : 'dim';
@@ -204,7 +259,7 @@ function Quiz({ content, finish }: GameProps) {
 }
 
 // ---------- TRUE / FALSE ----------
-function TrueFalse({ content, finish }: GameProps) {
+function TrueFalse({ content, finish, react, gameId, preview }: GameProps) {
   const st: any[] = content.statements || [];
   const [i, setI] = useState(0);
   const [picked, setPicked] = useState<boolean | null>(null);
@@ -214,7 +269,7 @@ function TrueFalse({ content, finish }: GameProps) {
   const x = st[i];
   const pick = (v: boolean) => {
     if (picked !== null) return;
-    setPicked(v); setAnswers((a) => ({ ...a, [i]: v })); beep(v === x.answer);
+    setPicked(v); setAnswers((a) => ({ ...a, [i]: v })); beep(v === x.answer); react(v === x.answer ? 'ok' : 'bad');
   };
   const next = () => {
     if (i + 1 >= st.length) return finish({ ...answers }, { score, total: st.length });
@@ -228,6 +283,7 @@ function TrueFalse({ content, finish }: GameProps) {
           <div className="text-xl md:text-2xl font-black text-brand-ink leading-relaxed">{x.s}</div>
           <SpeakBtn text={x.s} />
         </div>
+        {picked === null && <div className="mt-3"><HintBtn gameId={gameId} index={i} preview={preview} onHint={(t) => react('hint', t)} /></div>}
         <div className="grid grid-cols-2 gap-4 mt-6 max-w-md mx-auto">
           {[true, false].map((v) => {
             const chosen = picked === v; const right = picked !== null && v === x.answer;
@@ -249,7 +305,7 @@ function TrueFalse({ content, finish }: GameProps) {
 }
 
 // ---------- MATCH: tap an item, then its partner ----------
-function Match({ content, finish }: GameProps) {
+function Match({ content, finish, react }: GameProps) {
   const pairs: any[] = content.pairs || [];
   const rights = useMemo(() => shuffle(pairs.map((p) => p.right)), []);
   const [sel, setSel] = useState<number | null>(null);
@@ -263,14 +319,14 @@ function Match({ content, finish }: GameProps) {
     const nextFirst = first[sel] === undefined ? { ...first, [sel]: r } : first;
     setFirst(nextFirst);
     if (pairs[sel].right === r) {
-      beep(true);
+      beep(true); react('ok');
       const d = { ...done, [sel]: true }; setDone(d); setSel(null);
       if (Object.keys(d).length === pairs.length) {
         const s = pairs.filter((p, i) => nextFirst[i] === p.right).length;
         setTimeout(() => finish(nextFirst, { score: s, total: pairs.length }), 700);
       }
     } else {
-      beep(false); setBad(r); setTimeout(() => setBad(null), 450);
+      beep(false); react('bad'); setBad(r); setTimeout(() => setBad(null), 450);
     }
   };
   const doneRights = new Set(Object.keys(done).map((k) => pairs[+k].right));
@@ -304,7 +360,7 @@ function Match({ content, finish }: GameProps) {
 }
 
 // ---------- MEMORY: flip two cards, find the matching pair ----------
-function Memory({ content, finish }: GameProps) {
+function Memory({ content, finish, react }: GameProps) {
   const pairs: any[] = (content.pairs || (content.cards || []).map((c: string) => ({ left: c, right: c }))).slice(0, 6);
   const cards = useMemo(() => shuffle(pairs.flatMap((p, i) => [{ id: `${i}a`, pair: i, text: p.left }, { id: `${i}b`, pair: i, text: p.right }])), []);
   const [open, setOpen] = useState<string[]>([]);
@@ -320,7 +376,7 @@ function Memory({ content, finish }: GameProps) {
     lock.current = true;
     const [a, b] = o.map((id) => cards.find((x) => x.id === id)!);
     if (a.pair === b.pair) {
-      beep(true);
+      beep(true); react('ok', `وجدت الزوج: ${pairs[a.pair].left} = ${pairs[a.pair].right} 🎉`);
       const f = new Set(found); f.add(a.pair); setFound(f); setOpen([]); lock.current = false;
       if (f.size === pairs.length) {
         const total = pairs.length;
@@ -328,7 +384,7 @@ function Memory({ content, finish }: GameProps) {
         setTimeout(() => finish({ score: Math.max(0, total - Math.max(0, misses - total)), total }, { score: Math.max(0, total - Math.max(0, misses - total)), total }), 600);
       }
     } else {
-      beep(false); setMisses((m) => m + 1);
+      beep(false); react('bad', 'ليسا متشابهين… تذكّر مكانهما! 🧠'); setMisses((m) => m + 1);
       setTimeout(() => { setOpen([]); lock.current = false; }, 900);
     }
   };
@@ -354,29 +410,32 @@ function Memory({ content, finish }: GameProps) {
 }
 
 // ---------- ORDER: tap the items in the right order ----------
-function Order({ content, finish }: GameProps) {
+function Order({ content, finish, react }: GameProps) {
   const items: string[] = content.items || [];
   const pool = useMemo(() => shuffle(items.map((t, i) => ({ t, i }))), []);
   const [placed, setPlaced] = useState<number[]>([]);
   const [misses, setMisses] = useState(0);
   const [bad, setBad] = useState<number | null>(null);
+  const [glow, setGlow] = useState<number | null>(null);
   if (!items.length) return <Empty />;
+  const help = () => { setGlow(placed.length); setMisses((m) => m + 1); react('hint', `التالي هو العنصر الذي يلمع ✨`); };
   const tap = (i: number) => {
     if (placed.includes(i)) return;
     if (i === placed.length) {
-      beep(true);
+      beep(true); react('ok'); setGlow(null);
       const p = [...placed, i]; setPlaced(p);
       if (p.length === items.length) {
         const s = Math.max(0, items.length - misses);
         setTimeout(() => finish({ score: s, total: items.length }, { score: s, total: items.length }), 700);
       }
     } else {
-      beep(false); setMisses((m) => m + 1); setBad(i); setTimeout(() => setBad(null), 450);
+      beep(false); react('bad'); setMisses((m) => m + 1); setBad(i); setTimeout(() => setBad(null), 450);
     }
   };
   return (
     <div>
       <Progress done={placed.length} total={items.length} score={Math.max(0, placed.length - misses)} />
+      {placed.length < items.length && <div className="mb-2"><button onClick={help} className="chip bg-sky-50 text-sky-700 text-xs border border-sky-200">💡 ساعدني يا دمدوم</button></div>}
       <div className="flex items-center gap-2 mb-3">
         <div className="font-black text-brand-ink text-lg flex-1">{content.instruction || 'رتّب العناصر بالترتيب الصحيح'}</div>
         <SpeakBtn text={content.instruction || ''} />
@@ -393,7 +452,7 @@ function Order({ content, finish }: GameProps) {
         {pool.map(({ t, i }) => (
           <button key={i} onClick={() => tap(i)} disabled={placed.includes(i)}
             className={`rounded-2xl px-4 py-3 font-bold border-2 transition ${
-              placed.includes(i) ? 'opacity-20 border-slate-100' : bad === i ? 'border-rose-400 bg-rose-50 game-shake' : 'border-slate-200 bg-white hover:border-brand-pink hover:-translate-y-0.5'}`}>
+              placed.includes(i) ? 'opacity-20 border-slate-100' : bad === i ? 'border-rose-400 bg-rose-50 game-shake' : glow === i ? 'border-sky-400 bg-sky-50 ring-4 ring-sky-200 animate-pulse' : 'border-slate-200 bg-white hover:border-brand-pink hover:-translate-y-0.5'}`}>
             {t}
           </button>
         ))}
@@ -403,7 +462,7 @@ function Order({ content, finish }: GameProps) {
 }
 
 // ---------- WORD: build the word letter by letter ----------
-function Word({ content, finish }: GameProps) {
+function Word({ content, finish, react }: GameProps) {
   const words: any[] = content.words || [];
   const [i, setI] = useState(0);
   const [built, setBuilt] = useState<number[]>([]);
@@ -420,10 +479,17 @@ function Word({ content, finish }: GameProps) {
     // any tile with the right letter counts (words can repeat letters)
     if (letters[k] === letters[built.length]) {
       const b = [...built, k]; setBuilt(b);
-      if (b.length === letters.length) { beep(true); if (!missed) setScore((s) => s + 1); }
+      if (b.length === letters.length) { beep(true); react('ok', missed ? `الكلمة هي «${w.word}» 👍` : undefined); if (!missed) setScore((s) => s + 1); }
     } else {
-      beep(false); setMissed(true); setBad(k); setTimeout(() => setBad(null), 450);
+      beep(false); react('bad', 'هذا ليس الحرف التالي، جرّب حرفاً آخر 🔤'); setMissed(true); setBad(k); setTimeout(() => setBad(null), 450);
     }
+  };
+  const help = () => {
+    const k = tiles.find(({ l, k }) => !built.includes(k) && l === letters[built.length])?.k;
+    if (k === undefined) return;
+    setMissed(true); react('hint', `الحرف التالي هو «${letters[built.length]}» ✨`);
+    const b = [...built, k]; setBuilt(b);
+    if (b.length === letters.length) beep(true);
   };
   const next = () => {
     if (i + 1 >= words.length) return finish({ score, total: words.length }, { score, total: words.length });
@@ -446,8 +512,9 @@ function Word({ content, finish }: GameProps) {
           ))}
         </div>
         {complete && <div className="mt-3 text-3xl font-black text-emerald-600 game-pop">{w.word}</div>}
+        {!complete && <div className="mt-3"><button onClick={help} className="chip bg-sky-50 text-sky-700 text-xs border border-sky-200">💡 ساعدني بحرف</button></div>}
         {!complete && (
-          <div className="flex flex-wrap justify-center gap-2 mt-5">
+          <div className="flex flex-wrap justify-center gap-2 mt-4">
             {tiles.map(({ l, k }) => (
               <button key={k} onClick={() => tap(k)} disabled={built.includes(k)}
                 className={`w-12 h-12 rounded-xl text-xl font-black shadow-soft transition ${
@@ -459,6 +526,72 @@ function Word({ content, finish }: GameProps) {
         )}
       </div>
       {complete && <Feedback ok={!missed} text={missed ? `الكلمة هي: ${w.word}` : undefined} onNext={next} last={i + 1 >= words.length} />}
+    </div>
+  );
+}
+
+// ---------- STORY: an AI-written story, one scene at a time, with a choice in each scene ----------
+function Story({ content, finish, react, gameId, preview }: GameProps) {
+  const scenes: any[] = content.scenes || [];
+  const [i, setI] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [answers, setAnswers] = useState<Record<number, number>>({});
+  const [ending, setEnding] = useState(false);
+  const score = Object.entries(answers).filter(([k, v]) => scenes[+k]?.answerIndex === v).length;
+  if (!scenes.length) return <Empty />;
+  const sc = scenes[i];
+  const pickOpt = (oi: number) => {
+    if (picked !== null) return;
+    setPicked(oi); setAnswers((a) => ({ ...a, [i]: oi })); beep(oi === sc.answerIndex); react(oi === sc.answerIndex ? 'ok' : 'bad');
+  };
+  const next = () => {
+    if (i + 1 >= scenes.length) { if (content.moral) { setEnding(true); react('ok', content.moral); } else finish({ ...answers }, { score, total: scenes.length }); return; }
+    setI(i + 1); setPicked(null);
+  };
+  if (ending) {
+    return (
+      <div className="game-pop rounded-3xl bg-gradient-to-b from-amber-50 to-pink-50 p-6 text-center">
+        <div className="text-6xl">🌈</div>
+        <div className="text-sm font-bold text-slate-500 mt-2">العبرة من القصة</div>
+        <div className="text-xl font-black text-brand-ink mt-1 leading-relaxed">{content.moral}</div>
+        <div className="flex justify-center gap-2 mt-4">
+          <SpeakBtn text={content.moral} />
+          <button onClick={() => finish({ ...answers }, { score, total: scenes.length })} className="btn-pink">النتيجة ←</button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div>
+      <Progress done={i + (picked !== null ? 1 : 0)} total={scenes.length} score={score} />
+      {i === 0 && content.title && <div className="text-center font-black text-brand-purple text-lg mb-2">📖 {content.title}</div>}
+      <div key={i} className="game-pop rounded-3xl overflow-hidden border-2 border-amber-100">
+        <div className="bg-gradient-to-b from-sky-100 to-amber-50 p-5 flex items-center gap-4">
+          <div className="text-6xl md:text-7xl shrink-0 drop-shadow">{sc.emoji}</div>
+          <p className="text-lg md:text-xl leading-loose text-brand-ink font-bold flex-1">{sc.text}</p>
+          <SpeakBtn text={`${sc.text}. ${sc.question}`} />
+        </div>
+        <div className="p-5 bg-white">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="font-black text-brand-navy flex-1">🤔 {sc.question}</div>
+            {picked === null && <HintBtn gameId={gameId} index={i} preview={preview} onHint={(t) => react('hint', t)} />}
+          </div>
+          <div className="grid sm:grid-cols-3 gap-2 mt-3">
+            {sc.options.map((opt: string, oi: number) => {
+              const state = picked === null ? '' : oi === sc.answerIndex ? 'right' : oi === picked ? 'wrong' : 'dim';
+              return (
+                <button key={oi} onClick={() => pickOpt(oi)} disabled={picked !== null}
+                  className={`rounded-2xl px-3 py-3 font-bold border-2 transition ${
+                    state === 'right' ? 'border-emerald-400 bg-emerald-50 text-emerald-800 game-pop' : state === 'wrong' ? 'border-rose-400 bg-rose-50 text-rose-700 game-shake'
+                    : state === 'dim' ? 'opacity-40 border-slate-100' : 'border-slate-200 bg-white hover:border-brand-pink hover:-translate-y-0.5'}`}>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {picked !== null && <Feedback ok={picked === sc.answerIndex} text={sc.explain} onNext={next} last={i + 1 >= scenes.length && !content.moral} />}
     </div>
   );
 }

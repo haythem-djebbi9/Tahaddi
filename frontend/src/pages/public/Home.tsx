@@ -71,14 +71,14 @@ export default function Home() {
         <span aria-hidden className="hidden md:block absolute -right-10 bottom-0 w-24 h-24 rounded-full bg-sky-400/90" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 md:py-20 grid md:grid-cols-[1fr_1.1fr]">
           <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-[3.2rem] font-black leading-[1.25] text-brand-navy">
-              عالم جديد يتعلم فيه طفلك
+            <h1 className="text-4xl md:text-[2.75rem] xl:text-[3.1rem] font-black leading-[1.3] text-brand-navy">
+              <span className="whitespace-nowrap">عالم جديد يتعلم فيه طفلك</span>
               <br />
               <span className="text-brand-blue">باللعب </span>
               <span className="text-amber-500">والقراءة </span>
               <span className="text-brand-pink">والتفاعل</span>
             </h1>
-            <p className="mt-5 text-lg text-slate-600 leading-relaxed max-w-xl md:mr-0 mx-auto">
+            <p className="mt-5 text-lg text-slate-600 leading-relaxed max-w-lg md:mr-0 mx-auto">
               أكاديمية تحدي تجمع بين التعليم، التفاعل والمرح. نساعد كل طفل على تنمية مهاراته
               واكتشاف قدراته والوصول إلى أفضل نسخة من نفسه.
             </p>
@@ -98,8 +98,10 @@ export default function Home() {
         <SectionHeader title="برامجنا الثلاثة" subtitle="رحلة متكاملة لبناء مهارات الطفل في مختلف المجالات" />
         <div className="grid md:grid-cols-3 gap-6">
           {programs.map((p) => (
-            <div key={p.to} className={`rounded-3xl overflow-hidden ${p.bg} border border-white shadow-sm flex flex-col text-center md:text-right`}>
-              <img src={p.img} alt={p.title} loading="lazy" className="w-full h-48 object-cover object-top" />
+            <div key={p.to} className={`group rounded-3xl overflow-hidden ${p.bg} border border-white shadow-sm hover:shadow-card hover:-translate-y-1 transition duration-300 flex flex-col text-center md:text-right`}>
+              <div className="overflow-hidden h-52">
+                <img src={p.img} alt={p.title} loading="lazy" decoding="async" className="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105" />
+              </div>
               <div className="px-6 pb-6 flex flex-col flex-1">
               <div className="mt-1 text-2xl font-black text-brand-navy">{p.pre}</div>
               <h3 className={`text-3xl font-black leading-tight ${p.title_c}`}>{p.title}</h3>
@@ -125,7 +127,7 @@ export default function Home() {
           <SectionHeader title="كيف يعمل ؟" subtitle="رحلة تعلم بسيطة وممتعة" />
           <div className="pt-6"><StepsRow steps={steps} /></div>
         </div>
-        <img src="/assets/home/tablet-scene.jpg" alt="منصة تحدي" loading="lazy" className="w-full mt-6 block" />
+        <img src="/assets/home/tablet-scene.jpg" alt="منصة تحدي" loading="lazy" decoding="async" className="w-full mt-6 block" />
       </section>
 
       {/* ===== WHY TAHADDI ===== */}
@@ -157,8 +159,10 @@ export default function Home() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {storeCats.map((c) => (
-            <Link key={c.title} to="/store" className="bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center hover:-translate-y-1 transition">
-              <img src={c.img} alt={c.title} loading="lazy" className="w-full h-24 object-contain" />
+            <Link key={c.title} to="/store" className="group bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center hover:-translate-y-1 hover:shadow-card transition">
+              <div className="overflow-hidden rounded-xl bg-slate-50 h-28 grid place-items-center">
+                <img src={c.img} alt={c.title} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-500 group-hover:scale-110" />
+              </div>
               <div className="font-black text-brand-navy text-sm mt-2">{c.title}</div>
             </Link>
           ))}
@@ -197,14 +201,14 @@ function PhotoCard({ photo, title, tag, tagColor, items, cta }: {
   cta: { to: string; label: string; cls: string };
 }) {
   return (
-    <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden grid grid-cols-[1.05fr_1fr] items-stretch">
+    <div className="group bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-card transition overflow-hidden grid grid-cols-[1.05fr_1fr] items-stretch">
       <div className="p-6 flex flex-col">
         <h3 className="text-3xl font-black text-brand-navy">{title}</h3>
         <p className={`font-bold mt-1 ${tagColor}`}>{tag}</p>
         <ul className="mt-4 space-y-2 text-sm flex-1">{items.map((t) => <CheckItem key={t}>{t}</CheckItem>)}</ul>
         <Link to={cta.to} className={`${cta.cls} mt-4 text-sm self-start`}>{cta.label}</Link>
       </div>
-      <img src={photo} alt={title} loading="lazy" className="w-full h-full object-cover" />
+      <div className="overflow-hidden"><img src={photo} alt={title} loading="lazy" decoding="async" className="w-full h-full object-cover transition duration-700 group-hover:scale-105" /></div>
     </div>
   );
 }

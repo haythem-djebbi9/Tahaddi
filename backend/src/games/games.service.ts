@@ -121,6 +121,14 @@ const THEME_BANK: Record<string, { questions: any[]; pairs?: any[]; cards?: stri
 
 const DEFAULT_PAIRS = THEME_BANK.letters.pairs!;
 
+export type Level = 'easy' | 'normal' | 'hard';
+const LEVEL_SHIFT: Record<Level, number> = { easy: -2, normal: 0, hard: 1 };
+const LEVEL_HINT: Record<Level, string> = {
+  easy: 'اجعل اللعبة سهلة جداً ومشجّعة، بكلمات قليلة وخيارات واضحة.',
+  normal: '',
+  hard: 'اجعلها تحدياً أصعب قليلاً يحتاج تفكيراً، لكن بلا معادلات أو عمليات معقدة، وتبقى مناسبة تماماً للعمر.',
+};
+
 // Words to build letter by letter (WORD) and sequences to put in order (ORDER), per theme.
 const W = (word: string, emoji: string, hint: string) => ({ word, emoji, hint });
 const EXTRA: Record<string, { words: { word: string; emoji: string; hint: string }[]; order?: { instruction: string; items: string[] } }> = {
@@ -166,6 +174,41 @@ const EXTRA: Record<string, { words: { word: string; emoji: string; hint: string
   },
 };
 
+// Short interactive stories used when Gemini is unavailable (one per theme family).
+const SC = (text: string, emoji: string, question: string, options: string[], answerIndex: number, explain: string) => ({ text, emoji, question, options, answerIndex, explain });
+const STORIES: Record<string, { title: string; scenes: any[]; moral: string }> = {
+  animals: {
+    title: 'دمدوم في حديقة الحيوانات',
+    scenes: [
+      SC('ذهب دمدوم مع أصدقائه إلى حديقة الحيوانات. أول ما رأوه كان حيواناً كبيراً جداً له خرطوم طويل.', '🐘', 'ما اسم هذا الحيوان؟', ['الفيل', 'الزرافة', 'الأسد'], 0, 'الفيل له خرطوم طويل يشرب به الماء.'),
+      SC('بعدها سمعوا زئيراً قوياً! كان حيواناً يُلقّب بملك الغابة يجلس تحت الشجرة.', '🦁', 'من هو ملك الغابة؟', ['القرد', 'الأسد', 'الأرنب'], 1, 'الأسد يُلقّب بملك الغابة.'),
+      SC('رأى دمدوم أرنباً صغيراً جائعاً. أراد أن يطعمه شيئاً يحبه.', '🐰', 'ماذا يحب الأرنب أن يأكل؟', ['الجزر', 'السمك', 'الحلوى'], 0, 'الأرنب يحب الجزر والخضار.'),
+      SC('في النهاية وجدوا علبة عصير فارغة على الأرض قرب قفص البطريق.', '🐧', 'ماذا يفعل دمدوم بالعلبة؟', ['يتركها على الأرض', 'يرميها في سلة المهملات', 'يرميها في الماء'], 1, 'نحافظ على نظافة المكان لنحمي الحيوانات.'),
+    ],
+    moral: 'نحب الحيوانات ونحافظ على نظافة المكان الذي تعيش فيه.',
+  },
+  space: {
+    title: 'رحلة دمدوم إلى الفضاء',
+    scenes: [
+      SC('ركب دمدوم صاروخاً لامعاً وانطلق نحو السماء: ثلاثة… اثنان… واحد… انطلق!', '🚀', 'ما اسم المركبة التي تسافر إلى الفضاء؟', ['القطار', 'الصاروخ', 'السفينة'], 1, 'الصاروخ يحمل رواد الفضاء إلى الفضاء.'),
+      SC('رأى دمدوم من النافذة كرة زرقاء جميلة فيها بحار وغابات… إنها بيتنا!', '🌍', 'ما اسم الكوكب الذي نعيش عليه؟', ['المريخ', 'الأرض', 'زحل'], 1, 'نعيش على كوكب الأرض، الكوكب الأزرق.'),
+      SC('اقترب الصاروخ من كوكب أحمر اللون مليء بالصخور والغبار.', '🔴', 'أي كوكب يُسمى الكوكب الأحمر؟', ['المريخ', 'الزهرة', 'المشتري'], 0, 'المريخ يُسمى الكوكب الأحمر بسبب لون تربته.'),
+      SC('كان هناك نجم كبير جداً يضيء كل الكواكب ويدفئها.', '☀️', 'ما هو النجم الذي يضيء نهارنا؟', ['القمر', 'الشمس', 'النجمة القطبية'], 1, 'الشمس نجم يعطينا الضوء والدفء.'),
+    ],
+    moral: 'العلم يأخذنا في رحلات مدهشة — كلما تعلّمنا اكتشفنا أكثر!',
+  },
+  general: {
+    title: 'دمدوم وصديقه الجديد',
+    scenes: [
+      SC('في أول يوم دراسي، رأى دمدوم طفلاً جديداً يجلس وحيداً في الساحة.', '🏫', 'ماذا يفعل دمدوم؟', ['يتجاهله', 'يذهب ويسلّم عليه', 'يضحك عليه'], 1, 'نرحّب بالأصدقاء الجدد ونجعلهم يشعرون بالراحة.'),
+      SC('عرّف الطفل نفسه: اسمه سامي ويحب القراءة. أخرج كتاباً فيه قصص جميلة.', '📖', 'لماذا القراءة مفيدة؟', ['تزيد معرفتنا وخيالنا', 'تضيّع الوقت', 'تجعلنا نتعب'], 0, 'القراءة تنمّي معرفتنا وخيالنا.'),
+      SC('وقت الفطور، نسي سامي طعامه في البيت. كان مع دمدوم تفاحتان.', '🍎', 'ماذا يفعل دمدوم؟', ['يأكل التفاحتين وحده', 'يعطي سامي تفاحة', 'يخفي التفاح'], 1, 'المشاركة تجعلنا أصدقاء أوفياء.'),
+      SC('شكر سامي دمدوم كثيراً وقال: أنت صديق رائع!', '🤝', 'ماذا نقول عندما يساعدنا أحد؟', ['شكراً', 'اذهب', 'لا شيء'], 0, 'نقول شكراً لمن يساعدنا.'),
+    ],
+    moral: 'الصداقة الحقيقية تبدأ بابتسامة وتكبر بالمشاركة.',
+  },
+};
+
 // JSON shape Gemini must return for each game type.
 function shapeFor(type: GameType, count: number) {
   switch (type) {
@@ -179,6 +222,8 @@ function shapeFor(type: GameType, count: number) {
       return `{"instruction":"رتّب ...","items":["الأول","الثاني","الثالث","الرابع"]} (من 4 إلى 5 عناصر مكتوبة بالترتيب الصحيح)`;
     case 'WORD':
       return `{"words":[{"word":"كلمة","emoji":"🙂","hint":"تلميح قصير"}]} (عدد الكلمات: ${count}، كلمات عربية شائعة يعرفها الطفل، كل كلمة من 2 إلى 6 حروف بدون تشكيل ولا مسافات، والتلميح لا يذكر الكلمة نفسها)`;
+    case 'STORY':
+      return `{"title":"عنوان القصة","scenes":[{"text":"مشهد قصير من 1 إلى 3 جمل بطله دمدوم","emoji":"🌳","question":"سؤال عن المشهد","options":["أ","ب","ج"],"answerIndex":0,"explain":"شرح قصير مشجّع"}],"moral":"العبرة من القصة"} (4 مشاهد متسلسلة تكوّن قصة واحدة ممتعة، دمدوم هو الدماغ الصغير اللطيف بطل القصة)`;
     default:
       return `{"questions":[{"q":"نص السؤال","options":["أ","ب","ج","د"],"answerIndex":0,"explain":"شرح قصير مشجّع"}]} (عدد الأسئلة: ${count})`;
   }
@@ -246,13 +291,13 @@ export class GamesService {
   }
 
   /** Kid-facing: generate an age-appropriate educational game for a student. */
-  async generateKidsGame(studentId: string, theme: string, requested: GameType | 'RANDOM' = 'QUIZ', count = 5) {
+  async generateKidsGame(studentId: string, theme: string, requested: GameType | 'RANDOM' = 'QUIZ', count = 5, level: Level = 'normal') {
     const type: GameType = GAME_TYPES.includes(requested as GameType)
       ? (requested as GameType) : GAME_TYPES[Math.floor(Math.random() * GAME_TYPES.length)];
     theme = (theme || '').trim().slice(0, 60) || 'معلومات عامة ممتعة';
     const student = await this.users.findById(studentId);
     const age = student?.age || 7;
-    const content = await this.buildKidsContent(theme, age, type, count);
+    const content = await this.buildKidsContent(theme, age, type, count, level);
     const game = this.games.create({
       title: `${this.typeLabel(type)} - ${theme}`,
       type,
@@ -271,12 +316,12 @@ export class GamesService {
     return 'متقدم: استيعاب أعمق، تفكير منطقي، معلومات علمية مناسبة للعمر';
   }
 
-  private async buildKidsContent(theme: string, age: number, type: GameType, count: number) {
+  private async buildKidsContent(theme: string, age: number, type: GameType, count: number, level: Level = 'normal') {
     if (this.gemini.enabled) {
       try {
         const shape = shapeFor(type, count);
         const prompt = `أنت مصمم ألعاب تعليمية للأطفال العرب. صمّم لعبة تعليمية ممتعة وآمنة تماماً للأطفال.
-الطفل عمره ${age} سنوات. مستوى الصعوبة: ${this.ageBand(age)}.
+الطفل عمره ${age} سنوات. مستوى الصعوبة: ${this.ageBand(age + LEVEL_SHIFT[level])}. ${LEVEL_HINT[level]}
 الموضوع التعليمي: "${theme}".
 المحتوى بالعربية الفصحى المبسّطة، إيجابي ومحفّز، بلا أي محتوى مخيف أو غير مناسب.
 اجعل الأسئلة واضحة ومناسبة تماماً لعمر ${age} سنوات، مع شرح قصير مشجّع لكل إجابة.
@@ -317,6 +362,12 @@ export class GamesService {
       if (Array.isArray(c.correctOrder) && c.correctOrder.length === items.length) items = c.correctOrder.map((i: number) => items[i]).filter(Boolean);
       return items.length >= 3 ? { instruction: str(c.instruction) || 'رتّب العناصر بالترتيب الصحيح', items: items.slice(0, 6) } : null;
     }
+    if (type === 'STORY') {
+      const scenes = (c.scenes || []).filter((x: any) => x && str(x.text) && str(x.question) && Array.isArray(x.options) && x.options.length >= 2
+        && Number(x.answerIndex) >= 0 && Number(x.answerIndex) < x.options.length)
+        .map((x: any) => ({ text: str(x.text), emoji: str(x.emoji) || '📖', question: str(x.question), options: x.options.map(str), answerIndex: Number(x.answerIndex), explain: str(x.explain) }));
+      return scenes.length >= 2 ? { title: str(c.title) || 'قصة دمدوم', scenes: scenes.slice(0, 6), moral: str(c.moral) } : null;
+    }
     if (type === 'WORD') {
       const words = (c.words || []).map((x: any) => (typeof x === 'string' ? { word: x } : x))
         .map((x: any) => ({ word: str(x.word).replace(/[\u064B-\u0652\s]/g, ''), emoji: str(x.emoji), hint: str(x.hint) }))
@@ -327,7 +378,7 @@ export class GamesService {
   }
 
   private typeLabel(t: GameType) {
-    return { QUIZ: 'اختبار', TRUEFALSE: 'صح أم خطأ', MATCH: 'توصيل', MEMORY: 'ذاكرة', ORDER: 'ترتيب', WORD: 'كوّن الكلمة' }[t] || 'لعبة';
+    return { QUIZ: 'اختبار', TRUEFALSE: 'صح أم خطأ', MATCH: 'توصيل', MEMORY: 'ذاكرة', ORDER: 'ترتيب', WORD: 'كوّن الكلمة', STORY: 'قصة تفاعلية' }[t] || 'لعبة';
   }
 
   private async buildContent(lesson: Lesson, type: GameType, count: number) {
@@ -375,6 +426,10 @@ export class GamesService {
     if (type === 'WORD') {
       return { words: this.shuffle(extra.words).slice(0, Math.min(count, 5)), _fallback: true };
     }
+    if (type === 'STORY') {
+      const story = STORIES[key] || (key === 'fruits' || key === 'science' ? STORIES.animals : STORIES.general);
+      return { ...story, _fallback: true };
+    }
     if (type === 'TRUEFALSE') {
       // turn curated questions into true / false statements, alternating true and false
       const statements = this.shuffle(bank.questions).slice(0, count).map((q: any, i: number) => {
@@ -410,6 +465,44 @@ export class GamesService {
     return 'general';
   }
 
+  /** "Help me" button: a short clue for one step of the game that never gives the answer away. */
+  async hint(gameId: string, index: number) {
+    const game = await this.getGame(gameId);
+    const c = game.content || {};
+    const item = game.type === 'QUIZ' ? c.questions?.[index] : game.type === 'STORY' ? c.scenes?.[index] : game.type === 'TRUEFALSE' ? c.statements?.[index] : null;
+    if (!item) return { hint: 'فكّر جيداً، أنت تستطيع! 💪' };
+    const question = item.q || item.question || item.s;
+    const options: string[] = item.options || ['صح', 'خطأ'];
+    const answer = game.type === 'TRUEFALSE' ? (item.answer ? 'صح' : 'خطأ') : options[item.answerIndex];
+    if (this.gemini.enabled) {
+      try {
+        const out: any = await this.gemini.generateJSON(`أنت دمدوم، صديق الأطفال المرح. طفل يحتاج مساعدة في سؤال لعبة تعليمية.
+السؤال: "${question}"${game.type === 'STORY' ? `\nالمشهد: "${item.text}"` : ''}
+الخيارات: ${options.join(' / ')}
+الإجابة الصحيحة (سرّية — لا تذكرها أبداً ولا تذكر أي خيار بالاسم): "${answer}"
+اكتب تلميحاً واحداً قصيراً جداً (جملة واحدة، أقل من 20 كلمة) بالعربية المبسّطة يساعد الطفل على التفكير حتى يصل وحده للإجابة.
+أعِد JSON فقط: {"hint":"..."}`);
+        const h = String(out?.hint || '').trim();
+        if (h && !h.includes(answer)) return { hint: h, ai: true };
+      } catch {
+        // fall back below
+      }
+    }
+    // offline: rule out one wrong option
+    if (game.type === 'TRUEFALSE') return { hint: item.explain ? 'تذكّر: ' + String(item.explain).split(/[.!،]/)[0].replace(answer, '…') : 'اقرأ الجملة مرة أخرى بهدوء 🤔' };
+    const wrong = options.filter((_, i) => i !== item.answerIndex);
+    return { hint: `تلميح: الإجابة ليست «${wrong[Math.floor(Math.random() * wrong.length)]}» 😉`, eliminate: options.indexOf(wrong[0]) };
+  }
+
+  /** Last games a student played, for the "my games" strip. */
+  async recent(studentId: string) {
+    const rows = await this.attempts.find({ where: { studentId }, order: { playedAt: 'DESC' }, take: 12 });
+    return rows.map((r) => ({
+      id: r.id, gameId: r.gameId, title: r.game?.title, type: r.game?.type, playedAt: r.playedAt,
+      percent: r.maxScore ? Math.round((r.score / r.maxScore) * 100) : 0,
+    }));
+  }
+
   async remove(id: string) {
     await this.games.delete(id);
     return { ok: true };
@@ -432,6 +525,12 @@ export class GamesService {
       maxScore = pairs.length;
       pairs.forEach((p: any, i: number) => {
         if (answers && answers[i] === p.right) score++;
+      });
+    } else if (game.type === 'STORY') {
+      const sc = game.content?.scenes || [];
+      maxScore = sc.length;
+      sc.forEach((x: any, i: number) => {
+        if (answers && answers[i] !== undefined && Number(answers[i]) === Number(x.answerIndex)) score++;
       });
     } else if (game.type === 'TRUEFALSE') {
       const st = game.content?.statements || [];
