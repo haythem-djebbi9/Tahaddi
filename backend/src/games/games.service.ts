@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { Game, GameType } from './game.entity';
+import { Game, GameType, GAME_TYPES } from './game.entity';
 import { GameAttempt } from './game-attempt.entity';
 import { Lesson } from '../courses/lesson.entity';
 import { Course } from '../courses/course.entity';
@@ -121,6 +121,69 @@ const THEME_BANK: Record<string, { questions: any[]; pairs?: any[]; cards?: stri
 
 const DEFAULT_PAIRS = THEME_BANK.letters.pairs!;
 
+// Words to build letter by letter (WORD) and sequences to put in order (ORDER), per theme.
+const W = (word: string, emoji: string, hint: string) => ({ word, emoji, hint });
+const EXTRA: Record<string, { words: { word: string; emoji: string; hint: string }[]; order?: { instruction: string; items: string[] } }> = {
+  letters: {
+    words: [W('باب', '🚪', 'ندخل منه إلى البيت'), W('قلم', '✏️', 'نكتب به'), W('بيت', '🏠', 'نسكن فيه'), W('كتاب', '📖', 'نقرأ فيه القصص'), W('شمس', '☀️', 'تضيء النهار')],
+    order: { instruction: 'رتّب الحروف حسب الترتيب الأبجدي', items: ['أ', 'ب', 'ت', 'ث', 'ج'] },
+  },
+  numbers: {
+    words: [W('واحد', '1️⃣', 'العدد 1'), W('اثنان', '2️⃣', 'العدد 2'), W('ثلاثة', '3️⃣', 'العدد 3'), W('خمسة', '5️⃣', 'العدد 5'), W('عشرة', '🔟', 'العدد 10')],
+    order: { instruction: 'رتّب الأعداد من الأصغر إلى الأكبر', items: ['2', '5', '8', '11', '15'] },
+  },
+  animals: {
+    words: [W('أسد', '🦁', 'ملك الغابة'), W('قطة', '🐱', 'تقول مياو'), W('فيل', '🐘', 'له خرطوم طويل'), W('سمكة', '🐟', 'تعيش في الماء'), W('أرنب', '🐰', 'يحب الجزر')],
+    order: { instruction: 'رتّب الحيوانات من الأصغر إلى الأكبر', items: ['النملة', 'الفأر', 'القطة', 'الحصان', 'الفيل'] },
+  },
+  colors: {
+    words: [W('أحمر', '🔴', 'لون الفراولة'), W('أزرق', '🔵', 'لون السماء'), W('أخضر', '🟢', 'لون العشب'), W('أصفر', '🟡', 'لون الموز'), W('دائرة', '⚪', 'شكل بلا زوايا')],
+    order: { instruction: 'رتّب الأشكال حسب عدد أضلاعها من الأقل إلى الأكثر', items: ['المثلث', 'المربع', 'المخمس', 'المسدس'] },
+  },
+  science: {
+    words: [W('ماء', '💧', 'نشربه كل يوم'), W('شجرة', '🌳', 'تعطينا الظل والثمار'), W('مطر', '🌧️', 'ينزل من السحاب'), W('ثلج', '❄️', 'ماء متجمد'), W('بذرة', '🌱', 'منها تنمو النبتة')],
+    order: { instruction: 'رتّب مراحل نمو النبتة', items: ['بذرة في التربة', 'نسقيها بالماء', 'تخرج نبتة صغيرة', 'تكبر وتصبح شجرة'] },
+  },
+  body: {
+    words: [W('عين', '👁️', 'نرى بها'), W('أذن', '👂', 'نسمع بها'), W('يد', '✋', 'لها خمسة أصابع'), W('قدم', '🦶', 'نمشي عليها'), W('قلب', '❤️', 'يضخ الدم')],
+    order: { instruction: 'رتّب خطوات غسل اليدين', items: ['أفتح الماء', 'أضع الصابون', 'أفرك يديّ جيداً', 'أشطفهما بالماء', 'أجففهما بالمنشفة'] },
+  },
+  fruits: {
+    words: [W('موز', '🍌', 'فاكهة صفراء طويلة'), W('تفاح', '🍎', 'فاكهة حمراء مقرمشة'), W('عنب', '🍇', 'حبات صغيرة في عنقود'), W('جزر', '🥕', 'خضار برتقالي'), W('ليمون', '🍋', 'طعمه حامض')],
+    order: { instruction: 'رتّب خطوات تحضير عصير البرتقال', items: ['أغسل البرتقال', 'أقطعه نصفين', 'أعصره', 'أصب العصير في الكأس'] },
+  },
+  space: {
+    words: [W('شمس', '☀️', 'نجم يضيء نهارنا'), W('قمر', '🌙', 'نراه في الليل'), W('نجمة', '⭐', 'تلمع في السماء'), W('صاروخ', '🚀', 'يسافر إلى الفضاء'), W('أرض', '🌍', 'كوكبنا الجميل')],
+    order: { instruction: 'رتّب الكواكب من الأقرب إلى الشمس', items: ['عطارد', 'الزهرة', 'الأرض', 'المريخ'] },
+  },
+  values: {
+    words: [W('صدق', '💗', 'قول الحقيقة'), W('شكرا', '🙏', 'نقولها لمن يساعدنا'), W('تعاون', '🤝', 'نعمل معاً'), W('احترام', '🌟', 'نعامل الكبار به'), W('نظافة', '🧼', 'نحافظ على أجسامنا')],
+    order: { instruction: 'رتّب روتين الصباح', items: ['أستيقظ من النوم', 'أغسل وجهي وأسناني', 'أتناول الفطور', 'أذهب إلى المدرسة'] },
+  },
+  general: {
+    words: [W('مدرسة', '🏫', 'نتعلم فيها'), W('كتاب', '📖', 'نقرأ فيه'), W('قلم', '✏️', 'نكتب به'), W('لعبة', '🧸', 'نلعب بها'), W('صديق', '🤗', 'نلعب معه')],
+    order: { instruction: 'رتّب روتين الصباح', items: ['أستيقظ من النوم', 'أغسل وجهي وأسناني', 'أتناول الفطور', 'أذهب إلى المدرسة'] },
+  },
+};
+
+// JSON shape Gemini must return for each game type.
+function shapeFor(type: GameType, count: number) {
+  switch (type) {
+    case 'TRUEFALSE':
+      return `{"statements":[{"s":"جملة قصيرة","answer":true,"explain":"شرح قصير مشجّع"}]} (عدد الجمل: ${count}، نصفها صحيح ونصفها خطأ)`;
+    case 'MATCH':
+      return `{"pairs":[{"left":"عنصر أو إيموجي","right":"ما يقابله"}]} (عدد الأزواج: ${count}، كل طرف كلمة أو عبارة قصيرة من 1 إلى 3 كلمات)`;
+    case 'MEMORY':
+      return `{"pairs":[{"left":"إيموجي واحد","right":"كلمة قصيرة"}]} (عدد الأزواج: ${Math.min(count, 6)}، الطرف الأيسر إيموجي فقط)`;
+    case 'ORDER':
+      return `{"instruction":"رتّب ...","items":["الأول","الثاني","الثالث","الرابع"]} (من 4 إلى 5 عناصر مكتوبة بالترتيب الصحيح)`;
+    case 'WORD':
+      return `{"words":[{"word":"كلمة","emoji":"🙂","hint":"تلميح قصير"}]} (عدد الكلمات: ${count}، كلمات عربية شائعة يعرفها الطفل، كل كلمة من 2 إلى 6 حروف بدون تشكيل ولا مسافات، والتلميح لا يذكر الكلمة نفسها)`;
+    default:
+      return `{"questions":[{"q":"نص السؤال","options":["أ","ب","ج","د"],"answerIndex":0,"explain":"شرح قصير مشجّع"}]} (عدد الأسئلة: ${count})`;
+  }
+}
+
 @Injectable()
 export class GamesService {
   constructor(
@@ -161,7 +224,7 @@ export class GamesService {
       content,
       lessonId,
       courseId: lesson.courseId,
-      aiGenerated: this.gemini.enabled,
+      aiGenerated: !content?._fallback,
       rewardPoints: 20,
     });
     return this.games.save(game);
@@ -176,14 +239,17 @@ export class GamesService {
       prompt: topic,
       content,
       courseId,
-      aiGenerated: this.gemini.enabled,
+      aiGenerated: !content?._fallback,
       rewardPoints: 20,
     });
     return this.games.save(game);
   }
 
   /** Kid-facing: generate an age-appropriate educational game for a student. */
-  async generateKidsGame(studentId: string, theme: string, type: GameType = 'QUIZ', count = 5) {
+  async generateKidsGame(studentId: string, theme: string, requested: GameType | 'RANDOM' = 'QUIZ', count = 5) {
+    const type: GameType = GAME_TYPES.includes(requested as GameType)
+      ? (requested as GameType) : GAME_TYPES[Math.floor(Math.random() * GAME_TYPES.length)];
+    theme = (theme || '').trim().slice(0, 60) || 'معلومات عامة ممتعة';
     const student = await this.users.findById(studentId);
     const age = student?.age || 7;
     const content = await this.buildKidsContent(theme, age, type, count);
@@ -192,7 +258,7 @@ export class GamesService {
       type,
       prompt: theme,
       content,
-      aiGenerated: this.gemini.enabled,
+      aiGenerated: !content?._fallback,
       rewardPoints: 25,
     });
     return this.games.save(game);
@@ -208,16 +274,15 @@ export class GamesService {
   private async buildKidsContent(theme: string, age: number, type: GameType, count: number) {
     if (this.gemini.enabled) {
       try {
-        let shape = type === 'MATCH'
-          ? `{"pairs":[{"left":"عنصر","right":"المقابل"}]}  (عدد الأزواج: ${count})`
-          : `{"questions":[{"q":"سؤال","options":["أ","ب","ج","د"],"answerIndex":0,"explain":"شرح لطيف ومشجّع"}]}  (عدد الأسئلة: ${count})`;
+        const shape = shapeFor(type, count);
         const prompt = `أنت مصمم ألعاب تعليمية للأطفال العرب. صمّم لعبة تعليمية ممتعة وآمنة تماماً للأطفال.
 الطفل عمره ${age} سنوات. مستوى الصعوبة: ${this.ageBand(age)}.
 الموضوع التعليمي: "${theme}".
 المحتوى بالعربية الفصحى المبسّطة، إيجابي ومحفّز، بلا أي محتوى مخيف أو غير مناسب.
 اجعل الأسئلة واضحة ومناسبة تماماً لعمر ${age} سنوات، مع شرح قصير مشجّع لكل إجابة.
 أعِد JSON فقط بهذا الشكل بالضبط: ${shape}`;
-        return await this.gemini.generateJSON(prompt);
+        const out = this.normalize(type, await this.gemini.generateJSON(prompt));
+        if (out) return out;
       } catch {
         // fall through to template
       }
@@ -225,8 +290,44 @@ export class GamesService {
     return this.template(type, count, theme);
   }
 
+  /** Validate / clean an AI result so the player never receives a broken game (null = unusable). */
+  private normalize(type: GameType, c: any): any {
+    if (!c || typeof c !== 'object') return null;
+    const str = (x: any) => (typeof x === 'string' || typeof x === 'number' ? String(x).trim() : '');
+    if (type === 'QUIZ') {
+      const qs = (c.questions || []).filter((q: any) => q && str(q.q) && Array.isArray(q.options) && q.options.length >= 2
+        && Number(q.answerIndex) >= 0 && Number(q.answerIndex) < q.options.length);
+      return qs.length ? { questions: qs.map((q: any) => ({ ...q, answerIndex: Number(q.answerIndex) })) } : null;
+    }
+    if (type === 'TRUEFALSE') {
+      const st = (c.statements || []).filter((x: any) => x && str(x.s) && (x.answer === true || x.answer === false || x.answer === 'true' || x.answer === 'false'))
+        .map((x: any) => ({ s: str(x.s), answer: x.answer === true || x.answer === 'true', explain: str(x.explain) }));
+      return st.length >= 2 ? { statements: st } : null;
+    }
+    if (type === 'MATCH' || type === 'MEMORY') {
+      let pairs = (c.pairs || []).filter((x: any) => x && str(x.left) && str(x.right)).map((x: any) => ({ left: str(x.left), right: str(x.right) }));
+      if (!pairs.length && Array.isArray(c.cards)) pairs = c.cards.map((x: any) => ({ left: str(x), right: str(x) }));
+      // the "right" values must be distinct or matching becomes ambiguous
+      const seen = new Set<string>();
+      pairs = pairs.filter((x: any) => !seen.has(x.right) && seen.add(x.right));
+      return pairs.length >= 2 ? { pairs: pairs.slice(0, type === 'MEMORY' ? 6 : 8) } : null;
+    }
+    if (type === 'ORDER') {
+      let items: string[] = (c.items || []).map(str).filter(Boolean);
+      if (Array.isArray(c.correctOrder) && c.correctOrder.length === items.length) items = c.correctOrder.map((i: number) => items[i]).filter(Boolean);
+      return items.length >= 3 ? { instruction: str(c.instruction) || 'رتّب العناصر بالترتيب الصحيح', items: items.slice(0, 6) } : null;
+    }
+    if (type === 'WORD') {
+      const words = (c.words || []).map((x: any) => (typeof x === 'string' ? { word: x } : x))
+        .map((x: any) => ({ word: str(x.word).replace(/[\u064B-\u0652\s]/g, ''), emoji: str(x.emoji), hint: str(x.hint) }))
+        .filter((x: any) => x.word.length >= 2 && x.word.length <= 7);
+      return words.length ? { words: words.slice(0, 6) } : null;
+    }
+    return null;
+  }
+
   private typeLabel(t: GameType) {
-    return { QUIZ: 'اختبار', MATCH: 'توصيل', MEMORY: 'ذاكرة', ORDER: 'ترتيب' }[t] || 'لعبة';
+    return { QUIZ: 'اختبار', TRUEFALSE: 'صح أم خطأ', MATCH: 'توصيل', MEMORY: 'ذاكرة', ORDER: 'ترتيب', WORD: 'كوّن الكلمة' }[t] || 'لعبة';
   }
 
   private async buildContent(lesson: Lesson, type: GameType, count: number) {
@@ -238,7 +339,8 @@ export class GamesService {
   private async buildContentFromTopic(topic: string, age: number, type: GameType, count: number, label?: string) {
     if (this.gemini.enabled) {
       try {
-        return await this.aiGenerate(topic, age, type, count);
+        const out = this.normalize(type, await this.aiGenerate(topic, age, type, count));
+        if (out) return out;
       } catch {
         // fall through to template
       }
@@ -247,18 +349,9 @@ export class GamesService {
   }
 
   private async aiGenerate(topic: string, age: number, type: GameType, count: number) {
-    let shape = '';
-    if (type === 'QUIZ') {
-      shape = `{"questions":[{"q":"نص السؤال","options":["أ","ب","ج","د"],"answerIndex":0,"explain":"شرح قصير"}]}  (عدد الأسئلة: ${count})`;
-    } else if (type === 'MATCH') {
-      shape = `{"pairs":[{"left":"كلمة","right":"المقابل"}]}  (عدد الأزواج: ${count})`;
-    } else if (type === 'MEMORY') {
-      shape = `{"cards":["عنصر1","عنصر2"]}  (عدد العناصر: ${count})`;
-    } else {
-      shape = `{"items":["الخطوة الأولى","الخطوة الثانية"],"correctOrder":[0,1]}  (عدد العناصر: ${count})`;
-    }
+    const shape = shapeFor(type, count);
     const prompt = `أنت مصمم ألعاب تعليمية للأطفال العرب بعمر ~${age} سنوات.
-أنشئ لعبة تعليمية من نوع ${type} حول الموضوع التالي:
+أنشئ لعبة تعليمية من نوع "${this.typeLabel(type)}" حول الموضوع التالي:
 """${topic}"""
 المحتوى يجب أن يكون بالعربية، مناسباً للعمر، ممتعاً وصحيحاً تربوياً.
 أعِد JSON فقط بهذا الشكل بالضبط: ${shape}`;
@@ -267,15 +360,29 @@ export class GamesService {
 
   /** Rich, curated educational content so games are always good (Gemini optional). */
   private template(type: GameType, count: number, label: string) {
-    const bank = this.pickBank(label);
+    const key = this.pickKey(label);
+    const bank = THEME_BANK[key];
+    const extra = EXTRA[key] || EXTRA.general;
     if (type === 'MATCH') {
-      return { pairs: (bank.pairs || DEFAULT_PAIRS).slice(0, count), _fallback: true };
+      return { pairs: (bank.pairs || extra.words.map((w) => ({ left: w.emoji, right: w.word }))).slice(0, count), _fallback: true };
     }
     if (type === 'MEMORY') {
-      return { cards: (bank.cards || ['🍎', '🍌', '⭐', '🎈', '🐤', '🚀', '🌸', '🐠']).slice(0, count), _fallback: true };
+      return { pairs: this.shuffle(extra.words).slice(0, Math.min(count, 6)).map((w) => ({ left: w.emoji, right: w.word })), _fallback: true };
     }
     if (type === 'ORDER') {
-      return { items: ['١', '٢', '٣', '٤', '٥'].slice(0, count), correctOrder: [0, 1, 2, 3, 4].slice(0, count), _fallback: true };
+      return { ...(extra.order || EXTRA.general.order!), _fallback: true };
+    }
+    if (type === 'WORD') {
+      return { words: this.shuffle(extra.words).slice(0, Math.min(count, 5)), _fallback: true };
+    }
+    if (type === 'TRUEFALSE') {
+      // turn curated questions into true / false statements, alternating true and false
+      const statements = this.shuffle(bank.questions).slice(0, count).map((q: any, i: number) => {
+        const truthy = i % 2 === 0;
+        const wrong = q.options.find((_: string, k: number) => k !== q.answerIndex);
+        return { s: `${q.q.replace(/[؟?]$/, '')}؟ ← ${truthy ? q.options[q.answerIndex] : wrong}`, answer: truthy, explain: q.explain };
+      });
+      return { statements, _fallback: true };
     }
     const qs = this.shuffle(bank.questions).slice(0, Math.min(count, bank.questions.length));
     return { questions: qs, _fallback: true };
@@ -288,19 +395,19 @@ export class GamesService {
   }
 
   /** Choose the best curated bank for a theme/lesson label by keyword match. */
-  private pickBank(label: string): { questions: any[]; pairs?: any[]; cards?: string[] } {
+  private pickKey(label: string): string {
     const t = (label || '').toLowerCase();
     const has = (...k: string[]) => k.some((x) => t.includes(x));
-    if (has('حرف', 'حروف', 'كلمة', 'كلمات', 'هجائ', 'قراءة', 'قصة', 'قصص')) return THEME_BANK.letters;
-    if (has('رقم', 'أرقام', 'عدد', 'أعداد', 'حساب', 'جمع', 'طرح', 'ضرب', 'رياضيات')) return THEME_BANK.numbers;
-    if (has('حيوان', 'طبيعة', 'طيور', 'أسد', 'قطة')) return THEME_BANK.animals;
-    if (has('لون', 'ألوان', 'شكل', 'أشكال')) return THEME_BANK.colors;
-    if (has('علوم', 'علم', 'ماء', 'نبات', 'شمس')) return THEME_BANK.science;
-    if (has('جسم', 'صحة', 'أعضاء')) return THEME_BANK.body;
-    if (has('فواكه', 'فاكهة', 'خضار', 'خضروات', 'غذاء', 'طعام')) return THEME_BANK.fruits;
-    if (has('فضاء', 'كوكب', 'كواكب', 'نجوم', 'قمر')) return THEME_BANK.space;
-    if (has('قيم', 'أخلاق', 'تعاون', 'صدق', 'احترام')) return THEME_BANK.values;
-    return THEME_BANK.general;
+    if (has('حرف', 'حروف', 'كلمة', 'كلمات', 'هجائ', 'قراءة', 'قصة', 'قصص')) return 'letters';
+    if (has('رقم', 'أرقام', 'عدد', 'أعداد', 'حساب', 'جمع', 'طرح', 'ضرب', 'رياضيات')) return 'numbers';
+    if (has('حيوان', 'طبيعة', 'طيور', 'أسد', 'قطة')) return 'animals';
+    if (has('لون', 'ألوان', 'شكل', 'أشكال')) return 'colors';
+    if (has('علوم', 'علم', 'ماء', 'نبات', 'شمس')) return 'science';
+    if (has('جسم', 'صحة', 'أعضاء')) return 'body';
+    if (has('فواكه', 'فاكهة', 'خضار', 'خضروات', 'غذاء', 'طعام')) return 'fruits';
+    if (has('فضاء', 'كوكب', 'كواكب', 'نجوم', 'قمر')) return 'space';
+    if (has('قيم', 'أخلاق', 'تعاون', 'صدق', 'احترام')) return 'values';
+    return 'general';
   }
 
   async remove(id: string) {
@@ -326,10 +433,16 @@ export class GamesService {
       pairs.forEach((p: any, i: number) => {
         if (answers && answers[i] === p.right) score++;
       });
+    } else if (game.type === 'TRUEFALSE') {
+      const st = game.content?.statements || [];
+      maxScore = st.length;
+      st.forEach((x: any, i: number) => {
+        if (answers && answers[i] !== undefined && (answers[i] === true || answers[i] === 'true') === x.answer) score++;
+      });
     } else {
-      // MEMORY / ORDER: accept client-reported correctness
-      maxScore = 1;
-      score = answers?.won ? 1 : 0;
+      // MEMORY / ORDER / WORD are played step by step in the browser: it reports how many steps were right first time
+      maxScore = Math.max(1, Math.min(50, Number(answers?.total) || 1));
+      score = answers?.won && answers?.score === undefined ? maxScore : Math.max(0, Math.min(maxScore, Number(answers?.score) || 0));
     }
 
     const percent = maxScore ? Math.round((score / maxScore) * 100) : 0;

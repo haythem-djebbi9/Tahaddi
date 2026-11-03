@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
+import { useCart } from '../cart';
 import { BrandLogo } from './BrandLogo';
 
 type Item = { to: string; label: string; desc?: string };
@@ -80,6 +81,7 @@ function Social() {
 
 export function PublicLayout() {
   const { user, logout } = useAuth();
+  const cart = useCart();
   const nav = useNavigate();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
@@ -101,6 +103,9 @@ export function PublicLayout() {
               : <NavLink key={e.to} to={e.to!} end={e.to === '/'} className={() => topCls(isActive(e))}>{e.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-2 shrink-0">
+            <Link to="/store/cart" aria-label="السلة" className="relative w-10 h-10 rounded-full bg-slate-100 grid place-items-center text-lg hover:bg-pink-50">
+              🛒{cart.count > 0 && <span className="absolute -top-1 -left-1 bg-brand-pink text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 grid place-items-center">{cart.count}</span>}
+            </Link>
             {user ? (
               <>
                 <Link to={homeFor(user.role)} className="btn-pink text-sm py-2 px-4">لوحتي</Link>

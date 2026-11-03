@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
-import { GamePlayer } from '../../components/GamePlayer';
+import { GamePlayer, GAME_TYPES, gameMeta } from '../../components/GamePlayer';
 import { useAuth } from '../../auth';
 
 const themes = [
@@ -17,18 +17,23 @@ const themes = [
   { key: 'القيم والأخلاق', emoji: '💗', color: 'from-fuchsia-100 to-fuchsia-50' },
 ];
 
+const IDEAS = ['الديناصورات', 'البحر وأسماكه', 'وسائل النقل', 'المهن', 'الفصول الأربعة', 'الطقس'];
+
 export default function StudentGames() {
   const nav = useNavigate();
   const { user, refresh } = useAuth();
+  const [type, setType] = useState('RANDOM');
   const [busy, setBusy] = useState('');
   const [game, setGame] = useState<any>(null);
   const [theme, setTheme] = useState('');
+  const [custom, setCustom] = useState('');
   const [err, setErr] = useState('');
 
-  const generate = async (t: string, type = 'QUIZ') => {
+  const generate = async (t: string, ty = type) => {
+    if (!t.trim()) return;
     setBusy(t); setErr(''); setGame(null); setTheme(t);
     try {
-      const { data } = await api.post('/games/kids', { theme: t, type, count: 5 });
+      const { data } = await api.post('/games/kids', { theme: t, type: ty, count: 5 });
       setGame(data);
     } catch {
       setErr('تعذّر إنشاء اللعبة الآن، حاول مرة أخرى.');
@@ -41,14 +46,28 @@ export default function StudentGames() {
       <div className="card bg-gradient-to-l from-purple-100 to-pink-100 mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black text-brand-ink">ألعاب ذكية من صنع الذكاء الاصطناعي 🤖</h1>
-          <p className="text-slate-600 mt-1">اختر موضوعاً وسيصنع لك دمدوم لعبة ممتعة مناسبة لعمرك ({user?.age || 7} سنوات)!</p>
+          <p className="text-slate-600 mt-1">اختر نوع اللعبة والموضوع، وسيصنع لك دمدوم لعبة جديدة مناسبة لعمرك ({user?.age || 7} سنوات)!</p>
         </div>
         <div className="text-5xl">🎮</div>
       </div>
 
       {!game && (
         <>
-          <h2 className="text-lg font-black text-brand-ink mb-3">اختر موضوع اللعبة</h2>
+          {/* step 1: game type */}
+          <h2 className="text-lg font-black text-brand-ink mb-3">① اختر نوع اللعبة</h2>
+          <div className="grid grid-cols-3 md:grid-cols-7 gap-3 mb-7">
+            {[{ key: 'RANDOM', label: 'مفاجأة', emoji: '🎲', desc: 'نوع عشوائي' }, ...GAME_TYPES].map((g) => (
+              <button key={g.key} onClick={() => setType(g.key)}
+                className={`rounded-2xl p-3 text-center border-2 transition ${type === g.key ? 'border-brand-pink bg-pink-50 shadow-soft -translate-y-0.5' : 'border-slate-100 bg-white hover:border-pink-200'}`}>
+                <div className="text-3xl">{g.emoji}</div>
+                <div className="font-black text-brand-ink text-sm mt-1">{g.label}</div>
+                <div className="text-[11px] text-slate-500 leading-tight mt-0.5 hidden md:block">{g.desc}</div>
+              </button>
+            ))}
+          </div>
+
+          {/* step 2: topic */}
+          <h2 className="text-lg font-black text-brand-ink mb-3">② اختر الموضوع</h2>
           {err && <div className="bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold mb-3">{err}</div>}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             {themes.map((t) => (
@@ -62,19 +81,33 @@ export default function StudentGames() {
               </button>
             ))}
           </div>
+
+          {/* or any topic the child likes */}
+          <div className="card mt-6 bg-gradient-to-l from-sky-50 to-violet-50">
+            <h3 className="font-black text-brand-ink">✍️ أو اكتب موضوعاً تحبه</h3>
+            <p className="text-sm text-slate-500 mt-1">الذكاء الاصطناعي يصنع لك لعبة عن أي موضوع تعليمي!</p>
+            <form onSubmit={(e) => { e.preventDefault(); generate(custom); }} className="flex gap-2 mt-3">
+              <input className="input flex-1" maxLength={40} placeholder="مثال: الديناصورات" value={custom} onChange={(e) => setCustom(e.target.value)} />
+              <button disabled={!!busy || !custom.trim()} className="btn-pink disabled:opacity-50">{busy === custom && custom ? '✨…' : 'اصنع لعبتي'}</button>
+            </form>
+            <div className="flex flex-wrap gap-2 mt-3">
+              {IDEAS.map((x) => <button key={x} onClick={() => { setCustom(x); generate(x); }} disabled={!!busy} className="chip bg-white text-xs hover:bg-pink-50">{x}</button>)}
+            </div>
+          </div>
           {busy && <div className="text-center text-slate-500 mt-6 animate-pulse">✨ يتم إنشاء لعبة مناسبة لعمرك… قد يستغرق لحظات</div>}
         </>
       )}
 
       {game && (
         <div className="card max-w-2xl mx-auto">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xl font-black text-brand-ink">🎯 {theme}</h3>
+          <div className="flex items-center justify-between mb-3 gap-2">
+            <h3 className="text-xl font-black text-brand-ink">{gameMeta(game.type).emoji} {gameMeta(game.type).label} — {theme}</h3>
             <button onClick={() => setGame(null)} className="btn-ghost text-sm py-1.5">← ألعاب أخرى</button>
           </div>
-          <GamePlayer game={game} onFinish={() => refresh()} />
-          <div className="text-center mt-4">
-            <button onClick={() => generate(theme)} className="btn-blue text-sm">✨ لعبة جديدة بنفس الموضوع</button>
+          <GamePlayer key={game.id} game={game} onFinish={() => refresh()} />
+          <div className="text-center mt-4 flex flex-wrap gap-2 justify-center">
+            <button onClick={() => generate(theme)} disabled={!!busy} className="btn-blue text-sm">{busy ? '✨…' : '✨ لعبة جديدة بنفس الموضوع'}</button>
+            <button onClick={() => generate(theme, 'RANDOM')} disabled={!!busy} className="btn-ghost text-sm">🎲 نوع آخر مفاجئ</button>
           </div>
         </div>
       )}

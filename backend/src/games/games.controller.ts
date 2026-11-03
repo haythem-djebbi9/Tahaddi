@@ -5,7 +5,9 @@ import { RolesGuard } from '../common/roles.guard';
 import { Roles } from '../common/roles.decorator';
 import { Role } from '../common/roles.enum';
 import { CurrentUser, AuthUser } from '../common/current-user.decorator';
-import { GameType } from './game.entity';
+import { GameType, GAME_TYPES } from './game.entity';
+
+const typeOr = (t: any, d: GameType = 'QUIZ'): GameType => (GAME_TYPES.includes(t) ? t : d);
 import { PackagesService } from '../packages/packages.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -45,7 +47,7 @@ export class GamesController {
     @Param('lessonId') lessonId: string,
     @Body() body: { type?: GameType; count?: number },
   ) {
-    return this.games.generateForLesson(lessonId, body.type || 'QUIZ', body.count || 5);
+    return this.games.generateForLesson(lessonId, typeOr(body.type), Math.min(body.count || 5, 10));
   }
 
   // Teacher / Admin: generate from a free topic
@@ -53,7 +55,7 @@ export class GamesController {
   @Roles(Role.TEACHER, Role.ADMIN)
   @Post('generate/topic')
   genFromTopic(@Body() body: { topic: string; age?: number; type?: GameType; count?: number; courseId?: string }) {
-    return this.games.generateFromTopic(body.topic, body.age || 8, body.type || 'QUIZ', body.count || 5, body.courseId);
+    return this.games.generateFromTopic(body.topic, body.age || 8, typeOr(body.type), Math.min(body.count || 5, 10), body.courseId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -67,8 +69,9 @@ export class GamesController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.STUDENT)
   @Post('kids')
-  genForKid(@CurrentUser() user: AuthUser, @Body() body: { theme: string; type?: GameType; count?: number }) {
-    return this.games.generateKidsGame(user.id, body.theme, body.type || 'QUIZ', body.count || 5);
+  genForKid(@CurrentUser() user: AuthUser, @Body() body: { theme: string; type?: GameType | 'RANDOM'; count?: number }) {
+    const type = body.type === 'RANDOM' ? 'RANDOM' : typeOr(body.type);
+    return this.games.generateKidsGame(user.id, body.theme, type, Math.min(body.count || 5, 8));
   }
 
   // Student plays & submits

@@ -10,7 +10,7 @@ export default function TeacherDashboard() {
   const [courses, setCourses] = useState<any[]>([]);
   const [filter, setFilter] = useState('');
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ title: '', program: 'INTELLIGENCE', ageMin: 4, ageMax: 8 });
+  const [form, setForm] = useState({ title: '', description: '', program: 'INTELLIGENCE', ageMin: 4, ageMax: 8 });
   const [busy, setBusy] = useState(false);
 
   const load = () => api.get('/courses/mine').then((r) => setCourses(r.data));
@@ -20,7 +20,7 @@ export default function TeacherDashboard() {
     e.preventDefault(); setBusy(true);
     try {
       const { data } = await api.post('/courses', form);
-      nav(`/teacher/courses/${data.id}`);
+      nav(`/teacher/courses/${data.id}?tab=lessons`);
     } finally { setBusy(false); }
   };
 
@@ -76,23 +76,40 @@ export default function TeacherDashboard() {
       {open && (
         <div className="fixed inset-0 bg-black/40 grid place-items-center z-50 p-4" onClick={() => setOpen(false)}>
           <form onClick={(e) => e.stopPropagation()} onSubmit={create} className="card w-full max-w-md space-y-4">
-            <h3 className="text-xl font-black text-brand-ink">دورة جديدة</h3>
             <div>
-              <label className="label">عنوان الدورة</label>
-              <input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
+              <h3 className="text-xl font-black text-brand-ink">دورة جديدة</h3>
+              <p className="text-xs text-slate-500 mt-1">3 معلومات فقط — ثم تضيف الدروس والفيديو والألعاب.</p>
+            </div>
+            <div>
+              <label className="label">عنوان الدورة *</label>
+              <input className="input" placeholder="مثال: تعلم الحروف بالألعاب" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required minLength={3} autoFocus />
+            </div>
+            <div>
+              <label className="label">ماذا سيتعلم الطفل؟</label>
+              <textarea rows={2} className="input" placeholder="جملة أو جملتان" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
             </div>
             <div>
               <label className="label">البرنامج</label>
-              <select className="input" value={form.program} onChange={(e) => setForm({ ...form, program: e.target.value })}>
-                {Object.entries(PROGRAM_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-              </select>
+              <div className="grid grid-cols-3 gap-2">
+                {Object.entries(PROGRAM_LABELS).map(([k, v]) => (
+                  <button key={k} type="button" onClick={() => setForm({ ...form, program: k })}
+                    className={`rounded-2xl p-2 text-center border-2 transition ${form.program === k ? 'border-brand-blue bg-blue-50' : 'border-slate-100'}`}>
+                    <div className="text-2xl">{{ INTELLIGENCE: '💡', READING: '📖', BRAIN: '🧠' }[k]}</div>
+                    <div className="text-[11px] font-black text-brand-ink leading-tight mt-1">{v}</div>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div><label className="label">من عمر</label><input type="number" className="input" value={form.ageMin} onChange={(e) => setForm({ ...form, ageMin: +e.target.value })} /></div>
-              <div><label className="label">إلى عمر</label><input type="number" className="input" value={form.ageMax} onChange={(e) => setForm({ ...form, ageMax: +e.target.value })} /></div>
+            <div>
+              <label className="label">عمر الطفل</label>
+              <div className="flex items-center gap-2 text-sm font-bold text-slate-600">
+                <span>من</span><input type="number" min={3} max={18} className="input text-center" value={form.ageMin} onChange={(e) => setForm({ ...form, ageMin: +e.target.value })} />
+                <span>إلى</span><input type="number" min={3} max={18} className="input text-center" value={form.ageMax} onChange={(e) => setForm({ ...form, ageMax: +e.target.value })} />
+                <span>سنة</span>
+              </div>
             </div>
             <div className="flex gap-2">
-              <button disabled={busy} className="btn-pink flex-1">{busy ? '…' : 'إنشاء ومتابعة'}</button>
+              <button disabled={busy} className="btn-pink flex-1">{busy ? '…' : 'إنشاء ثم إضافة الدروس ←'}</button>
               <button type="button" onClick={() => setOpen(false)} className="btn-ghost">إلغاء</button>
             </div>
           </form>

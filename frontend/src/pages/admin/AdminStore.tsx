@@ -13,26 +13,41 @@ const empty = {
 export default function AdminStore() {
   const [products, setProducts] = useState<any[]>([]);
   const [editing, setEditing] = useState<any | null>(null);
+  const [cat, setCat] = useState('');
+  const [search, setSearch] = useState('');
   const load = () => api.get('/products/all').then((r) => setProducts(r.data)).catch(() => {});
   useEffect(() => { load(); }, []);
 
   return (
     <DashboardShell title="إدارة المتجر" accent="purple"
-      right={<button onClick={() => setEditing({ ...empty })} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ منتج جديد</button>}>
+      right={<div className="flex gap-2">
+        <a href="/admin/orders" className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🧾 الطلبات</a>
+        <button onClick={() => setEditing({ ...empty })} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ منتج جديد</button>
+      </div>}>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <Stat emoji="📦" label="كل المنتجات" value={products.length} />
         <Stat emoji="📚" label="كتب" value={products.filter((p) => p.category === 'BOOK').length} />
         <Stat emoji="🖼️" label="معلقات" value={products.filter((p) => p.category === 'POSTER').length} />
         <Stat emoji="🃏" label="بطاقات" value={products.filter((p) => p.category === 'CARD').length} />
       </div>
+      {products.some((p) => p.stock <= 5) && (
+        <div className="card mb-5 bg-amber-50 text-amber-800 text-sm font-bold">⚠️ مخزون منخفض: {products.filter((p) => p.stock <= 5).map((p) => `${p.title} (${p.stock})`).join('، ')}</div>
+      )}
 
-      <h2 className="text-xl font-black text-brand-ink mb-4">المنتجات</h2>
+      <div className="flex flex-wrap items-center gap-2 mb-4">
+        <h2 className="text-xl font-black text-brand-ink ml-2">المنتجات</h2>
+        {[['', 'الكل'], ...Object.entries(CATS)].map(([k, v]) => (
+          <button key={k} onClick={() => setCat(k)} className={`px-3 py-1.5 rounded-full text-sm font-bold ${cat === k ? 'bg-brand-purple text-white' : 'bg-white text-slate-600'}`}>{v}</button>
+        ))}
+        <input className="input py-2 w-48 mr-auto" placeholder="بحث بالاسم" value={search} onChange={(e) => setSearch(e.target.value)} />
+      </div>
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        {products.map((p) => (
+        {products.filter((p) => (!cat || p.category === cat) && (!search || p.title.includes(search))).map((p) => (
           <div key={p.id} className="card p-3 text-center flex flex-col">
             <img src={p.image} alt={p.title} className="w-full h-28 object-contain mb-2 rounded-xl bg-slate-50" />
             <div className="font-black text-xs text-brand-ink leading-snug flex-1">{p.title}</div>
             <div className="text-brand-pink font-black mt-1">{Number(p.price).toFixed(3)}</div>
+            <div className={`text-[11px] font-bold ${p.stock <= 0 ? 'text-red-500' : p.stock <= 5 ? 'text-amber-600' : 'text-slate-400'}`}>{p.stock <= 0 ? 'نفدت الكمية' : `المخزون: ${p.stock}`}</div>
             <div className="flex gap-1 justify-center mt-1 text-[10px]">
               <span className="chip bg-blue-50 text-blue-600">SEO {p.seoScore}</span>
               <span className="chip bg-purple-50 text-purple-600">GEO {p.geoScore}</span>
@@ -73,7 +88,7 @@ function ProductModal({ product, onClose, onSaved }: { product: any; onClose: ()
     try {
       const payload = {
         title: p.title, category: p.category, price: Number(p.price), ageRange: p.ageRange,
-        image: p.image, description: p.description, published: p.published, stock: Number(p.stock) || 100,
+        image: p.image, description: p.description, published: p.published, stock: Math.max(0, parseInt(p.stock, 10) || 0),
         metaTitle: p.metaTitle, metaDescription: p.metaDescription, keywords: p.keywords,
       };
       if (p.id) await api.put(`/products/${p.id}`, payload);
@@ -108,6 +123,10 @@ function ProductModal({ product, onClose, onSaved }: { product: any; onClose: ()
               </div>
               <div><label className="label">السعر</label><input type="number" step="0.001" className="input" value={p.price} onChange={(e) => set('price', e.target.value)} /></div>
               <div><label className="label">الفئة العمرية</label><input className="input" value={p.ageRange} onChange={(e) => set('ageRange', e.target.value)} /></div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 items-end">
+              <div><label className="label">📦 الكمية في المخزون</label><input type="number" min={0} className="input" value={p.stock} onChange={(e) => set('stock', e.target.value)} /></div>
+              <p className="col-span-2 text-xs text-slate-500 pb-2">تنقص تلقائياً مع كل طلب وتعود عند إلغائه. عند 0 يظهر المنتج «نفدت الكمية».</p>
             </div>
             <div>
               <label className="label">صورة المنتج</label>

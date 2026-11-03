@@ -39,9 +39,21 @@ export default function AdminDashboard() {
     <DashboardShell title="لوحة الإدارة" accent="purple"
       right={<div className="flex gap-2">
         <button onClick={() => nav('/admin/packages')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">📦 الباقات والمواد</button>
-        <button onClick={() => nav('/admin/store')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🛒 المتجر</button>
+        <button onClick={() => nav('/admin/store')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">📚 الكتب</button>
+        <button onClick={() => nav('/admin/orders')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🧾 الطلبات{ov?.newOrders ? ` (${ov.newOrders})` : ''}</button>
         <button onClick={() => setOpen(true)} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>
       </div>}>
+
+      {ov?.newOrders > 0 && (
+        <button onClick={() => nav('/admin/orders?status=NEW')}
+          className="w-full card mb-4 bg-gradient-to-l from-emerald-100 to-sky-100 flex items-center justify-between text-right hover:-translate-y-0.5 transition">
+          <div>
+            <div className="text-lg font-black text-brand-navy">🧾 {ov.newOrders} طلب كتب جديد بانتظار التأكيد</div>
+            <div className="text-sm text-slate-600">اتصل بالعميل لتأكيد الطلب ثم حدّث حالته حتى التسليم.</div>
+          </div>
+          <span className="btn-pink text-sm">إدارة الطلبات ←</span>
+        </button>
+      )}
 
       {ov?.pendingRequests > 0 && (
         <button onClick={() => nav('/admin/packages?tab=requests')}

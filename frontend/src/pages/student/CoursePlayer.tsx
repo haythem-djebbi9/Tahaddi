@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, PROGRAM_LABELS } from '../../api';
 import { BrandLogo } from '../../components/BrandLogo';
-import { GamePlayer } from '../../components/GamePlayer';
+import { GamePlayer, gameMeta } from '../../components/GamePlayer';
 import { useAuth } from '../../auth';
 import { toVideoSource, isPdf, isImage } from '../../media';
 
@@ -283,7 +283,7 @@ export default function CoursePlayer() {
                   ) : activeGame ? (
                     <div>
                       <div className="flex items-center justify-between mb-3">
-                        <h3 className="font-black text-brand-ink">🎯 {activeGame.title}</h3>
+                        <h3 className="font-black text-brand-ink">{gameMeta(activeGame.type).emoji} {activeGame.title}</h3>
                         <button onClick={() => setActiveGame(null)} className="btn-ghost text-xs py-1.5">← كل الاختبارات</button>
                       </div>
                       <GamePlayer key={activeGame.id} game={activeGame} onFinish={(_pts, res) => {
@@ -297,11 +297,11 @@ export default function CoursePlayer() {
                       {games.map((g) => (
                         <button key={g.id} onClick={() => setActiveGame(g)}
                           className="text-right rounded-2xl p-4 bg-blue-50 hover:bg-blue-100 transition">
-                          <div className="font-black text-brand-ink">{g.type === 'MATCH' ? '🔗' : '🎯'} {g.title}</div>
+                          <div className="font-black text-brand-ink">{gameMeta(g.type).emoji} {g.title}</div>
                           <div className="text-xs text-slate-500 mt-1">
-                            {g.type === 'QUIZ' ? `${g.content?.questions?.length || 0} أسئلة` : `${g.content?.pairs?.length || 0} أزواج`} • ⭐ حتى {g.rewardPoints} نقطة
+                            {gameMeta(g.type).desc} • ⭐ حتى {g.rewardPoints} نقطة
                           </div>
-                          <div className="text-brand-blue font-bold text-sm mt-2">ابدأ الاختبار ←</div>
+                          <div className="text-brand-blue font-bold text-sm mt-2">ابدأ اللعب ←</div>
                         </button>
                       ))}
                     </div>
