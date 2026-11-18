@@ -240,6 +240,8 @@ check("AI tools validate input", s == 400, s)
 
 # clean up: test course deleted, test partner suspended (hidden from the public directory)
 req("DELETE", f"/courses/{cid}", t=NP)
+s_me = req("GET", "/auth/me", t=S)[1]
+req("DELETE", f"/partners/groups/{gid}/students/{s_me['id']}", t=NP)  # the demo student leaves the test group
 req("PUT", f"/partners/admin/{mine_partner_id}", {"status": "SUSPENDED", "adminNote": "حساب اختبار"}, t=A)
 
 ok = sum(1 for _, r in results if r)

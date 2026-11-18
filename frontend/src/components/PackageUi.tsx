@@ -19,6 +19,21 @@ export const SUBJECT_ICON_CHOICES: IconName[] = [
   'trophy', 'star', 'cubes', 'plant', 'headBrain', 'maze', 'gamepad', 'chart',
 ];
 
+export const BILLING: Record<string, string> = { ONE_TIME: 'دفعة واحدة', MONTHLY: '/ شهرياً', YEARLY: '/ سنوياً' };
+
+/** «49.900 د.ت / شهرياً» with the old price struck through, or «مجانية» when the price is 0. */
+export function PackPrice({ p, big }: { p: any; big?: boolean }) {
+  if (!Number(p.price)) return <span className={`font-black text-emerald-600 ${big ? 'text-2xl' : ''}`}>مجانية</span>;
+  return (
+    <span className="inline-flex items-baseline gap-2 flex-wrap">
+      <span className={`font-black text-brand-pink tabular-nums ${big ? 'text-2xl' : ''}`}>{Number(p.price).toFixed(3)} د.ت</span>
+      <span className="text-xs text-slate-500">{BILLING[p.billing] || ''}</span>
+      {p.oldPrice ? <span className="text-sm text-slate-400 line-through tabular-nums">{Number(p.oldPrice).toFixed(3)}</span> : null}
+      {p.oldPrice ? <span className="chip bg-rose-50 text-rose-600 text-[11px]">-{Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100)}%</span> : null}
+    </span>
+  );
+}
+
 export function SubjectIcon({ icon, size = 44 }: { icon?: string; size?: number }) {
   if (icon && icon in ICONS) return <Icon3D name={icon as IconName} size={size} />;
   return <span style={{ fontSize: size * 0.7 }}>📘</span>;

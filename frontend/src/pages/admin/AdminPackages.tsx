@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { api } from '../../api';
+import { api, TRACKS, trackOf, PROGRAM_ICONS } from '../../api';
 import { AiPackStudio } from '../../components/AiStudio';
 import { DashboardShell } from '../../components/DashboardShell';
-import {
-  SubjectIcon, StatusBadge, colorOf, SUBJECT_COLORS, SUBJECT_ICON_CHOICES, REQUESTER, STATUS,
-} from '../../components/PackageUi';
+import { SubjectIcon, StatusBadge, colorOf, SUBJECT_COLORS, SUBJECT_ICON_CHOICES, REQUESTER, STATUS, PackPrice } from '../../components/PackageUi';
 
 type Tab = 'requests' | 'packages' | 'subjects';
 
@@ -109,6 +107,7 @@ function Requests({ onChange }: { onChange: () => void }) {
                     </div>
                     <div className="text-sm mt-1">
                       <span className={`font-black ${c.text}`}>{r.package?.title}</span>
+                      {r.package && <span className="text-xs"><PackPrice p={r.package} /></span>}
                       <span className="text-slate-400"> • {r.package?.grade} • {r.package?.courseCount} دورة</span>
                     </div>
                     <div className="text-xs text-slate-500 mt-1">
@@ -154,7 +153,7 @@ function Requests({ onChange }: { onChange: () => void }) {
 }
 
 // ======================= Packages =======================
-const emptyPack = { id: '', title: '', description: '', subjectId: '', grade: '', published: true, courseIds: [] as string[] };
+const emptyPack = { id: '', title: '', description: '', subjectId: '', grade: '', published: true, courseIds: [] as string[], price: 0, oldPrice: '' as any, billing: 'ONE_TIME', track: '' };
 
 function PackagesTab() {
   const [list, setList] = useState<any[]>([]);
@@ -164,6 +163,7 @@ function PackagesTab() {
   const [edit, setEdit] = useState<any | null>(null);
   const [busy, setBusy] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [courseTrack, setCourseTrack] = useState('');
 
   const load = () => api.get('/packages/admin/all').then((r) => setList(r.data));
   useEffect(() => {
@@ -208,16 +208,17 @@ function PackagesTab() {
                 <div className="bg-white rounded-2xl p-2"><SubjectIcon icon={p.subject?.icon} size={42} /></div>
                 <span className={`chip text-xs ${p.published ? 'bg-green-100 text-green-700' : 'bg-slate-100 text-slate-500'}`}>{p.published ? 'منشورة' : 'مخفية'}</span>
               </div>
-              <div className={`text-xs font-black mt-2 ${c.text}`}>{p.subject?.name || 'بدون مادة'} • {p.grade}</div>
+              <div className={`text-xs font-black mt-2 ${c.text}`}>{p.subject?.name || ({ DEVELOPMENT: '🚀 التطوير', FOUNDATION: '🌱 التأسيسية', EDUCATION: '🎒 التعليمية' } as any)[p.track] || 'باقة متعددة'}{p.grade ? ` • ${p.grade}` : ''}</div>
               <h3 className="font-black text-brand-navy">{p.title}</h3>
               <div className="text-xs text-slate-500 mt-1 flex-1">{p.courses.map((x: any) => x.title).join('، ') || 'لا دورات بعد'}</div>
+              <div className="mt-2"><PackPrice p={p} /></div>
               <div className="flex gap-2 mt-3 text-xs">
                 <span className="chip bg-white">📚 {p.courseCount} دورة</span>
                 <span className="chip bg-amber-100 text-amber-700">⏳ {p.pending}</span>
                 <span className="chip bg-green-100 text-green-700">✓ {p.approved} طالب</span>
               </div>
               <div className="flex gap-2 mt-4">
-                <button onClick={() => setEdit({ id: p.id, title: p.title, description: p.description, subjectId: p.subjectId || '', grade: p.grade, published: p.published, courseIds: p.courses.map((x: any) => x.id) })}
+                <button onClick={() => setEdit({ id: p.id, title: p.title, description: p.description, subjectId: p.subjectId || '', grade: p.grade, published: p.published, courseIds: p.courses.map((x: any) => x.id), price: p.price, oldPrice: p.oldPrice ?? '', billing: p.billing || 'ONE_TIME', track: p.track || '' })}
                   className="btn-blue text-sm flex-1 py-2">تعديل</button>
                 <button onClick={() => del(p)} className="btn-ghost text-red-500 text-sm py-2">حذف</button>
               </div>
@@ -233,24 +234,41 @@ function PackagesTab() {
             <div><label className="label">عنوان الباقة</label>
               <input className="input" value={edit.title} onChange={(e) => setEdit({ ...edit, title: e.target.value })} required placeholder="مثال: باقة الرياضيات - السنة الثالثة" /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><label className="label">المادة</label>
+              <div><label className="label">المادة (اختياري)</label>
                 <select className="input" value={edit.subjectId} onChange={(e) => setEdit({ ...edit, subjectId: e.target.value })}>
-                  <option value="">—</option>
+                  <option value="">— بدون مادة —</option>
                   {subjects.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </select></div>
               <div><label className="label">المستوى الدراسي</label>
                 <select className="input" value={edit.grade} onChange={(e) => setEdit({ ...edit, grade: e.target.value })}>
+                  <option value="">— كل الأعمار / بدون سنة —</option>
                   {grades.map((g) => <option key={g} value={g}>{g}</option>)}
                 </select></div>
             </div>
             <div><label className="label">الوصف</label>
               <textarea className="input" rows={2} value={edit.description} onChange={(e) => setEdit({ ...edit, description: e.target.value })} /></div>
+            <div className="rounded-2xl bg-pink-50 p-3 space-y-2">
+              <div className="font-black text-brand-navy text-sm">💰 سعر الباقة</div>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <div><label className="label">السعر (د.ت)</label><input type="number" min={0} step="0.001" className="input" value={edit.price} onChange={(e) => setEdit({ ...edit, price: e.target.value })} /></div>
+                <div><label className="label">السعر قبل التخفيض</label><input type="number" min={0} step="0.001" className="input" placeholder="اختياري" value={edit.oldPrice} onChange={(e) => setEdit({ ...edit, oldPrice: e.target.value })} /></div>
+                <div><label className="label">طريقة الدفع</label><select className="input" value={edit.billing} onChange={(e) => setEdit({ ...edit, billing: e.target.value })}>
+                  <option value="ONE_TIME">دفعة واحدة</option><option value="MONTHLY">شهرياً</option><option value="YEARLY">سنوياً</option></select></div>
+                <div><label className="label">المسار</label><select className="input" value={edit.track} onChange={(e) => setEdit({ ...edit, track: e.target.value })}>
+                  <option value="">متعدد</option>{TRACKS.map((t) => <option key={t.key} value={t.key}>{t.label}</option>)}</select></div>
+              </div>
+              <div className="text-xs text-slate-600">المعاينة: <PackPrice p={{ price: Number(edit.price) || 0, oldPrice: Number(edit.oldPrice) > Number(edit.price) ? Number(edit.oldPrice) : null, billing: edit.billing }} /> — السعر 0 = باقة مجانية. التفعيل يبقى بموافقة الإدارة (بعد الدفع).</div>
+            </div>
             <div>
               <label className="label">الدورات المضمّنة ({edit.courseIds.length})</label>
+              <div className="flex gap-1 flex-wrap mb-2">{[['', 'كل الدورات'], ...TRACKS.map((t) => [t.key, t.label])].map(([k, l]) => (
+                <button type="button" key={k} onClick={() => setCourseTrack(k)} className={`px-3 py-1 rounded-full text-xs font-bold ${courseTrack === k ? 'bg-brand-navy text-white' : 'bg-slate-100'}`}>{l}</button>
+              ))}</div>
               <div className="max-h-56 overflow-auto scrollbar-thin border border-slate-100 rounded-2xl divide-y divide-slate-100">
-                {courses.map((co) => (
+                {courses.filter((co) => !courseTrack || trackOf(co.program)?.key === courseTrack).filter((co) => co.visibility !== 'GROUPS').map((co) => (
                   <label key={co.id} className="flex items-center gap-3 px-3 py-2 cursor-pointer hover:bg-slate-50">
                     <input type="checkbox" checked={edit.courseIds.includes(co.id)} onChange={() => toggleCourse(co.id)} />
+                    <span className="text-lg">{PROGRAM_ICONS[co.program]}</span>
                     <span className="flex-1 text-sm font-bold text-slate-700">{co.title}</span>
                     <span className="text-xs text-slate-400">{co.lessons?.length || 0} دروس{co.published ? '' : ' • مسودة'}</span>
                   </label>

@@ -12,6 +12,7 @@ const ST: Record<string, { label: string; cls: string }> = {
 
 export default function AdminPartners() {
   const nav = useNavigate();
+  const [view, setView] = useState<'partners' | 'students'>('partners');
   const [status, setStatus] = useState('PENDING');
   const [list, setList] = useState<any[]>([]);
   const load = () => api.get('/partners/admin/all', { params: { status: status || undefined } }).then((r) => setList(r.data));
@@ -20,6 +21,11 @@ export default function AdminPartners() {
   return (
     <DashboardShell title="الشركاء" accent="purple"
       right={<button onClick={() => nav('/admin')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>}>
+      <div className="flex gap-2 mb-4">
+        <button onClick={() => setView('partners')} className={`px-5 py-2 rounded-full font-black text-sm ${view === 'partners' ? 'bg-brand-navy text-white' : 'bg-white text-slate-600'}`}>🏫 الشركاء</button>
+        <button onClick={() => setView('students')} className={`px-5 py-2 rounded-full font-black text-sm ${view === 'students' ? 'bg-brand-navy text-white' : 'bg-white text-slate-600'}`}>🧒 تلاميذ الشركاء</button>
+      </div>
+      {view === 'students' ? <PartnerStudents /> : (<>
       <div className="flex flex-wrap gap-2 mb-5">
         {[['PENDING', 'قيد المراجعة'], ['APPROVED', 'المعتمدون'], ['SUSPENDED', 'الموقوفون'], ['', 'الكل']].map(([k, v]) => (
           <button key={k} onClick={() => setStatus(k)} className={`px-4 py-1.5 rounded-full text-sm font-bold ${status === k ? 'bg-brand-purple text-white' : 'bg-white text-slate-600'}`}>{v}</button>
@@ -28,6 +34,7 @@ export default function AdminPartners() {
       {list.length === 0 ? <div className="card text-center text-slate-400 py-10">لا شركاء في هذه القائمة.</div> : (
         <div className="space-y-3">{list.map((p) => <PartnerRow key={p.id} p={p} onChanged={load} />)}</div>
       )}
+      </>)}
     </DashboardShell>
   );
 }
@@ -101,6 +108,62 @@ function PartnerDetail({ d, onClose }: { d: any; onClose: () => void }) {
           <div key={o.id} className="flex flex-wrap items-center gap-2 py-1.5 border-b border-slate-50 text-sm"><b dir="ltr">{o.number}</b>{o.groupName && <span className="chip bg-blue-50 text-xs">👥 {o.groupName}</span>}
             <span className="text-xs text-slate-400">{new Date(o.createdAt).toLocaleDateString('ar-TN')}</span><span className="mr-auto font-black">{money(o.total)}</span><span className="text-xs">{o.status}</span></div>
         ))}</div>
+      </div>
+    </div>
+  );
+}
+
+const LEVEL_CLS: Record<string, string> = { 'ممتاز': 'bg-emerald-100 text-emerald-700', 'جيد': 'bg-sky-100 text-sky-700', 'متوسط': 'bg-amber-100 text-amber-700', 'يحتاج دعماً': 'bg-rose-100 text-rose-700' };
+
+/** Every child in every partner group: partner, group, progress and last test level. */
+function PartnerStudents() {
+  const [partnerId, setPartnerId] = useState('');
+  const [q, setQ] = useState('');
+  const [d, setD] = useState<any>({ partners: [], students: [] });
+  const load = () => api.get('/partners/admin/students', { params: { partnerId: partnerId || undefined, q: q || undefined } }).then((r) => setD(r.data));
+  useEffect(() => { load(); }, [partnerId]);
+  const st = d.students;
+  return (
+    <div>
+      <div className="card mb-4 flex flex-wrap items-center gap-2 py-3">
+        <select className="input w-auto py-2" value={partnerId} onChange={(e) => setPartnerId(e.target.value)}>
+          <option value="">كل الشركاء</option>
+          {d.partners.map((p: any) => <option key={p.id} value={p.id}>{p.organization}{p.status !== 'APPROVED' ? ' (موقوف/قيد المراجعة)' : ''}</option>)}
+        </select>
+        <form onSubmit={(e) => { e.preventDefault(); load(); }} className="flex gap-2">
+          <input className="input py-2 w-56" placeholder="بحث: اسم، مستخدم، مجموعة…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <button className="btn-ghost text-sm py-2">بحث</button>
+        </form>
+        <div className="mr-auto flex gap-2 text-xs font-bold">
+          <span className="chip bg-blue-50 text-brand-blue">🧒 {st.length} تلميذ</span>
+          <span className="chip bg-emerald-50 text-emerald-700">✅ {st.reduce((a: number, s: any) => a + s.lessonsDone, 0)} درس مكتمل</span>
+          <span className="chip bg-violet-50 text-brand-purple">📝 {st.filter((s: any) => s.lastTest).length} اجتازوا اختباراً</span>
+        </div>
+      </div>
+      <div className="card p-0 overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50"><tr className="text-slate-500 text-xs">
+            <th className="text-right p-3">التلميذ</th><th>العمر</th><th className="text-right">الشريك</th><th className="text-right">المجموعة</th><th>الولاية</th>
+            <th>دورات</th><th>دروس مكتملة</th><th>النقاط</th><th>آخر اختبار</th><th>انضمّ</th>
+          </tr></thead>
+          <tbody>
+            {st.length === 0 && <tr><td colSpan={10} className="text-center text-slate-400 p-8">لا تلاميذ.</td></tr>}
+            {st.map((s: any) => (
+              <tr key={`${s.id}-${s.group.id}`} className="border-t border-slate-100 hover:bg-slate-50">
+                <td className="p-3"><div className="font-bold text-brand-ink">{s.fullName}</div><div className="text-[11px] text-slate-400" dir="ltr">{s.username}</div></td>
+                <td className="text-center">{s.age ?? '—'}</td>
+                <td><span className="font-bold">{s.partner.organization}</span>{s.partner.status !== 'APPROVED' && <span className="chip bg-slate-200 text-slate-600 text-[10px] mr-1">موقوف</span>}</td>
+                <td>{s.group.emoji} {s.group.name}</td>
+                <td className="text-center text-xs">{s.region || '—'}</td>
+                <td className="text-center">{s.courses}</td>
+                <td className="text-center font-black text-emerald-700">{s.lessonsDone}</td>
+                <td className="text-center">⭐ {s.points}</td>
+                <td className="text-center">{s.lastTest ? <span className={`chip text-xs ${LEVEL_CLS[s.lastTest.level] || 'bg-slate-100'}`}>{s.lastTest.grade20 ?? '—'}/20 {s.lastTest.level}</span> : <span className="text-slate-300">—</span>}</td>
+                <td className="text-center text-xs text-slate-400">{new Date(s.joinedAt).toLocaleDateString('ar-TN')}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   );

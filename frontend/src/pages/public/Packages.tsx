@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../../api';
 import { useAuth } from '../../auth';
 import { SectionHeader, CtaBanner } from '../../components/marketing';
-import { SubjectIcon, StatusBadge, colorOf } from '../../components/PackageUi';
+import { SubjectIcon, StatusBadge, colorOf, PackPrice } from '../../components/PackageUi';
 
 // Catalogue of subject packages. Students (or parents for their child) request a
 // package; an admin approves it to unlock the courses. No payment.
@@ -125,11 +125,11 @@ export default function Packages() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="bg-white rounded-2xl p-2 shadow-sm"><SubjectIcon icon={p.subject?.icon} size={48} /></div>
                     <div className="text-left">
-                      <span className="chip bg-white text-brand-navy text-xs">{p.grade}</span>
+                      {p.grade && <span className="chip bg-white text-brand-navy text-xs">{p.grade}</span>}
                       {req && <div className="mt-1"><StatusBadge status={req.status} /></div>}
                     </div>
                   </div>
-                  <div className={`mt-3 text-sm font-black ${c.text}`}>{p.subject?.name}</div>
+                  <div className={`mt-3 text-sm font-black ${c.text}`}>{p.subject?.name || ({ DEVELOPMENT: '🚀 التطوير', FOUNDATION: '🌱 التأسيسية', EDUCATION: '🎒 التعليمية' } as any)[p.track] || 'باقة متعددة'}</div>
                   <h3 className="text-xl font-black text-brand-navy">{p.title}</h3>
                   <p className="text-sm text-slate-600 mt-2 leading-relaxed flex-1">{p.description}</p>
                   <ul className="mt-3 space-y-1 text-sm">
@@ -140,7 +140,11 @@ export default function Packages() {
                       </li>
                     ))}
                   </ul>
-                  <div className="mt-4 text-xs text-slate-500">📚 {p.courseCount} دورة • 🎬 {p.lessonCount} درس • مجانية بموافقة الإدارة</div>
+                  <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
+                    <PackPrice p={p} big />
+                    <span className="text-xs text-slate-500">📚 {p.courseCount} دورة • 🎬 {p.lessonCount} درس</span>
+                  </div>
+                  <div className="text-[11px] text-slate-400 mt-1">{Number(p.price) ? 'تُفعَّل الباقة بعد تأكيد الدفع من الإدارة' : 'تُفعَّل بموافقة الإدارة'}</div>
                   <PackAction user={user} req={req} pack={p} busy={busy === p.id} onAsk={() => ask(p.id)} btn={c.btn} hasChild={!!childId} />
                   {req?.status === 'REJECTED' && req.note && <p className="text-xs text-red-500 mt-2">ملاحظة الإدارة: {req.note}</p>}
                 </div>

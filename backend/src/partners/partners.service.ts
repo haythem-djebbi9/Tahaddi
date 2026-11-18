@@ -258,6 +258,38 @@ export class PartnersService {
     return out;
   }
 
+  /** Admin: every student who belongs to a partner group, with partner, group, progress and last test level. */
+  async adminStudents(f: { partnerId?: string; q?: string }) {
+    const profiles = await this.profiles.find({ where: f.partnerId ? { id: f.partnerId } : {} });
+    if (!profiles.length) return { partners: [], students: [] };
+    const groups = await this.groups.find({ where: { partnerId: In(profiles.map((p) => p.userId)) } });
+    const members = groups.length ? await this.members.find({ where: { groupId: In(groups.map((g) => g.id)) } }) : [];
+    const ids = [...new Set(members.map((m) => m.studentId))];
+    const prog = ids.length ? await this.courses.query(
+      `SELECT e."studentId" sid, COUNT(DISTINCT e."courseId") courses,
+              COUNT(DISTINCT p."lessonId") FILTER (WHERE p.completed) done
+         FROM enrollments e LEFT JOIN progress p ON p."studentId"::text = e."studentId"::text AND p."courseId"::text = e."courseId"::text
+        WHERE e."studentId"::text = ANY($1) GROUP BY e."studentId"`, [ids]) : [];
+    const tests = ids.length ? await this.courses.query(
+      `SELECT DISTINCT ON (a."studentId") a."studentId" sid, a.grade20, a.level, a.released
+         FROM assessment_attempts a WHERE a."studentId"::text = ANY($1) ORDER BY a."studentId", a."submittedAt" DESC`, [ids]) : [];
+    const q = (f.q || '').trim().toLowerCase();
+    const students = members.map((m) => {
+      const g = groups.find((x) => x.id === m.groupId)!;
+      const p = profiles.find((x) => x.userId === g.partnerId)!;
+      const pr = prog.find((x: any) => x.sid === m.studentId);
+      const t = tests.find((x: any) => x.sid === m.studentId);
+      const s = m.student;
+      return {
+        id: s.id, fullName: s.fullName, username: s.username, age: s.age, points: s.points, level: s.level, region: s.region, joinedAt: m.joinedAt,
+        partner: { id: p.id, organization: p.organization, status: p.status }, group: { id: g.id, name: g.name, emoji: g.emoji },
+        courses: Number(pr?.courses || 0), lessonsDone: Number(pr?.done || 0),
+        lastTest: t ? { grade20: t.grade20, level: t.level, released: t.released } : null,
+      };
+    }).filter((s) => !q || [s.fullName, s.username, s.partner.organization, s.group.name].some((v) => (v || '').toLowerCase().includes(q)));
+    return { partners: profiles.map((p) => ({ id: p.id, organization: p.organization, status: p.status })), students };
+  }
+
   /** Everything about one partner for the admin: groups with members, courses, book orders. */
   async adminDetail(id: string) {
     const p = await this.profiles.findOne({ where: { id } });

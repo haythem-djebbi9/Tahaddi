@@ -15,7 +15,21 @@ export const GRADES = [
   'السنة الرابعة ابتدائي', 'السنة الخامسة ابتدائي', 'السنة السادسة ابتدائي',
 ];
 
-type PackageDto = Partial<Pick<LearningPackage, 'title' | 'description' | 'subjectId' | 'grade' | 'published'>> & { courseIds?: string[] };
+type PackageDto = Partial<Pick<LearningPackage, 'title' | 'description' | 'subjectId' | 'grade' | 'published' | 'price' | 'oldPrice' | 'billing' | 'track'>> & { courseIds?: string[] };
+
+/** Keep only known fields and valid prices (a body can carry anything). */
+function cleanPack(dto: any): PackageDto {
+  const o: any = {};
+  for (const k of ['title', 'description', 'subjectId', 'grade']) if (dto[k] !== undefined) o[k] = dto[k] === '' && k === 'subjectId' ? null : dto[k];
+  if (dto.published !== undefined) o.published = !!dto.published;
+  if (dto.price !== undefined) o.price = Math.max(0, Math.min(100000, Math.round(Number(dto.price) * 1000) / 1000 || 0));
+  if (dto.oldPrice !== undefined) o.oldPrice = dto.oldPrice === null || dto.oldPrice === '' ? null : Math.max(0, Number(dto.oldPrice) || 0);
+  if (o.oldPrice !== undefined && o.oldPrice !== null && o.oldPrice <= (o.price ?? 0)) o.oldPrice = null;
+  if (['ONE_TIME', 'MONTHLY', 'YEARLY'].includes(dto.billing)) o.billing = dto.billing;
+  if (['', 'DEVELOPMENT', 'FOUNDATION', 'EDUCATION'].includes(dto.track)) o.track = dto.track;
+  if (Array.isArray(dto.courseIds)) o.courseIds = dto.courseIds.map(String);
+  return o;
+}
 
 @Injectable()
 export class PackagesService {
@@ -63,6 +77,7 @@ export class PackagesService {
     }));
     return {
       id: p.id, title: p.title, description: p.description, grade: p.grade, published: p.published,
+      price: Number(p.price) || 0, oldPrice: p.oldPrice === null || p.oldPrice === undefined ? null : Number(p.oldPrice), billing: p.billing, track: p.track,
       subjectId: p.subjectId, subject: p.subject,
       courses, courseCount: courses.length, lessonCount: courses.reduce((s, c) => s + c.lessons, 0),
       createdAt: p.createdAt,
@@ -104,7 +119,8 @@ export class PackagesService {
     if (courseIds) p.courses = courseIds.length ? await this.courses.find({ where: { id: In(courseIds) } }) : [];
   }
 
-  async create(dto: PackageDto) {
+  async create(raw: PackageDto) {
+    const dto = cleanPack(raw);
     if (!dto.title?.trim()) throw new BadRequestException('عنوان الباقة مطلوب');
     const { courseIds, ...data } = dto;
     const p = this.packages.create({ ...data, title: data.title!.trim() });
@@ -112,10 +128,13 @@ export class PackagesService {
     return this.summarize(await this.packages.save(p));
   }
 
-  async update(id: string, dto: PackageDto) {
+  async update(id: string, raw: PackageDto) {
+    const dto = cleanPack(raw);
     const p = await this.packages.findOne({ where: { id } });
     if (!p) throw new NotFoundException('الباقة غير موجودة');
     const { courseIds, ...data } = dto;
+    // an old price is only a discount if it is above the (new or current) price
+    if (data.oldPrice !== undefined && data.oldPrice !== null && data.oldPrice <= Number(data.price ?? p.price)) data.oldPrice = null;
     Object.assign(p, data);
     await this.applyCourses(p, courseIds);
     return this.summarize(await this.packages.save(p));

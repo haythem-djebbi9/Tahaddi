@@ -118,6 +118,13 @@ export class PartnersController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
+  @Get('admin/students')
+  adminStudents(@Query('partnerId') partnerId?: string, @Query('q') q?: string) {
+    return this.partners.adminStudents({ partnerId, q });
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Get('admin/:id')
   adminDetail(@Param('id') id: string) {
     return this.partners.adminDetail(id);

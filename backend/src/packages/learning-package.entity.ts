@@ -32,6 +32,20 @@ export class LearningPackage {
   @Column({ default: true })
   published: boolean;
 
+  // ---- pricing: a pack bundles existing courses at a price (0 = free); access stays on admin approval
+  @Column({ type: 'numeric', precision: 10, scale: 3, default: 0 })
+  price: number;
+
+  // shown struck through to display a discount (null = none)
+  @Column({ type: 'numeric', precision: 10, scale: 3, nullable: true })
+  oldPrice: number;
+
+  @Column({ default: 'ONE_TIME' })
+  billing: 'ONE_TIME' | 'MONTHLY' | 'YEARLY';
+
+  @Column({ default: '' })
+  track: string; // DEVELOPMENT / FOUNDATION / EDUCATION / '' (mixed)
+
   @ManyToMany(() => Course, { eager: true })
   @JoinTable({ name: 'package_courses', joinColumn: { name: 'packageId' }, inverseJoinColumn: { name: 'courseId' } })
   courses: Course[];
