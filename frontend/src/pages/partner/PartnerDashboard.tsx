@@ -4,6 +4,7 @@ import { api, PARTNER_KINDS, PROGRAM_COLORS, PROGRAM_ICONS, PROGRAM_LABELS, TRAC
 import { DashboardShell } from '../../components/DashboardShell';
 import { GOVERNORATES, money } from '../../cart';
 import { StatusBadge } from '../../components/OrderUi';
+import { AiCourseStudio } from '../../components/AiStudio';
 
 const TABS = [
   { key: 'overview', label: '🏠 نظرة عامة' },
@@ -156,7 +157,7 @@ function GroupsTab({ groups, approved, onChanged }: { groups: any[]; approved: b
       </div>
       {open && (
         <form onSubmit={create} className="card mb-5 border-2 border-blue-100 space-y-3 game-pop">
-          {err && <div className="bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold">{err}</div>}
+          {err &&<div className="bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold">{err}</div>}
           <div className="grid sm:grid-cols-2 gap-3">
             <div><label className="label">اسم المجموعة *</label><input className="input" required minLength={2} placeholder="مثال: السنة الأولى (أ)" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoFocus /></div>
             <div><label className="label">المستوى</label><input className="input" placeholder="مثال: التحضيري" value={f.grade} onChange={(e) => setF({ ...f, grade: e.target.value })} /></div>
@@ -191,6 +192,7 @@ function GroupsTab({ groups, approved, onChanged }: { groups: any[]; approved: b
 
 function CoursesTab({ courses, onOpen }: { courses: any[]; onOpen: (id: string) => void }) {
   const [open, setOpen] = useState(false);
+  const [ai, setAi] = useState(false);
   const [f, setF] = useState({ title: '', description: '', program: 'READING', ageMin: 4, ageMax: 8 });
   const [busy, setBusy] = useState(false);
   const create = async (e: React.FormEvent) => {
@@ -202,8 +204,12 @@ function CoursesTab({ courses, onOpen }: { courses: any[]; onOpen: (id: string) 
     <div>
       <div className="flex items-center justify-between mb-4">
         <p className="text-sm text-slate-500">🔒 دوراتك خاصة: لا يراها إلا تلاميذ المجموعات التي تربطها بها.</p>
-        <button onClick={() => setOpen(true)} className="btn-blue">+ دورة جديدة</button>
+        <div className="flex gap-2">
+          <button onClick={() => setAi(true)} className="btn-pink">✨ دورة بالذكاء الاصطناعي</button>
+          <button onClick={() => setOpen(true)} className="btn-blue">+ دورة جديدة</button>
+        </div>
       </div>
+      {ai && <AiCourseStudio partner onClose={() => setAi(false)} onCreated={onOpen} />}
       {open && (
         <form onSubmit={create} className="card mb-5 border-2 border-blue-100 space-y-3 game-pop">
           <div><label className="label">عنوان الدورة *</label><input className="input" required minLength={3} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} autoFocus /></div>

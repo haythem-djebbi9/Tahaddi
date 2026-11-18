@@ -32,6 +32,8 @@ import PartnerGroup from './pages/partner/PartnerGroup';
 import AdminPartners from './pages/admin/AdminPartners';
 import AdminStats from './pages/admin/AdminStats';
 import AdminCommunity from './pages/admin/AdminCommunity';
+import AdminTests from './pages/admin/AdminTests';
+import StudentTest from './pages/student/StudentTest';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
 import Login from './pages/public/Login';
@@ -108,6 +110,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/admin/partners" element={<AdminPartners />} />
             <Route path="/admin/stats" element={<AdminStats />} />
             <Route path="/admin/community" element={<AdminCommunity />} />
+            <Route path="/admin/tests" element={<AdminTests />} />
+            <Route path="/admin/tests/:id" element={<AdminTests />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['PARENT', 'ADMIN']} />}>
@@ -118,6 +122,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route element={<ProtectedRoute roles={['STUDENT']} />}>
             <Route path="/learn" element={<StudentHome />} />
             <Route path="/learn/games" element={<StudentGames />} />
+            <Route path="/learn/tests/:id" element={<StudentTest />} />
             <Route path="/learn/courses/:id" element={<CoursePlayer />} />
             <Route path="/learn/lessons/:id" element={<LessonView />} />
           </Route>

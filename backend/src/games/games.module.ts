@@ -13,5 +13,6 @@ import { PackagesModule } from '../packages/packages.module';
   imports: [TypeOrmModule.forFeature([Game, GameAttempt, Lesson, Course]), UsersModule, PackagesModule],
   providers: [GamesService],
   controllers: [GamesController],
+  exports: [GamesService],
 })
 export class GamesModule {}

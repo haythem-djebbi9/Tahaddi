@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS, PROGRAM_COLORS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
+import { AiCourseStudio } from '../../components/AiStudio';
 import { useAuth } from '../../auth';
 
 export default function TeacherDashboard() {
@@ -10,6 +11,7 @@ export default function TeacherDashboard() {
   const [courses, setCourses] = useState<any[]>([]);
   const [filter, setFilter] = useState('');
   const [open, setOpen] = useState(false);
+  const [ai, setAi] = useState(false);
   const [form, setForm] = useState({ title: '', description: '', program: 'INTELLIGENCE', ageMin: 4, ageMax: 8 });
   const [busy, setBusy] = useState(false);
 
@@ -30,6 +32,7 @@ export default function TeacherDashboard() {
     <DashboardShell title="لوحة المعلم" accent="blue"
       right={<div className="flex gap-2">
         {user?.role === 'ADMIN' && <button onClick={() => nav('/admin/store')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🛒 إدارة المتجر</button>}
+        <button onClick={() => setAi(true)} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">✨ دورة بالذكاء الاصطناعي</button>
         <button onClick={() => setOpen(true)} className="bg-white text-brand-blue rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>
       </div>}>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -72,6 +75,8 @@ export default function TeacherDashboard() {
           ))}
         </div>
       )}
+
+      {ai && <AiCourseStudio onClose={() => setAi(false)} onCreated={(id) => nav(`/teacher/courses/${id}?tab=lessons`)} />}
 
       {open && (
         <div className="fixed inset-0 bg-black/40 grid place-items-center z-50 p-4" onClick={() => setOpen(false)}>

@@ -118,6 +118,13 @@ export class PartnersController {
 
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
+  @Get('admin/:id')
+  adminDetail(@Param('id') id: string) {
+    return this.partners.adminDetail(id);
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @Put('admin/:id')
   adminUpdate(@Param('id') id: string, @Body() dto: AdminPartnerDto) {
     return this.partners.adminUpdate(id, dto);

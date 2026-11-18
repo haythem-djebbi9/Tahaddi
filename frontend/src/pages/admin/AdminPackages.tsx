@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../api';
+import { AiPackStudio } from '../../components/AiStudio';
 import { DashboardShell } from '../../components/DashboardShell';
 import {
   SubjectIcon, StatusBadge, colorOf, SUBJECT_COLORS, SUBJECT_ICON_CHOICES, REQUESTER, STATUS,
@@ -162,6 +163,7 @@ function PackagesTab() {
   const [courses, setCourses] = useState<any[]>([]);
   const [edit, setEdit] = useState<any | null>(null);
   const [busy, setBusy] = useState(false);
+  const [aiOpen, setAiOpen] = useState(false);
 
   const load = () => api.get('/packages/admin/all').then((r) => setList(r.data));
   useEffect(() => {
@@ -191,8 +193,12 @@ function PackagesTab() {
     <div>
       <div className="flex items-center justify-between mb-4">
         <h2 className="text-lg font-black text-brand-navy">الباقات ({list.length})</h2>
-        <button onClick={() => setEdit({ ...emptyPack, subjectId: subjects[0]?.id || '', grade: grades[0] || '' })} className="btn-pink text-sm">+ باقة جديدة</button>
+        <div className="flex gap-2">
+          <button onClick={() => setAiOpen(true)} className="btn-blue text-sm">✨ باقة بالذكاء الاصطناعي</button>
+          <button onClick={() => setEdit({ ...emptyPack, subjectId: subjects[0]?.id || '', grade: grades[0] || '' })} className="btn-pink text-sm">+ باقة جديدة</button>
+        </div>
       </div>
+      {aiOpen && <AiPackStudio onClose={() => setAiOpen(false)} onCreated={() => { setAiOpen(false); load(); api.get('/courses/mine').then((r) => setCourses(r.data)); }} />}
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
         {list.map((p) => {
           const c = colorOf(p.subject?.color);

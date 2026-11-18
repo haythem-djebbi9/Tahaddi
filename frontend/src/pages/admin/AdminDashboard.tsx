@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS, PROGRAM_COLORS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
+import { AiCourseStudio } from '../../components/AiStudio';
 
 const PROGRAMS = Object.keys(PROGRAM_LABELS);
 
@@ -10,6 +11,7 @@ export default function AdminDashboard() {
   const [ov, setOv] = useState<any>(null);
   const [courses, setCourses] = useState<any[]>([]);
   const [filter, setFilter] = useState<string>('');
+  const [ai, setAi] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ title: '', program: 'INTELLIGENCE', ageMin: 4, ageMax: 8, level: 'المستوى الأول' });
@@ -37,7 +39,11 @@ export default function AdminDashboard() {
 
   return (
     <DashboardShell title="لوحة الإدارة" accent="purple"
-      right={<button onClick={() => setOpen(true)} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>}>
+      right={<div className="flex gap-2">
+        <button onClick={() => setAi(true)} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">✨ دورة بالذكاء الاصطناعي</button>
+        <button onClick={() => setOpen(true)} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>
+      </div>}>
+      {ai && <AiCourseStudio onClose={() => setAi(false)} onCreated={(id) => nav(`/teacher/courses/${id}?tab=lessons`)} />}
 
       {/* everything that waits for the admin */}
       <div className="space-y-3 mb-6">
@@ -58,9 +64,10 @@ export default function AdminDashboard() {
 
       {/* admin sections */}
       <h2 className="text-lg font-black text-brand-ink mb-3">أقسام الإدارة</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-5 lg:grid-cols-9 gap-3 mb-8">
         {[
-          { to: '/admin/stats', emoji: '📊', label: 'الإحصائيات', sub: 'الولايات والمسارات' },
+          { to: '/admin/stats', emoji: '📊', label: 'لوحة القيادة BI', sub: 'كل المؤشرات والرسوم' },
+          { to: '/admin/tests', emoji: '📝', label: 'الاختبارات', sub: 'PDF + تصحيح بالذكاء الاصطناعي' },
           { to: '/admin/partners', emoji: '🤝', label: 'الشركاء', sub: `${ov?.partners ?? 0} معتمد` },
           { to: '/admin/community?tab=consultations', emoji: '💬', label: 'الاستشارات', sub: `${ov?.newConsultations ?? 0} جديدة` },
           { to: '/admin/community?tab=reviews', emoji: '⭐', label: 'آراء الأولياء', sub: `${ov?.pendingReviews ?? 0} للمراجعة` },

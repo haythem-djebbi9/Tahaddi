@@ -11,12 +11,13 @@ export default function StudentHome() {
   const [data, setData] = useState<any>(null);
   const [packs, setPacks] = useState<any[]>([]);
   const [groups, setGroups] = useState<any[]>([]);
+  const [tests, setTests] = useState<any[]>([]);
   const [code, setCode] = useState('');
   const [joinMsg, setJoinMsg] = useState('');
 
   const load = () => api.get('/student/home').then((r) => setData(r.data));
   const loadGroups = () => api.get('/partners/student/groups').then((r) => setGroups(r.data)).catch(() => {});
-  useEffect(() => { load(); loadGroups(); api.get('/packages/mine').then((r) => setPacks(r.data)).catch(() => {}); }, []);
+  useEffect(() => { load(); loadGroups(); api.get('/assessments/mine').then((r) => setTests(r.data)).catch(() => {}); api.get('/packages/mine').then((r) => setPacks(r.data)).catch(() => {}); }, []);
 
   const join = async (e: React.FormEvent) => {
     e.preventDefault(); setJoinMsg('');
@@ -60,6 +61,28 @@ export default function StudentHome() {
         </div>
         <div className="text-4xl">🎮</div>
       </button>
+
+      {/* level tests */}
+      {tests.length > 0 && (
+        <>
+          <h2 className="text-xl font-black text-brand-ink mb-3">📝 اختباراتي</h2>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+            {tests.map((t) => (
+              <button key={t.id} onClick={() => nav(`/learn/tests/${t.id}`)} disabled={!!t.attempt && !t.attempt.released}
+                className="card text-right hover:-translate-y-1 transition disabled:hover:translate-y-0">
+                <div className="text-xs font-bold text-brand-purple">{t.subject} {t.grade && `• ${t.grade}`}</div>
+                <div className="font-black text-brand-navy mt-1">{t.title}</div>
+                <div className="text-xs text-slate-500 mt-1">{t.questionsCount} سؤالاً{t.durationMin ? ` • ⏱️ ${t.durationMin} د` : ''}</div>
+                <div className="mt-3 text-sm font-black">
+                  {!t.attempt ? <span className="text-brand-pink">ابدأ الاختبار ←</span>
+                    : !t.attempt.released ? <span className="text-amber-600">⏳ بانتظار التصحيح</span>
+                    : <span className="text-emerald-700">✓ {t.attempt.grade20}/20 • {t.attempt.level} — شاهد التصحيح ←</span>}
+                </div>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
 
       {/* My groups (a partner teacher / kindergarten) */}
       <div className="flex items-center justify-between mb-3 flex-wrap gap-2">

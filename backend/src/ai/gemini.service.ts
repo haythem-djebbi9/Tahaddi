@@ -49,6 +49,44 @@ export class GeminiService {
     }
   }
 
+  /** JSON from a prompt + a file (e.g. a PDF of a test). Documents take longer, so the time limit is wider. */
+  async generateJSONWithFile<T = any>(prompt: string, base64: string, mimeType: string, timeoutMs = 90000): Promise<T> {
+    if (!this.client) throw new Error('GEMINI_DISABLED');
+    const model = this.client.getGenerativeModel({
+      model: this.modelName,
+      generationConfig: { responseMimeType: 'application/json', temperature: 0.2 },
+    });
+    try {
+      const res = await Promise.race([
+        model.generateContent([{ inlineData: { data: base64, mimeType } }, { text: prompt }]),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error('GEMINI_TIMEOUT')), timeoutMs)),
+      ]);
+      return this.parseJson<T>(res.response.text());
+    } catch (e: any) {
+      this.logger.warn(`generateJSONWithFile failed: ${e?.message || e}`);
+      throw e;
+    }
+  }
+
+  /** Like generateJSON but with a custom time limit (long outputs such as a whole course). */
+  async generateJSONLong<T = any>(prompt: string, timeoutMs = 60000, temperature = 0.7): Promise<T> {
+    if (!this.client) throw new Error('GEMINI_DISABLED');
+    const model = this.client.getGenerativeModel({ model: this.modelName, generationConfig: { responseMimeType: 'application/json', temperature } });
+    // long outputs sometimes come back as broken JSON or hit a busy model: one retry
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const res = await Promise.race([
+          model.generateContent(prompt),
+          new Promise<never>((_, rej) => setTimeout(() => rej(new Error('GEMINI_TIMEOUT')), timeoutMs)),
+        ]);
+        return this.parseJson<T>(res.response.text());
+      } catch (e: any) {
+        this.logger.warn(`generateJSONLong failed (try ${attempt}): ${e?.message || e}`);
+        if (attempt >= 2 || String(e?.message).includes('TIMEOUT')) throw e;
+      }
+    }
+  }
+
   async generateText(prompt: string): Promise<string> {
     if (!this.client) throw new Error('GEMINI_DISABLED');
     const model = this.client.getGenerativeModel({ model: this.modelName });
@@ -65,6 +103,11 @@ export class GeminiService {
     const firstArr = t.indexOf('[');
     const start = firstArr !== -1 && (firstArr < first || first === -1) ? firstArr : first;
     if (start > 0) t = t.slice(start);
-    return JSON.parse(t) as T;
+    try {
+      return JSON.parse(t) as T;
+    } catch {
+      // common model slips: trailing commas, doubled colons
+      return JSON.parse(t.replace(/,\s*([}\]])/g, '$1').replace(/"\s*::/g, '":')) as T;
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { LEVEL_STYLE } from '../admin/AdminTests';
 import { useParams, useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
@@ -9,10 +10,12 @@ export default function ChildOverview() {
   const nav = useNavigate();
   const [data, setData] = useState<any>(null);
   const [packs, setPacks] = useState<any[]>([]);
+  const [tests, setTests] = useState<any[]>([]);
 
   useEffect(() => {
     api.get(`/parent/children/${id}`).then((r) => setData(r.data));
     api.get(`/packages/child/${id}`).then((r) => setPacks(r.data)).catch(() => {});
+    api.get(`/assessments/child/${id}`).then((r) => setTests(r.data)).catch(() => {});
   }, [id]);
 
   if (!data) return <DashboardShell title="تقرير الطفل" accent="pink"><div className="card">تحميل…</div></DashboardShell>;
@@ -74,6 +77,20 @@ export default function ChildOverview() {
           </div>
         </div>
       </div>
+      <div className="card mt-6">
+        <h3 className="font-black text-brand-ink mb-3">📝 نتائج اختبارات تقييم المستوى</h3>
+        {tests.length === 0 ? <div className="text-slate-400 text-sm">لا نتائج منشورة بعد.</div> : (
+          <div className="space-y-2">{tests.map((t) => (
+            <div key={t.id} className="rounded-2xl bg-slate-50 p-3 flex flex-wrap items-center gap-3">
+              <div className="flex-1 min-w-[180px]"><div className="font-black text-brand-navy">{t.title}</div><div className="text-xs text-slate-500">{t.subject} {t.grade && `• ${t.grade}`} • {new Date(t.submittedAt).toLocaleDateString('ar-TN')}</div></div>
+              <div className="text-2xl font-black text-brand-purple tabular-nums">{t.grade20}<span className="text-sm text-slate-400">/20</span></div>
+              <span className={`chip text-xs ${LEVEL_STYLE[t.level] || 'bg-slate-100'}`}>{t.level}</span>
+              {(t.reviewerNote || t.aiSummary) && <div className="w-full text-sm text-slate-600">💬 {t.reviewerNote || t.aiSummary}</div>}
+            </div>
+          ))}</div>
+        )}
+      </div>
+
       <div className="card mt-6">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <h3 className="font-black text-brand-ink">📦 باقات المواد</h3>

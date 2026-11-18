@@ -4,6 +4,84 @@ import { api } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { money } from '../../cart';
 import { CONSULT_CATS } from '../public/Consultations';
+import { GOVERNORATES } from '../../cart';
+import { Kpi, LineChart } from '../../components/BiCharts';
+import { LEVEL_STYLE } from './AdminTests';
+
+const PERIODS = [[7, '7 أيام'], [30, '30 يوماً'], [90, '3 أشهر'], [365, 'سنة']] as const;
+const SERIES = [
+  { key: 'signups', emoji: '👥', label: 'حسابات جديدة' }, { key: 'orders', emoji: '🧾', label: 'طلبات الكتب' },
+  { key: 'revenue', emoji: '💰', label: 'قيمة الطلبات (د.ت)', money: true }, { key: 'lessons', emoji: '✅', label: 'دروس مكتملة' },
+  { key: 'games', emoji: '🎮', label: 'ألعاب لُعبت' }, { key: 'tests', emoji: '📝', label: 'اختبارات أُنجزت' },
+  { key: 'consultations', emoji: '💬', label: 'طلبات استشارة' }, { key: 'salonVisitors', emoji: '🎪', label: 'زوار الصالونات' },
+];
+
+/** BI: period + region filters, KPIs vs previous period, one chart per measure, funnel and test levels. */
+function BiSection() {
+  const [days, setDays] = useState(30);
+  const [region, setRegion] = useState('');
+  const [d, setD] = useState<any>(null);
+  useEffect(() => { setD(null); api.get('/admin/bi', { params: { days, region: region || undefined } }).then((r) => setD(r.data)); }, [days, region]);
+  const k = d?.kpis;
+  const testTotal = d ? Object.values(d.tests.levels).reduce((a: number, b: any) => a + b, 0) as number : 0;
+  return (
+    <div className="mb-8">
+      {/* filters: one row above the charts */}
+      <div className="card mb-4 flex flex-wrap items-center gap-3 py-3">
+        <span className="font-black text-brand-navy">📊 لوحة القيادة</span>
+        <div className="flex gap-1 bg-slate-100 rounded-full p-1">
+          {PERIODS.map(([n, l]) => <button key={n} onClick={() => setDays(n)} className={`px-3 py-1 rounded-full text-sm font-bold ${days === n ? 'bg-white shadow text-brand-purple' : 'text-slate-600'}`}>{l}</button>)}
+        </div>
+        <select className="input w-auto py-1.5" value={region} onChange={(e) => setRegion(e.target.value)}><option value="">🗺️ كل الولايات</option>{GOVERNORATES.map((g) => <option key={g}>{g}</option>)}</select>
+        {d && <span className="text-xs text-slate-400 mr-auto">التجميع: {({ day: 'يومي', week: 'أسبوعي', month: 'شهري' } as any)[d.range.bucket]}</span>}
+      </div>
+      {!d ? <div className="card text-slate-400">تحميل…</div> : (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+            <Kpi emoji="👥" label="حسابات جديدة" value={k.signups.value} prev={k.signups.prev} />
+            <Kpi emoji="✅" label="دروس مكتملة" value={k.lessons.value} prev={k.lessons.prev} />
+            <Kpi emoji="📝" label="معدّل الاختبارات /20" value={k.avgTest.value} prev={k.avgTest.prev} />
+            <Kpi emoji="💰" label="قيمة الطلبات" value={k.revenue.value} prev={k.revenue.prev} fmt={(v) => money(v)} />
+          </div>
+          <div className="grid md:grid-cols-2 gap-4 mb-4">
+            {SERIES.map((s) => (
+              <div key={s.key} className="card">
+                <div className="flex items-baseline justify-between mb-2">
+                  <h3 className="font-black text-brand-navy text-sm">{s.emoji} {s.label}</h3>
+                  <span className="text-lg font-black tabular-nums text-brand-ink">{s.money ? money(k[s.key].value) : k[s.key].value}</span>
+                </div>
+                <LineChart data={d.series[s.key]} bucket={d.range.bucket} fmt={(v) => (s.money ? `${Math.round(v)}` : `${Math.round(v * 10) / 10}`)} />
+              </div>
+            ))}
+          </div>
+          <div className="grid lg:grid-cols-3 gap-4">
+            <Panel title="🪜 مسار التلاميذ">
+              <Bars items={[
+                { label: 'تلاميذ مسجّلون', value: d.funnel.students }, { label: 'في دورة', value: d.funnel.enrolled },
+                { label: 'أكملوا درساً', value: d.funnel.learning }, { label: 'اجتازوا اختباراً', value: d.funnel.tested },
+              ]} />
+            </Panel>
+            <Panel title="🎯 مستويات التلاميذ في الاختبارات">
+              {testTotal === 0 ? <p className="text-sm text-slate-400">لا نتائج اختبارات بعد.</p> : ['ممتاز', 'جيد', 'متوسط', 'يحتاج دعماً'].map((l) => {
+                const n = d.tests.levels[l] || 0;
+                return (
+                  <div key={l} className="grid grid-cols-[95px_1fr_auto] items-center gap-2 text-sm mb-2" title={`${l}: ${n}`}>
+                    <span className={`chip text-xs justify-center ${LEVEL_STYLE[l]}`}>{l}</span>
+                    <div className="h-3 bg-slate-100 rounded-full"><div className="h-full rounded-full bg-sky-500" style={{ width: `${(n / testTotal) * 100}%`, minWidth: n ? 6 : 0 }} /></div>
+                    <span className="font-black w-6 text-left tabular-nums">{n}</span>
+                  </div>
+                );
+              })}
+            </Panel>
+            <Panel title="📚 المعدّل حسب المادة (/20)">
+              {d.tests.bySubject.length === 0 ? <p className="text-sm text-slate-400">لا نتائج بعد.</p> : <Bars items={d.tests.bySubject.map((x: any) => ({ label: x.subject, value: x.avg }))} />}
+            </Panel>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
 
 // One measure per chart, one hue (magnitude), thin bars with a rounded data end, hover tooltip on every bar.
 function Bars({ items, unit = '', fmt }: { items: { label: string; value: number }[]; unit?: string; fmt?: (v: number) => string }) {
@@ -59,8 +137,10 @@ export default function AdminStats() {
   const activeRegions = s.regions.filter((r: any) => r.parents + r.students + r.partners + r.orders + r.consultations > 0).length;
 
   return (
-    <DashboardShell title="الإحصائيات" accent="purple"
+    <DashboardShell title="لوحة القيادة والإحصائيات (BI)" accent="purple"
       right={<button onClick={() => nav('/admin')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>}>
+      <BiSection />
+      <h2 className="text-lg font-black text-brand-ink mb-3">📋 التفاصيل (كل الفترات)</h2>
       <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 mb-6">
         <Tile emoji="👥" label="المستخدمون" value={totalUsers} />
         <Tile emoji="🗺️" label="ولايات نشطة" value={`${activeRegions}/24`} />

@@ -223,8 +223,10 @@ export class PartnersService {
   async studentGroups(studentId: string) {
     const ms = await this.members.find({ where: { studentId } });
     if (!ms.length) return [];
-    const gs = await this.groups.find({ where: { id: In(ms.map((m) => m.groupId)) }, relations: ['courses'] });
-    const partners = await this.profiles.find({ where: { userId: In(gs.map((g) => g.partnerId)) } });
+    const all = await this.groups.find({ where: { id: In(ms.map((m) => m.groupId)) }, relations: ['courses'] });
+    const partners = await this.profiles.find({ where: { userId: In(all.map((g) => g.partnerId)) } });
+    // a suspended (or not yet approved) partner's groups disappear for the students
+    const gs = all.filter((g) => partners.find((p) => p.userId === g.partnerId)?.status === 'APPROVED');
     return gs.map((g) => {
       const p = partners.find((x) => x.userId === g.partnerId);
       return {
@@ -254,6 +256,27 @@ export class PartnersService {
       out.push({ ...p, user, stats: s });
     }
     return out;
+  }
+
+  /** Everything about one partner for the admin: groups with members, courses, book orders. */
+  async adminDetail(id: string) {
+    const p = await this.profiles.findOne({ where: { id } });
+    if (!p) throw new NotFoundException('الشريك غير موجود');
+    const groups = await this.groups.find({ where: { partnerId: p.userId }, relations: ['courses'], order: { createdAt: 'ASC' } });
+    const members = groups.length ? await this.members.find({ where: { groupId: In(groups.map((g) => g.id)) } }) : [];
+    const courses = await this.courses.find({ where: { teacherId: p.userId }, order: { createdAt: 'DESC' } });
+    const orders = await this.orders.find({ where: { userId: p.userId }, order: { createdAt: 'DESC' }, take: 50 });
+    const { password, ...user } = (p.user || {}) as any;
+    return {
+      profile: { ...p, user }, stats: (await this.me(p.userId)).stats,
+      groups: groups.map((g) => ({
+        id: g.id, name: g.name, emoji: g.emoji, grade: g.grade, joinCode: g.joinCode, createdAt: g.createdAt,
+        courses: g.courses.map((c) => ({ id: c.id, title: c.title })),
+        members: members.filter((m) => m.groupId === g.id).map((m) => ({ id: m.student.id, fullName: m.student.fullName, username: m.student.username, age: m.student.age, points: m.student.points, joinedAt: m.joinedAt })),
+      })),
+      courses: courses.map((c) => ({ id: c.id, title: c.title, program: c.program, published: c.published, lessons: c.lessons?.length || 0, createdAt: c.createdAt })),
+      orders: orders.map((o) => ({ id: o.id, number: o.number, status: o.status, total: o.total, discount: o.discount, groupName: o.groupName, createdAt: o.createdAt })),
+    };
   }
 
   async adminUpdate(id: string, dto: AdminPartnerDto) {
