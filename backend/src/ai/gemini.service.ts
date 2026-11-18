@@ -39,13 +39,16 @@ export class GeminiService {
       model: this.modelName,
       generationConfig: { responseMimeType: 'application/json', temperature: 0.8 },
     });
-    try {
-      const res = await this.withTimeout(model.generateContent(prompt));
-      const text = res.response.text();
-      return this.parseJson<T>(text);
-    } catch (e: any) {
-      this.logger.warn(`generateJSON failed: ${e?.message || e}`);
-      throw e;
+    // the model sometimes returns slightly broken JSON: ask once more (but never after a timeout, to stay fast)
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const res = await this.withTimeout(model.generateContent(prompt));
+        return this.parseJson<T>(res.response.text());
+      } catch (e: any) {
+        this.logger.warn(`generateJSON failed (try ${attempt}): ${e?.message || e}`);
+        const msg = String(e?.message || '');
+        if (attempt >= 2 || msg.includes('TIMEOUT') || msg.includes('429')) throw e;
+      }
     }
   }
 
