@@ -1,4 +1,4 @@
-import { IsEmail, IsEnum, IsInt, IsOptional, IsString, Min, MinLength, Max } from 'class-validator';
+import { IsEmail, IsEnum, IsIn, IsInt, IsOptional, IsString, Min, MinLength, Max } from 'class-validator';
 import { Role } from '../common/roles.enum';
 
 export class RegisterDto {
@@ -11,9 +11,16 @@ export class RegisterDto {
   @IsString()
   fullName: string;
 
-  @IsEnum(Role)
+  // Self-registration is only for families and teachers; partners apply at /partners/apply, admins are never self-made.
+  @IsIn([Role.PARENT, Role.STUDENT, Role.TEACHER], { message: 'نوع الحساب غير مسموح' })
   @IsOptional()
   role?: Role;
+
+  @IsOptional() @IsString()
+  region?: string;
+
+  @IsOptional() @IsString()
+  phone?: string;
 
   @IsInt()
   @IsOptional()

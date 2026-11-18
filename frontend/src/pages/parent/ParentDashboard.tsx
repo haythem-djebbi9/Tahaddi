@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
+import { ReviewForm } from '../public/Reviews';
 
 export default function ParentDashboard() {
   const nav = useNavigate();
@@ -68,6 +69,32 @@ export default function ParentDashboard() {
           ))}
         </div>
       )}
+
+      {/* tools, consultations and reviews */}
+      <h2 className="text-xl font-black text-brand-ink mt-10 mb-3">✨ أدوات دمدوم الذكية للأولياء</h2>
+      <div className="grid md:grid-cols-3 gap-4">
+        {[
+          { to: '/programs/development', emoji: '🧩', title: 'نشاط تطوير في البيت', sub: 'نشاط 15 دقيقة للمهارات العقلية والذكية' },
+          { to: '/programs/foundation', emoji: '📝', title: 'ورقة عمل للتأسيس', sub: 'حروف أو أعداد، جاهزة للطباعة' },
+          { to: '/programs/education', emoji: '🎓', title: 'المساعد الدراسي', sub: 'يشرح درساً من المنهج بمثال وأسئلة' },
+        ].map((t) => (
+          <button key={t.to} onClick={() => nav(t.to)} className="card text-right bg-gradient-to-l from-violet-50 to-white hover:-translate-y-1 transition">
+            <div className="text-3xl">{t.emoji}</div><div className="font-black text-brand-navy mt-1">{t.title}</div><div className="text-sm text-slate-500">{t.sub}</div>
+          </button>
+        ))}
+      </div>
+      <div className="grid md:grid-cols-2 gap-4 mt-6">
+        <div className="card bg-gradient-to-l from-pink-50 to-rose-50 flex flex-col">
+          <div className="text-3xl">💬</div>
+          <div className="font-black text-brand-navy mt-1">تحتاج استشارة تربوية؟</div>
+          <p className="text-sm text-slate-600 flex-1">التركيز، القراءة، السلوك، التوجيه الدراسي… مختص يتصل بك، ونصائح أولية فورية من دمدوم.</p>
+          <button onClick={() => nav('/consultations')} className="btn-pink mt-3 self-start text-sm">اطلب استشارة ←</button>
+        </div>
+        <div className="card">
+          <div className="font-black text-brand-navy mb-2">⭐ قيّم تجربتك مع تحدي</div>
+          <ReviewForm />
+        </div>
+      </div>
 
       {/* Create modal */}
       {mode === 'create' && (

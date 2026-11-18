@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { api, PROGRAM_LABELS } from '../../api';
+import { api, PROGRAM_ICONS, PROGRAM_LABELS, TRACKS } from '../../api';
+import { useAuth } from '../../auth';
 import { DashboardShell } from '../../components/DashboardShell';
 import { SeoPanel } from '../../components/SeoPanel';
 import { GamePlayer, GAME_TYPES, gameMeta } from '../../components/GamePlayer';
 
-const PROGRAM_ICONS: Record<string, string> = { INTELLIGENCE: '💡', READING: '📖', BRAIN: '🧠' };
 const LEVELS = ['المستوى الأول', 'المستوى الثاني', 'المستوى الثالث', 'مبتدئ', 'متوسط', 'متقدم'];
 const TABS = [
   { key: 'info', label: '① المعلومات' },
@@ -16,6 +16,8 @@ const TABS = [
 export default function CourseEditor() {
   const { id } = useParams();
   const nav = useNavigate();
+  const { user } = useAuth();
+  const isPartner = user?.role === 'PARTNER';
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') || 'info';
   const setTab = (t: string) => setParams({ tab: t }, { replace: true });
@@ -85,7 +87,7 @@ export default function CourseEditor() {
 
   return (
     <DashboardShell title="تحرير الدورة" accent="blue"
-      right={<button onClick={() => nav('/teacher')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← الدورات</button>}>
+      right={<button onClick={() => nav(isPartner ? '/partner?tab=courses' : '/teacher')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← الدورات</button>}>
       {/* header + readiness checklist */}
       <div className="card mb-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -132,14 +134,19 @@ export default function CourseEditor() {
           <Field label="وصف الدورة *" hint={`ماذا سيتعلم الطفل؟ (${(course.description || '').length} حرفاً — 20 على الأقل)`}>
             <textarea rows={4} className="input" value={course.description} onChange={(e) => set('description', e.target.value)} />
           </Field>
-          <Field label="البرنامج">
-            <div className="grid grid-cols-3 gap-3">
-              {Object.entries(PROGRAM_LABELS).map(([k, v]) => (
-                <button key={k} type="button" onClick={() => set('program', k)}
-                  className={`rounded-2xl p-3 text-center border-2 transition ${course.program === k ? 'border-brand-blue bg-blue-50' : 'border-slate-100 hover:border-blue-200'}`}>
-                  <div className="text-3xl">{PROGRAM_ICONS[k]}</div>
-                  <div className="text-sm font-black text-brand-ink mt-1">{v}</div>
-                </button>
+          <Field label="المسار والبرنامج">
+            <div className="grid sm:grid-cols-3 gap-3">
+              {TRACKS.map((t) => (
+                <div key={t.key} className="rounded-2xl border border-slate-100 p-2">
+                  <div className="text-xs font-black text-slate-500 mb-1.5">{t.emoji} {t.label}</div>
+                  {t.programs.map((k) => (
+                    <button key={k} type="button" onClick={() => set('program', k)}
+                      className={`w-full rounded-xl p-2 mb-1 text-right border-2 transition flex items-center gap-2 ${course.program === k ? 'border-brand-blue bg-blue-50' : 'border-transparent hover:bg-slate-50'}`}>
+                      <span className="text-2xl">{PROGRAM_ICONS[k]}</span>
+                      <span className="text-sm font-black text-brand-ink">{PROGRAM_LABELS[k]}</span>
+                    </button>
+                  ))}
+                </div>
               ))}
             </div>
           </Field>
@@ -175,7 +182,7 @@ export default function CourseEditor() {
               <div className="text-4xl">{course.published ? '🌍' : '📝'}</div>
               <div className="flex-1">
                 <div className="font-black text-brand-ink">{course.published ? 'الدورة منشورة' : 'الدورة مسودة'}</div>
-                <div className="text-sm text-slate-600">{course.published ? 'يراها الجمهور والطلاب.' : 'لا يراها أحد غيرك حتى تنشرها.'}</div>
+                <div className="text-sm text-slate-600">{isPartner ? (course.published ? '🔒 يراها تلاميذ المجموعات التي تربطها بها فقط.' : 'لا يراها أحد حتى تفعّلها.') : course.published ? 'يراها الجمهور والطلاب.' : 'لا يراها أحد غيرك حتى تنشرها.'}</div>
               </div>
               <button onClick={() => { set('published', !course.published); save({ published: !course.published }); }} disabled={saving}
                 className={course.published ? 'btn-ghost' : 'btn-pink'}>{course.published ? 'إلغاء النشر' : '🚀 نشر الدورة'}</button>

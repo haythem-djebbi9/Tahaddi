@@ -21,6 +21,17 @@ import Packages from './pages/public/Packages';
 import Store from './pages/public/Store';
 import Cart from './pages/public/Cart';
 import TrackOrder from './pages/public/TrackOrder';
+import TrackPage from './pages/public/TrackPage';
+import BecomePartner from './pages/public/BecomePartner';
+import Reviews from './pages/public/Reviews';
+import Consultations from './pages/public/Consultations';
+import Salons from './pages/public/Salons';
+import Regions from './pages/public/Regions';
+import PartnerDashboard from './pages/partner/PartnerDashboard';
+import PartnerGroup from './pages/partner/PartnerGroup';
+import AdminPartners from './pages/admin/AdminPartners';
+import AdminStats from './pages/admin/AdminStats';
+import AdminCommunity from './pages/admin/AdminCommunity';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
 import Login from './pages/public/Login';
@@ -53,6 +64,14 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/programs/intelligence" element={<ProgramIntelligence />} />
             <Route path="/programs/reading" element={<ProgramReading />} />
             <Route path="/programs/brain" element={<ProgramBrain />} />
+            <Route path="/programs/development" element={<TrackPage track="DEVELOPMENT" />} />
+            <Route path="/programs/foundation" element={<TrackPage track="FOUNDATION" />} />
+            <Route path="/programs/education" element={<TrackPage track="EDUCATION" />} />
+            <Route path="/partners" element={<BecomePartner />} />
+            <Route path="/reviews" element={<Reviews />} />
+            <Route path="/consultations" element={<Consultations />} />
+            <Route path="/salons" element={<Salons />} />
+            <Route path="/regions" element={<Regions />} />
             <Route path="/platform" element={<Platform />} />
             <Route path="/student-journey" element={<StudentJourney />} />
             <Route path="/for-parents" element={<ForParents />} />
@@ -70,7 +89,15 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
           <Route element={<ProtectedRoute roles={['TEACHER', 'ADMIN']} />}>
             <Route path="/teacher" element={<TeacherDashboard />} />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={['TEACHER', 'ADMIN', 'PARTNER']} />}>
             <Route path="/teacher/courses/:id" element={<CourseEditor />} />
+          </Route>
+
+          <Route element={<ProtectedRoute roles={['PARTNER']} />}>
+            <Route path="/partner" element={<PartnerDashboard />} />
+            <Route path="/partner/groups/:id" element={<PartnerGroup />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
@@ -78,6 +105,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/admin/store" element={<AdminStore />} />
             <Route path="/admin/packages" element={<AdminPackages />} />
             <Route path="/admin/orders" element={<AdminOrders />} />
+            <Route path="/admin/partners" element={<AdminPartners />} />
+            <Route path="/admin/stats" element={<AdminStats />} />
+            <Route path="/admin/community" element={<AdminCommunity />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['PARENT', 'ADMIN']} />}>

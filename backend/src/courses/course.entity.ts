@@ -61,6 +61,10 @@ export class Course {
   @Column({ type: 'jsonb', nullable: true })
   seoReport: any; // { seo:{score,checks[]}, geo:{score,checks[]}, suggestions[] }
 
+  // PUBLIC: catalogue course. GROUPS: a partner's course, only for the members of the groups it is assigned to.
+  @Column({ default: 'PUBLIC' })
+  visibility: 'PUBLIC' | 'GROUPS';
+
   @Column()
   teacherId: string;
 

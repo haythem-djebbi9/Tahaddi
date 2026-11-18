@@ -28,8 +28,8 @@ export class CoursesController {
 
   // ---------- Public ----------
   @Get('public')
-  listPublic(@Query('program') program?: string) {
-    return this.courses.listPublic(program);
+  listPublic(@Query('program') program?: string, @Query('track') track?: string) {
+    return this.courses.listPublic(program, track);
   }
 
   @Get('slug/:slug')
@@ -39,28 +39,28 @@ export class CoursesController {
 
   // ---------- Teacher ----------
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Get('mine')
   mine(@CurrentUser() user: AuthUser) {
     return this.courses.listByTeacher(user.id, user.role as Role);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post()
   create(@Body() dto: CreateCourseDto, @CurrentUser() user: AuthUser) {
-    return this.courses.create(dto, user.id);
+    return this.courses.create(dto, user.id, user.role as Role);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Put(':id')
   update(@Param('id') id: string, @Body() dto: UpdateCourseDto, @CurrentUser() user: AuthUser) {
     return this.courses.update(id, dto, { id: user.id, role: user.role as Role });
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Delete(':id')
   remove(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     return this.courses.remove(id, { id: user.id, role: user.role as Role });
@@ -71,8 +71,11 @@ export class CoursesController {
   @Get(':id')
   async one(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     const course = await this.courses.findOne(id);
-    // Students without the approved package get an outline only (no videos / files / text).
-    if (user.role === Role.STUDENT && !(await this.packs.canAccessCourse(user.id, id))) {
+    // Students without access (package not approved / not in the partner's group), and partners looking at
+    // someone else's course, get an outline only (no videos / files / text).
+    const outlineOnly = (user.role === Role.STUDENT && !(await this.packs.canAccessCourse(user.id, id)))
+      || (user.role === Role.PARTNER && course.teacherId !== user.id);
+    if (outlineOnly) {
       return {
         ...course, locked: true,
         lessons: (course.lessons || []).map((l) => ({ ...l, content: '', videoUrl: null, materials: [] })),
@@ -83,23 +86,25 @@ export class CoursesController {
 
   // ---------- Lessons ----------
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post(':id/lessons')
   addLesson(@Param('id') id: string, @Body() dto: CreateLessonDto, @CurrentUser() user: AuthUser) {
     return this.courses.addLesson(id, dto, { id: user.id, role: user.role as Role });
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Put('lessons/:lessonId')
-  updateLesson(@Param('lessonId') lessonId: string, @Body() dto: Partial<CreateLessonDto>) {
+  async updateLesson(@Param('lessonId') lessonId: string, @Body() dto: Partial<CreateLessonDto>, @CurrentUser() user: AuthUser) {
+    await this.courses.assertLessonOwner(lessonId, user);
     return this.courses.updateLesson(lessonId, dto);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Delete('lessons/:lessonId')
-  removeLesson(@Param('lessonId') lessonId: string) {
+  async removeLesson(@Param('lessonId') lessonId: string, @CurrentUser() user: AuthUser) {
+    await this.courses.assertLessonOwner(lessonId, user);
     return this.courses.removeLesson(lessonId);
   }
 
@@ -113,7 +118,7 @@ export class CoursesController {
 
   // ---------- Materials (PDF upload) ----------
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post('lessons/:lessonId/materials')
   @UseInterceptors(FileInterceptor('file', {
     storage,
@@ -123,12 +128,14 @@ export class CoursesController {
       cb(ok ? null : new BadRequestException('يسمح برفع ملفات PDF أو الصور فقط'), ok);
     },
   }))
-  uploadMaterial(
+  async uploadMaterial(
     @Param('lessonId') lessonId: string,
     @UploadedFile() file: Express.Multer.File,
+    @CurrentUser() user: AuthUser,
     @Body('title') title?: string,
   ) {
     if (!file) throw new BadRequestException('لم يتم رفع أي ملف');
+    await this.courses.assertLessonOwner(lessonId, user);
     const type = file.mimetype.includes('pdf') ? 'PDF' : 'IMAGE';
     return this.courses.addMaterial(lessonId, {
       type: type as any,
@@ -141,7 +148,7 @@ export class CoursesController {
 
   // ---------- Lesson video upload (MP4 / WebM) ----------
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post('lessons/:lessonId/video')
   @UseInterceptors(FileInterceptor('file', {
     storage,
@@ -151,15 +158,17 @@ export class CoursesController {
       cb(ok ? null : new BadRequestException('يسمح برفع ملفات الفيديو فقط (MP4, WebM)'), ok);
     },
   }))
-  uploadVideo(@Param('lessonId') lessonId: string, @UploadedFile() file: Express.Multer.File) {
+  async uploadVideo(@Param('lessonId') lessonId: string, @UploadedFile() file: Express.Multer.File, @CurrentUser() user: AuthUser) {
     if (!file) throw new BadRequestException('لم يتم رفع أي فيديو');
+    await this.courses.assertLessonOwner(lessonId, user);
     return this.courses.updateLesson(lessonId, { videoUrl: `/uploads/${file.filename}` });
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post('lessons/:lessonId/materials/link')
-  addLink(@Param('lessonId') lessonId: string, @Body() body: { title: string; url: string; type?: string }) {
+  async addLink(@Param('lessonId') lessonId: string, @Body() body: { title: string; url: string; type?: string }, @CurrentUser() user: AuthUser) {
+    await this.courses.assertLessonOwner(lessonId, user);
     return this.courses.addMaterial(lessonId, {
       type: (body.type as any) || 'LINK',
       title: body.title,
@@ -168,9 +177,11 @@ export class CoursesController {
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Delete('materials/:id')
-  removeMaterial(@Param('id') id: string) {
+  async removeMaterial(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    const lessonId = await this.courses.lessonOfMaterial(id);
+    await this.courses.assertLessonOwner(lessonId, user);
     return this.courses.removeMaterial(id);
   }
 }

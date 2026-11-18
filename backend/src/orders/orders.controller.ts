@@ -1,5 +1,5 @@
-import { Body, Controller, Get, Injectable, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { AuthGuard } from '@nestjs/passport';
+import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { OptionalJwtGuard } from '../common/optional-jwt.guard';
 import { OrdersService, DELIVERY_FEE, FREE_DELIVERY_FROM } from './orders.service';
 import { CreateOrderDto, UpdateOrderDto } from './dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -8,13 +8,6 @@ import { Roles } from '../common/roles.decorator';
 import { Role } from '../common/roles.enum';
 import { CurrentUser, AuthUser } from '../common/current-user.decorator';
 
-/** Lets guests through, but attaches the user when a valid token is sent. */
-@Injectable()
-class OptionalJwtGuard extends AuthGuard('jwt') {
-  handleRequest(_err: any, user: any) {
-    return user || null;
-  }
-}
 
 @Controller('orders')
 export class OrdersController {

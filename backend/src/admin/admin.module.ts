@@ -1,6 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AdminController } from './admin.controller';
+import { StatsController } from './stats.controller';
+import { PartnerProfile } from '../partners/partner.entities';
+import { Consultation, ParentReview } from '../community/community.entities';
 import { User } from '../users/user.entity';
 import { Course } from '../courses/course.entity';
 import { Lesson } from '../courses/lesson.entity';
@@ -11,7 +14,7 @@ import { LearningPackage } from '../packages/learning-package.entity';
 import { Order } from '../orders/order.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Course, Lesson, Enrollment, Product, PackageRequest, LearningPackage, Order])],
-  controllers: [AdminController],
+  imports: [TypeOrmModule.forFeature([User, Course, Lesson, Enrollment, Product, PackageRequest, LearningPackage, Order, PartnerProfile, ParentReview, Consultation])],
+  controllers: [AdminController, StatsController],
 })
 export class AdminModule {}

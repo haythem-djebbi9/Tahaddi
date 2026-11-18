@@ -38,6 +38,8 @@ export function OrderLines({ order }: { order: any }) {
       </div>
       <div className="border-t border-slate-100 mt-2 pt-2 space-y-1 text-sm">
         <div className="flex justify-between text-slate-500"><span>المجموع الفرعي</span><span>{money(order.subtotal, order.currency)}</span></div>
+        {Number(order.discount) > 0 && <div className="flex justify-between text-emerald-700 font-bold"><span>🤝 تخفيض الشريك ({order.discountPercent}%)</span><span>- {money(order.discount, order.currency)}</span></div>}
+        {order.groupName && <div className="flex justify-between text-brand-blue"><span>👥 للمجموعة</span><span>{order.groupName}</span></div>}
         <div className="flex justify-between text-slate-500"><span>التوصيل</span><span>{Number(order.deliveryFee) ? money(order.deliveryFee, order.currency) : 'مجاني 🎉'}</span></div>
         <div className="flex justify-between font-black text-brand-ink text-base"><span>الإجمالي (عند الاستلام)</span><span className="text-brand-pink">{money(order.total, order.currency)}</span></div>
       </div>

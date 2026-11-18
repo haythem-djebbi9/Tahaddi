@@ -34,6 +34,10 @@ export class CreateOrderDto {
   @IsOptional() @IsString() @MaxLength(500)
   notes?: string;
 
+  // partners can order for one of their groups
+  @IsOptional() @IsString()
+  groupId?: string;
+
   @IsArray() @ArrayMinSize(1, { message: 'السلة فارغة' }) @ArrayMaxSize(30)
   @ValidateNested({ each: true }) @Type(() => OrderItemDto)
   items: OrderItemDto[];

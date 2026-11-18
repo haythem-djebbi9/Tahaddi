@@ -13,6 +13,8 @@ import { Product } from '../products/product.entity';
 import { PackageRequest } from '../packages/package-request.entity';
 import { LearningPackage } from '../packages/learning-package.entity';
 import { Order } from '../orders/order.entity';
+import { PartnerProfile } from '../partners/partner.entities';
+import { Consultation, ParentReview } from '../community/community.entities';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
@@ -27,11 +29,14 @@ export class AdminController {
     @InjectRepository(PackageRequest) private requests: Repository<PackageRequest>,
     @InjectRepository(LearningPackage) private packs: Repository<LearningPackage>,
     @InjectRepository(Order) private orders: Repository<Order>,
+    @InjectRepository(PartnerProfile) private partners: Repository<PartnerProfile>,
+    @InjectRepository(ParentReview) private reviews: Repository<ParentReview>,
+    @InjectRepository(Consultation) private consults: Repository<Consultation>,
   ) {}
 
   @Get('overview')
   async overview() {
-    const [courses, published, lessons, students, teachers, parents, products, enrollments, packages, pendingRequests, newOrders] =
+    const [courses, published, lessons, students, teachers, parents, products, enrollments, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partnersTotal] =
       await Promise.all([
         this.courses.count(),
         this.courses.count({ where: { published: true } }),
@@ -44,6 +49,10 @@ export class AdminController {
         this.packs.count(),
         this.requests.count({ where: { status: 'PENDING' } }),
         this.orders.count({ where: { status: 'NEW' } }),
+        this.partners.count({ where: { status: 'PENDING' } }),
+        this.reviews.count({ where: { status: 'PENDING' } }),
+        this.consults.count({ where: { status: 'NEW' } }),
+        this.partners.count({ where: { status: 'APPROVED' } }),
       ]);
 
     const byProgram: Record<string, number> = {};
@@ -53,7 +62,7 @@ export class AdminController {
 
     return {
       courses, published, drafts: courses - published, lessons,
-      students, teachers, parents, products, enrollments, byProgram, packages, pendingRequests, newOrders,
+      students, teachers, parents, products, enrollments, byProgram, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partners: partnersTotal,
     };
   }
 }

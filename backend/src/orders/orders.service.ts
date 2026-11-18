@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, ILike, In, Repository } from 'typeorm';
 import { Order, OrderItem, OrderStatus, ORDER_STATUSES } from './order.entity';
 import { Product } from '../products/product.entity';
+import { PartnerGroup, PartnerProfile } from '../partners/partner.entities';
 import { CreateOrderDto, UpdateOrderDto } from './dto';
 
 export const DELIVERY_FEE = 7;
@@ -14,6 +15,8 @@ export class OrdersService {
   constructor(
     @InjectRepository(Order) private orders: Repository<Order>,
     @InjectRepository(Product) private products: Repository<Product>,
+    @InjectRepository(PartnerProfile) private partners: Repository<PartnerProfile>,
+    @InjectRepository(PartnerGroup) private groups: Repository<PartnerGroup>,
     private db: DataSource,
   ) {}
 
@@ -22,6 +25,15 @@ export class OrdersService {
     // merge duplicate lines of the same product
     const qtyById = new Map<string, number>();
     for (const it of dto.items) qtyById.set(it.productId, Math.min(20, (qtyById.get(it.productId) || 0) + it.qty));
+
+    // approved partners get their discount; they may order for one of their groups
+    const partner = userId ? await this.partners.findOne({ where: { userId } }) : null;
+    const pct = partner?.status === 'APPROVED' ? partner.discountPercent : 0;
+    let group: PartnerGroup | null = null;
+    if (dto.groupId) {
+      group = await this.groups.findOne({ where: { id: dto.groupId } });
+      if (!group || !partner || group.partnerId !== userId) throw new BadRequestException('المجموعة غير صحيحة');
+    }
 
     return this.db.transaction(async (m) => {
       const products = await m.getRepository(Product).find({ where: { id: In([...qtyById.keys()]) } });
@@ -36,13 +48,15 @@ export class OrdersService {
       for (const it of items) await m.getRepository(Product).decrement({ id: it.productId }, 'stock', it.qty);
 
       const subtotal = round3(items.reduce((s, it) => s + it.lineTotal, 0));
-      const deliveryFee = subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
+      const discount = round3((subtotal * pct) / 100);
+      const deliveryFee = subtotal - discount >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
       const repo = m.getRepository(Order);
       const saved = await repo.save(repo.create({
         number: `TMP-${Date.now()}-${Math.random()}`,
         customerName: dto.customerName.trim(), phone: dto.phone.replace(/\s/g, ''), email: (dto.email || '').trim(),
         governorate: dto.governorate.trim(), city: dto.city.trim(), address: dto.address.trim(), notes: (dto.notes || '').trim(),
-        items, subtotal, deliveryFee, total: round3(subtotal + deliveryFee), userId: userId || null,
+        items, subtotal, deliveryFee, total: round3(subtotal - discount + deliveryFee), userId: userId || null,
+        discountPercent: pct, discount, groupId: group?.id || null, groupName: group?.name || '',
       }));
       saved.number = `TH-${1000 + saved.seq}`;
       await repo.update(saved.id, { number: saved.number });

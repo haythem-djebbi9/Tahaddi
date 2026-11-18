@@ -12,14 +12,14 @@ export class SeoController {
 
   // Live scoring while typing in the course form (fast, deterministic).
   @Post('analyze')
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   analyze(@Body() dto: SeoInput) {
     return this.seo.analyze(dto);
   }
 
   // Full analysis + AI suggestions (meta, keywords, FAQ) via Gemini.
   @Post('suggest')
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   suggest(@Body() dto: SeoInput) {
     return this.seo.analyzeWithAI(dto);
   }

@@ -24,6 +24,8 @@ import { ProductsService } from './products/products.service';
 import { Subject } from './packages/subject.entity';
 import { LearningPackage } from './packages/learning-package.entity';
 import { PackagesService } from './packages/packages.service';
+import { GroupMember, PartnerGroup, PartnerProfile } from './partners/partner.entities';
+import { Consultation, ParentReview, Salon } from './community/community.entities';
 
 async function run() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
@@ -313,12 +315,129 @@ async function run() {
     console.log(`   + ${order} products`);
   }
 
+  // ---------------------------------------------------------------- tracks
+  console.log('🌱 Tracks: curriculum courses + foundation numbers course...');
+  // the school-subject courses belong to «التعليمية»; the reading challenge stays a foundation program even inside a package
+  await courses.query(`UPDATE courses SET program = 'CURRICULUM' WHERE slug IN ('math-grade1-numbers', 'science-grade2-living', 'french-grade1-sounds')`);
+  await courses.query(`UPDATE courses SET program = 'READING' WHERE slug = 'reading-challenge-beginner'`);
+  await users.update({ id: parent.id }, { region: 'تونس', phone: '20111222' });
+  await users.update({ id: student.id }, { region: 'تونس' });
+  if (!(await courses.findOne({ where: { slug: 'foundation-numbers-1-20' } }))) {
+    const c = await courses.save(courses.create({
+      title: 'تأسيس الحساب: الأعداد من 1 إلى 20', slug: 'foundation-numbers-1-20', program: Program.NUMBERS,
+      description: 'برنامج تأسيسي ممتع يتعرّف فيه الطفل على الأعداد من 1 إلى 20: العدّ، الكتابة، المقارنة، والجمع البسيط بالألعاب والصور.',
+      ageMin: 4, ageMax: 7, level: 'التأسيس', published: true, teacherId: teacher.id, keywords: ['تأسيس', 'الحساب', 'الأعداد'],
+      metaTitle: 'تأسيس الحساب للأطفال: الأعداد من 1 إلى 20', metaDescription: 'تعلم الأعداد والعدّ والجمع البسيط للأطفال من 4 إلى 7 سنوات بطريقة ممتعة.',
+    }));
+    const defs = [
+      { title: 'نعدّ من 1 إلى 10', content: 'نعدّ الأشياء من حولنا: التفاح، الأصابع، الألعاب. كل شيء نعدّه مرة واحدة فقط ونشير إليه بإصبعنا.', section: 'الوحدة الأولى: العدّ', videoUrl: BUNNY },
+      { title: 'نكتب الأعداد', content: 'نتعلم كتابة الأعداد 1، 2، 3… خطوة بخطوة، ونربط كل عدد بكمية من الصور.', section: 'الوحدة الأولى: العدّ' },
+      { title: 'أكبر أم أصغر؟', content: 'نقارن بين عددين: أي مجموعة فيها أشياء أكثر؟ العدد الأكبر يعني كمية أكثر.', section: 'الوحدة الثانية: المقارنة والجمع' },
+      { title: 'الجمع بالأصابع', content: 'نجمع عددين صغيرين بالأصابع: 2 + 3 = 5. نعدّ الأولى ثم نكمل العدّ مع الثانية.', section: 'الوحدة الثانية: المقارنة والجمع', videoUrl: FLOWER },
+    ];
+    let order = 0;
+    for (const d of defs) {
+      const l = await lessons.save(lessons.create({ ...d, courseId: c.id, order: order++, durationMin: 10, points: 15 } as Partial<Lesson>));
+      await gamesService.generateForLesson(l.id, order % 2 ? 'QUIZ' : 'ORDER', 4).catch(() => null);
+    }
+    await coursesService.rescoreSeo(await courses.findOne({ where: { id: c.id }, relations: ['lessons'] }));
+    console.log('   + foundation numbers course');
+  }
+
+  // ---------------------------------------------------------------- partner
+  console.log('🌱 Partner demo: profile, group, students, group course...');
+  const profiles = app.get<Repository<PartnerProfile>>(getRepositoryToken(PartnerProfile));
+  const groupsRepo = app.get<Repository<PartnerGroup>>(getRepositoryToken(PartnerGroup));
+  const membersRepo = app.get<Repository<GroupMember>>(getRepositoryToken(GroupMember));
+  const partner = await upsertUser({
+    email: 'partner@tahaddi.kids', password: await hash('partner123'), fullName: 'الأستاذ كريم', role: Role.PARTNER,
+    region: 'صفاقس', phone: '22333444',
+  });
+  if (!(await profiles.findOne({ where: { userId: partner.id } }))) {
+    await profiles.save(profiles.create({
+      userId: partner.id, organization: 'روضة النجاح', kind: 'KINDERGARTEN', region: 'صفاقس', city: 'صفاقس المدينة',
+      bio: 'روضة تهتم بتأسيس الأطفال في القراءة والحساب منذ 2015.', status: 'APPROVED', discountPercent: 15, approvedAt: new Date(),
+    }));
+  }
+  let group = await groupsRepo.findOne({ where: { joinCode: 'GRP-1001' }, relations: ['courses'] });
+  if (!group) {
+    group = await groupsRepo.save(groupsRepo.create({
+      partnerId: partner.id, name: 'قسم التحضيري (أ)', description: 'أطفال التحضيري — حصص القراءة والحساب', grade: 'التحضيري', emoji: '🌟', joinCode: 'GRP-1001',
+    }));
+  }
+  let pCourse = await courses.findOne({ where: { slug: 'partner-najah-letters' } });
+  if (!pCourse) {
+    pCourse = await courses.save(courses.create({
+      title: 'أنشطة الحروف لقسم التحضيري', slug: 'partner-najah-letters', program: Program.READING, visibility: 'GROUPS',
+      description: 'دورة خاصة بأطفال روضة النجاح: نتعلم الحروف بالأناشيد والأنشطة اليدوية.', ageMin: 4, ageMax: 6,
+      level: 'التحضيري', published: true, teacherId: partner.id, keywords: ['الحروف', 'روضة'],
+    }));
+    const pl = [
+      { title: 'نشيد الحروف', content: 'نغني نشيد الحروف معاً ونصفق مع كل حرف: أ ب ت ث…', videoUrl: BUNNY },
+      { title: 'حرف الألف', content: 'الألف أول حرف. كلمات تبدأ بالألف: أرنب، أسد، أم. نرسم الألف بالأصابع في الهواء.' },
+    ];
+    let o = 0;
+    for (const d of pl) await lessons.save(lessons.create({ ...d, courseId: pCourse.id, order: o++, durationMin: 10, points: 10 } as Partial<Lesson>));
+  }
+  if (!group.courses?.some((c) => c.id === pCourse.id)) {
+    group.courses = [...(group.courses || []), pCourse];
+    await groupsRepo.save(group);
+  }
+  for (const k of [{ username: 'amine', fullName: 'أمين', age: 5 }, { username: 'salma', fullName: 'سلمى', age: 5 }]) {
+    const kid = await upsertUser({
+      email: `${k.username}@tahaddi.kids`, username: k.username, password: await hash('kid123'), fullName: k.fullName,
+      role: Role.STUDENT, age: k.age, region: 'صفاقس', linkCode: `TAH-${k.username === 'amine' ? 2001 : 2002}`,
+    });
+    if (!(await membersRepo.findOne({ where: { groupId: group.id, studentId: kid.id } }))) await membersRepo.save(membersRepo.create({ groupId: group.id, studentId: kid.id }));
+    if (!(await enrollments.findOne({ where: { studentId: kid.id, courseId: pCourse.id } }))) await enrollments.save(enrollments.create({ studentId: kid.id, courseId: pCourse.id }));
+  }
+
+  // ---------------------------------------------------------------- community (demo data)
+  console.log('🌱 Community demo: reviews, salons, consultations...');
+  const reviewsRepo = app.get<Repository<ParentReview>>(getRepositoryToken(ParentReview));
+  if ((await reviewsRepo.count()) === 0) {
+    const R = (parentName: string, region: string, rating: number, text: string, track: string, childAge: number, status: any = 'APPROVED') =>
+      reviewsRepo.create({ parentName, region, rating, text, track, childAge, status, userId: parent.id });
+    await reviewsRepo.save([
+      R('أم محمد', 'تونس', 5, 'ابني أصبح يطلب بنفسه أن يدخل المنصة كل مساء، والألعاب الذكية جعلته يحب الحساب.', 'FOUNDATION', 7),
+      R('أب ياسين', 'صفاقس', 5, 'برنامج المهارات العقلية رائع، لاحظت تحسناً في تركيز ابني خلال شهر واحد فقط.', 'DEVELOPMENT', 9),
+      R('أم سلمى', 'سوسة', 4, 'المحتوى الدراسي منظّم حسب السنة وسهل المتابعة، والتقارير تساعدني كثيراً.', 'EDUCATION', 8),
+      R('أم آدم', 'نابل', 5, 'كتب تحدي القراءة جميلة جداً وطفلي يقرأ قصة كل ليلة قبل النوم.', 'FOUNDATION', 6),
+      R('أب ريان', 'بنزرت', 4, 'تجربة ممتازة، أتمنى إضافة دروس أكثر في الإيقاظ العلمي.', 'EDUCATION', 10, 'PENDING'),
+    ]);
+  }
+  const salonsRepo = app.get<Repository<Salon>>(getRepositoryToken(Salon));
+  if ((await salonsRepo.count()) === 0) {
+    const day = (n: number) => new Date(Date.now() + n * 86400000);
+    await salonsRepo.save([
+      salonsRepo.create({ title: 'صالون تحدي للقراءة', kind: 'SALON', region: 'صفاقس', city: 'صفاقس', venue: 'دار الثقافة صفاقس', startDate: day(12), endDate: day(14),
+        description: 'ثلاثة أيام من ورشات القراءة والقصص التفاعلية مع دمدوم، وتخفيضات على كتب تحدي القراءة.', image: '/assets/heroes/store-l.jpg', capacity: 300 }),
+      salonsRepo.create({ title: 'ورشة المهارات العقلية للأطفال', kind: 'WORKSHOP', region: 'تونس', city: 'تونس العاصمة', venue: 'المكتبة الجهوية', startDate: day(20),
+        description: 'ورشة تطبيقية من برنامج التطوير: ألغاز وألعاب ذاكرة وتحديات تفكير للأطفال من 6 إلى 12 سنة.', image: '/assets/heroes/brain.jpg', capacity: 40 }),
+      salonsRepo.create({ title: 'معرض كتاب الطفل', kind: 'FAIR', region: 'سوسة', city: 'سوسة', venue: 'قصر المعارض', startDate: day(35), endDate: day(40),
+        description: 'جناح تحدي في معرض كتاب الطفل: الكتب والمعلقات والبطاقات التعليمية، وأنشطة للأطفال طوال اليوم.', image: '/assets/heroes/about-l.jpg', capacity: 0 }),
+    ]);
+  }
+  const consultsRepo = app.get<Repository<Consultation>>(getRepositoryToken(Consultation));
+  if ((await consultsRepo.count()) === 0) {
+    const C = (parentName: string, region: string, childAge: number, category: any, message: string, status: any, urgency: string) =>
+      consultsRepo.create({ parentName, phone: '20000000', region, childAge, grade: '', category, message, status,
+        ai: { tips: [], summary: message.slice(0, 80), urgency, suggestedCategory: category, ai: false } });
+    const saved = await consultsRepo.save([
+      C('ولي أمر (مثال)', 'تونس', 7, 'ATTENTION', 'ابني يتشتت بسرعة أثناء المراجعة ولا يكمل التمارين.', 'SCHEDULED', 'MEDIUM'),
+      C('ولية أمر (مثال)', 'صفاقس', 6, 'READING', 'ابنتي تخلط بين بعض الحروف المتشابهة مثل ب و ت.', 'NEW', 'LOW'),
+      C('ولي أمر (مثال)', 'سوسة', 9, 'ORIENTATION', 'نريد نصيحة حول تنظيم وقت المراجعة في السنة الثالثة.', 'DONE', 'LOW'),
+    ]);
+    for (const c of saved) await consultsRepo.update(c.id, { number: `CS-${1000 + c.seq}` });
+  }
+
   console.log('\n✅ Seed complete!');
   console.log('----------------------------------------');
   console.log('Admin   : admin@tahaddi.kids   / admin123');
   console.log('Teacher : teacher@tahaddi.kids / teacher123');
   console.log('Parent  : parent@tahaddi.kids  / parent123   (linked to سامي)');
   console.log('Student : student@tahaddi.kids / student123  (code TAH-1001)');
+  console.log('Partner : partner@tahaddi.kids / partner123  (روضة النجاح, group code GRP-1001, kids amine / salma : kid123)');
   console.log('----------------------------------------\n');
 
   await app.close();

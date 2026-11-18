@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GOVERNORATES } from '../../cart';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth, homeFor } from '../../auth';
 import { Mascot } from '../../components/Mascot';
@@ -13,7 +14,7 @@ export default function Register() {
   const { register } = useAuth();
   const nav = useNavigate();
   const [role, setRole] = useState('PARENT');
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', age: 7 });
+  const [form, setForm] = useState({ fullName: '', email: '', password: '', age: 7, region: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -25,6 +26,7 @@ export default function Register() {
     try {
       const payload: any = { ...form, role };
       if (role !== 'STUDENT') delete payload.age;
+      if (!payload.region) delete payload.region;
       const u = await register(payload);
       nav(homeFor(u.role));
     } catch (e: any) {
@@ -68,6 +70,15 @@ export default function Register() {
             <label className="label">كلمة المرور</label>
             <input type="password" className="input" value={form.password} onChange={(e) => set('password', e.target.value)} required minLength={4} />
           </div>
+          {role !== 'STUDENT' && (
+            <div>
+              <label className="label">الولاية</label>
+              <select className="input" value={form.region} onChange={(e) => set('region', e.target.value)} required={role === 'PARENT'}>
+                <option value="">— اختر —</option>
+                {GOVERNORATES.map((g) => <option key={g}>{g}</option>)}
+              </select>
+            </div>
+          )}
           {role === 'STUDENT' && (
             <div>
               <label className="label">عمر الطفل</label>
@@ -77,6 +88,7 @@ export default function Register() {
           <button disabled={busy} className="btn-pink w-full">{busy ? '…' : 'إنشاء الحساب ←'}</button>
           <p className="text-center text-sm text-slate-500">
             لديك حساب؟ <Link to="/login" className="text-brand-pink font-bold">تسجيل الدخول</Link>
+            <br />معلم أو روضة أو مركز؟ <Link to="/partners" className="text-brand-blue font-bold">كن شريكاً</Link>
           </p>
         </form>
       </div>

@@ -11,21 +11,30 @@ type Entry = { label: string; to?: string; items?: Item[] };
 const NAV: Entry[] = [
   { label: 'الرئيسية', to: '/' },
   { label: 'برامجنا', items: [
-    { to: '/programs', label: 'كل البرامج', desc: 'نظرة عامة على البرامج الثلاثة' },
-    { to: '/programs/intelligence', label: 'تنمية الذكاء والتركيز', desc: '4 - 12 سنة' },
-    { to: '/programs/reading', label: 'تحدي القراءة', desc: '6 - 14 سنة' },
-    { to: '/programs/brain', label: 'تحدي الدماغ', desc: '6 - 12 سنة' },
+    { to: '/programs', label: 'كل البرامج', desc: 'المسارات الثلاثة في لمحة' },
+    { to: '/programs/development', label: '🚀 التطوير', desc: 'المهارات العقلية والمهارات الذكية' },
+    { to: '/programs/foundation', label: '🌱 التأسيسية', desc: 'تأسيس القراءة والكتابة والحساب' },
+    { to: '/programs/education', label: '🎒 التعليمية', desc: 'المنظومة الدراسية للابتدائي' },
   ] },
   { label: 'الباقات', to: '/packages' },
   { label: 'المنصة', items: [
     { to: '/platform', label: 'المنصة التعليمية', desc: 'ماذا يجد طفلك داخل المنصة' },
     { to: '/student-journey', label: 'رحلة التلميذ', desc: 'كيف يتعلم طفلك خطوة بخطوة' },
   ] },
-  { label: 'للأولياء', to: '/for-parents' },
-  { label: 'للمعلمين', to: '/for-teachers' },
+  { label: 'للأولياء', items: [
+    { to: '/for-parents', label: 'فضاء الأولياء', desc: 'تابع تقدّم طفلك خطوة بخطوة' },
+    { to: '/consultations', label: '💬 الاستشارات', desc: 'مختصون + نصائح فورية من دمدوم' },
+    { to: '/reviews', label: '⭐ آراء الأولياء', desc: 'تجارب العائلات مع تحدي' },
+  ] },
+  { label: 'للمعلمين', items: [
+    { to: '/for-teachers', label: 'فضاء المعلمين', desc: 'أدوات ذكية للتدريس' },
+    { to: '/partners', label: '🤝 كن شريكاً', desc: 'مجموعاتك ودوراتك وتخفيض الكتب' },
+  ] },
   { label: 'المتجر', to: '/store' },
   { label: 'عن تحدي', items: [
     { to: '/about', label: 'من نحن', desc: 'قصتنا ورؤيتنا وقيمنا' },
+    { to: '/salons', label: '🎪 الصالونات والفعاليات', desc: 'ورشات ومعارض قريبة منك' },
+    { to: '/regions', label: '🗺️ تحدي في ولايتك', desc: 'الشركاء والفعاليات في الولايات'  },
     { to: '/faq', label: 'الأسئلة الشائعة', desc: 'إجابات واضحة لكل استفساراتك' },
     { to: '/contact', label: 'اتصل بنا', desc: 'نحن هنا لمساعدتك' },
   ] },

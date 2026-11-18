@@ -37,34 +37,45 @@ export default function AdminDashboard() {
 
   return (
     <DashboardShell title="لوحة الإدارة" accent="purple"
-      right={<div className="flex gap-2">
-        <button onClick={() => nav('/admin/packages')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">📦 الباقات والمواد</button>
-        <button onClick={() => nav('/admin/store')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">📚 الكتب</button>
-        <button onClick={() => nav('/admin/orders')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🧾 الطلبات{ov?.newOrders ? ` (${ov.newOrders})` : ''}</button>
-        <button onClick={() => setOpen(true)} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>
-      </div>}>
+      right={<button onClick={() => setOpen(true)} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ دورة جديدة</button>}>
 
-      {ov?.newOrders > 0 && (
-        <button onClick={() => nav('/admin/orders?status=NEW')}
-          className="w-full card mb-4 bg-gradient-to-l from-emerald-100 to-sky-100 flex items-center justify-between text-right hover:-translate-y-0.5 transition">
-          <div>
-            <div className="text-lg font-black text-brand-navy">🧾 {ov.newOrders} طلب كتب جديد بانتظار التأكيد</div>
-            <div className="text-sm text-slate-600">اتصل بالعميل لتأكيد الطلب ثم حدّث حالته حتى التسليم.</div>
-          </div>
-          <span className="btn-pink text-sm">إدارة الطلبات ←</span>
-        </button>
-      )}
+      {/* everything that waits for the admin */}
+      <div className="space-y-3 mb-6">
+        {[
+          { n: ov?.pendingPartners, to: '/admin/partners', emoji: '🤝', text: 'طلب شراكة بانتظار الاعتماد', sub: 'راجع المؤسسة وحدّد نسبة تخفيض الكتب.' },
+          { n: ov?.newConsultations, to: '/admin/community?tab=consultations', emoji: '💬', text: 'استشارة جديدة', sub: 'عيّن مختصاً وحدّد موعداً مع الولي.' },
+          { n: ov?.newOrders, to: '/admin/orders?status=NEW', emoji: '🧾', text: 'طلب كتب جديد بانتظار التأكيد', sub: 'اتصل بالعميل لتأكيد الطلب ثم حدّث حالته حتى التسليم.' },
+          { n: ov?.pendingRequests, to: '/admin/packages?tab=requests', emoji: '📥', text: 'طلب اشتراك في باقة بانتظار موافقتك', sub: 'راجع الطلبات واقبلها لفتح الدورات للطلاب.' },
+          { n: ov?.pendingReviews, to: '/admin/community?tab=reviews', emoji: '⭐', text: 'رأي ولي بانتظار النشر', sub: 'انشر الآراء المناسبة لتظهر في الموقع.' },
+        ].filter((a) => a.n > 0).map((a) => (
+          <button key={a.to} onClick={() => nav(a.to)}
+            className="w-full card bg-gradient-to-l from-amber-50 to-pink-50 flex items-center justify-between text-right hover:-translate-y-0.5 transition py-4">
+            <div><div className="font-black text-brand-navy">{a.emoji} {a.n} {a.text}</div><div className="text-sm text-slate-600">{a.sub}</div></div>
+            <span className="btn-pink text-sm">افتح ←</span>
+          </button>
+        ))}
+      </div>
 
-      {ov?.pendingRequests > 0 && (
-        <button onClick={() => nav('/admin/packages?tab=requests')}
-          className="w-full card mb-6 bg-gradient-to-l from-amber-100 to-pink-100 flex items-center justify-between text-right hover:-translate-y-0.5 transition">
-          <div>
-            <div className="text-lg font-black text-brand-navy">📥 {ov.pendingRequests} طلب اشتراك في باقة بانتظار موافقتك</div>
-            <div className="text-sm text-slate-600">راجع الطلبات واقبلها لفتح الدورات للطلاب.</div>
-          </div>
-          <span className="btn-pink text-sm">مراجعة الطلبات ←</span>
-        </button>
-      )}
+      {/* admin sections */}
+      <h2 className="text-lg font-black text-brand-ink mb-3">أقسام الإدارة</h2>
+      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 mb-8">
+        {[
+          { to: '/admin/stats', emoji: '📊', label: 'الإحصائيات', sub: 'الولايات والمسارات' },
+          { to: '/admin/partners', emoji: '🤝', label: 'الشركاء', sub: `${ov?.partners ?? 0} معتمد` },
+          { to: '/admin/community?tab=consultations', emoji: '💬', label: 'الاستشارات', sub: `${ov?.newConsultations ?? 0} جديدة` },
+          { to: '/admin/community?tab=reviews', emoji: '⭐', label: 'آراء الأولياء', sub: `${ov?.pendingReviews ?? 0} للمراجعة` },
+          { to: '/admin/community?tab=salons', emoji: '🎪', label: 'الصالونات', sub: 'الفعاليات والمسجّلون' },
+          { to: '/admin/orders', emoji: '🧾', label: 'طلبات الكتب', sub: `${ov?.newOrders ?? 0} جديدة` },
+          { to: '/admin/store', emoji: '📚', label: 'الكتب والمتجر', sub: `${ov?.products ?? 0} منتج` },
+          { to: '/admin/packages', emoji: '📦', label: 'الباقات والمواد', sub: `${ov?.packages ?? 0} باقة` },
+        ].map((x) => (
+          <button key={x.to} onClick={() => nav(x.to)} className="card text-center hover:-translate-y-1 hover:shadow-card transition py-4">
+            <div className="text-3xl">{x.emoji}</div>
+            <div className="font-black text-brand-navy text-sm mt-1">{x.label}</div>
+            <div className="text-[11px] text-slate-500">{x.sub}</div>
+          </button>
+        ))}
+      </div>
 
       {/* Overview */}
       <h2 className="text-lg font-black text-brand-ink mb-3">نظرة عامة</h2>

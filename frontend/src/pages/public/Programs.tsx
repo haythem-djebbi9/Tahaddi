@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../../api';
+import { api, PROGRAM_ICONS, PROGRAM_LABELS, TRACKS } from '../../api';
 import { SectionHeader, IconCard, Testimonials, CtaBanner, CheckItem, InnerHero } from '../../components/marketing';
 
 const programs = [
@@ -52,25 +52,29 @@ export default function Programs() {
     <div className="overflow-hidden">
       <InnerHero img="/assets/heroes/programs.jpg"
         title={<>برامجنا <span className="text-brand-pink">التعليمية</span></>}
-        subtitle="3 برامج متكاملة لبناء جيل أكثر ذكاءً وإبداعاً"
-        desc="برامج مصممة خصيصاً للأطفال تجمع بين التعلم واللعب، لمساعدتهم على تطوير مهاراتهم في بيئة آمنة وممتعة."
+        subtitle="3 مسارات: التطوير • التأسيسية • التعليمية"
+        desc="مسار لتنمية المهارات العقلية والذكية، ومسار لتأسيس القراءة والحساب، ومسار للمنظومة الدراسية — مع أدوات ذكية بالذكاء الاصطناعي في كل مسار."
         trust={[
-          { icon: 'bulb', text: 'تنمية الذكاء' }, { icon: 'book', text: 'تحدي القراءة' },
-          { icon: 'brain', text: 'تحدي الدماغ' }, { icon: 'shield', text: 'بيئة آمنة' },
+          { icon: 'brain', text: 'التطوير' }, { icon: 'book', text: 'التأسيسية' },
+          { icon: 'person', text: 'التعليمية' }, { icon: 'bulb', text: 'أدوات ذكية' },
         ]} />
 
       <section className="mx-auto max-w-7xl px-4 py-16">
-        <SectionHeader title="اختر البرنامج المناسب لطفلك" subtitle="ثلاثة برامج متكاملة، كل واحد منها يركّز على جانب أساسي من تطور الطفل" />
+        <SectionHeader title="اختر المسار المناسب لطفلك" subtitle="ثلاثة مسارات متكاملة، لكل مسار برامجه ودوراته وأداته الذكية" />
         <div className="grid md:grid-cols-3 gap-6">
-          {programs.map((p) => (
-            <div key={p.to} className={`rounded-3xl p-7 bg-gradient-to-b ${p.color} shadow-soft flex flex-col`}>
-              <div className="text-5xl mb-3">{p.emoji}</div>
-              <h3 className="text-xl font-black text-brand-ink">برنامج {p.title}</h3>
-              <p className="text-slate-600 mt-2 text-sm leading-relaxed">{p.desc}</p>
-              <ul className="mt-4 space-y-1.5 text-sm flex-1">
-                {p.points.map((pt) => <CheckItem key={pt}>{pt}</CheckItem>)}
-              </ul>
-              <Link to={p.to} className={`${p.btn} mt-5 text-sm`}>اكتشف البرنامج ←</Link>
+          {TRACKS.map((t) => (
+            <div key={t.key} className={`group rounded-3xl overflow-hidden bg-gradient-to-b ${t.color} shadow-soft hover:shadow-card hover:-translate-y-1 transition flex flex-col`}>
+              <div className="overflow-hidden h-44"><img src={t.hero} alt={t.label} loading="lazy" className="w-full h-full object-cover object-left transition duration-500 group-hover:scale-105" /></div>
+              <div className="p-6 flex flex-col flex-1">
+                <div className="text-sm font-bold text-slate-500">{t.emoji} مسار</div>
+                <h3 className={`text-3xl font-black ${t.accent}`}>{t.label}</h3>
+                <p className="font-black text-brand-navy mt-1">{t.tagline}</p>
+                <p className="text-slate-600 mt-2 text-sm leading-relaxed">{t.desc}</p>
+                <div className="flex flex-wrap gap-2 mt-4 flex-1 content-start">
+                  {t.programs.map((p) => <span key={p} className="chip bg-white text-brand-navy text-xs">{PROGRAM_ICONS[p]} {PROGRAM_LABELS[p]}</span>)}
+                </div>
+                <Link to={t.path} className={`${t.btn} mt-5 text-sm self-start`}>اكتشف المسار ←</Link>
+              </div>
             </div>
           ))}
         </div>

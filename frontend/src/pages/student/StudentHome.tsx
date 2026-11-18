@@ -10,9 +10,21 @@ export default function StudentHome() {
   const { user } = useAuth();
   const [data, setData] = useState<any>(null);
   const [packs, setPacks] = useState<any[]>([]);
+  const [groups, setGroups] = useState<any[]>([]);
+  const [code, setCode] = useState('');
+  const [joinMsg, setJoinMsg] = useState('');
 
   const load = () => api.get('/student/home').then((r) => setData(r.data));
-  useEffect(() => { load(); api.get('/packages/mine').then((r) => setPacks(r.data)).catch(() => {}); }, []);
+  const loadGroups = () => api.get('/partners/student/groups').then((r) => setGroups(r.data)).catch(() => {});
+  useEffect(() => { load(); loadGroups(); api.get('/packages/mine').then((r) => setPacks(r.data)).catch(() => {}); }, []);
+
+  const join = async (e: React.FormEvent) => {
+    e.preventDefault(); setJoinMsg('');
+    try {
+      const { data: r } = await api.post('/partners/student/join', { code });
+      setJoinMsg(`✓ انضممت إلى «${r.group.name}» 🎉`); setCode(''); loadGroups(); load();
+    } catch (e: any) { setJoinMsg('✗ ' + [].concat(e?.response?.data?.message || 'رمز غير صحيح').join(' • ')); }
+  };
 
   const enroll = async (courseId: string) => {
     await api.post('/student/enroll', { courseId });
@@ -48,6 +60,40 @@ export default function StudentHome() {
         </div>
         <div className="text-4xl">🎮</div>
       </button>
+
+      {/* My groups (a partner teacher / kindergarten) */}
+      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <h2 className="text-xl font-black text-brand-ink">👥 مجموعاتي</h2>
+        <form onSubmit={join} className="flex gap-2">
+          <input className="input py-2 w-36 text-center font-black tracking-wider" dir="ltr" placeholder="GRP-1234" value={code} onChange={(e) => setCode(e.target.value)} required />
+          <button className="btn-blue text-sm py-2">انضم</button>
+        </form>
+      </div>
+      {joinMsg && <div className={`rounded-xl p-3 text-sm font-bold mb-3 ${joinMsg.startsWith('✓') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>{joinMsg}</div>}
+      {groups.length === 0 ? (
+        <div className="card text-center text-slate-500 py-5 mb-8 text-sm">أعطاك معلمك أو روضتك رمز مجموعة؟ اكتبه أعلاه لتجد دروسهم هنا.</div>
+      ) : (
+        <div className="grid md:grid-cols-2 gap-4 mb-8">
+          {groups.map((g) => (
+            <div key={g.id} className="rounded-3xl border border-blue-100 bg-blue-50/60 p-4">
+              <div className="flex items-center gap-3">
+                <div className="text-4xl">{g.emoji}</div>
+                <div><div className="font-black text-brand-navy">{g.name}</div>
+                  {g.partner && <div className="text-xs text-slate-500">🏫 {g.partner.organization} • {g.partner.teacher}</div>}</div>
+              </div>
+              <div className="mt-3 space-y-2">
+                {g.courses.length === 0 && <div className="text-xs text-slate-400">لا دروس بعد في هذه المجموعة.</div>}
+                {g.courses.map((c: any) => (
+                  <button key={c.id} onClick={() => nav(`/learn/courses/${c.id}`)} className="w-full flex items-center justify-between bg-white rounded-2xl px-3 py-2.5 text-right hover:shadow-soft transition">
+                    <span className="font-bold text-sm text-brand-ink">{c.title}</span>
+                    <span className="text-xs font-black text-brand-blue">تعلّم ←</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* My packages */}
       <div className="flex items-center justify-between mb-3">

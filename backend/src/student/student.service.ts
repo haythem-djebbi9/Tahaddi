@@ -46,8 +46,8 @@ export class StudentService {
     const enrolledIds = mine.map((c) => c.id);
     const recommended = await this.courses.find({
       where: enrolledIds.length
-        ? { published: true, id: Not(In(enrolledIds)) }
-        : { published: true },
+        ? { published: true, visibility: 'PUBLIC', id: Not(In(enrolledIds)) }
+        : { published: true, visibility: 'PUBLIC' },
       take: 6,
       order: { createdAt: 'DESC' },
     });

@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { api } from '../../api';
 import {
   SectionHeader, IconCard, StepsRow, Testimonials, CtaBanner, CheckItem, TrustRow,
 } from '../../components/marketing';
@@ -57,6 +59,9 @@ const testimonials = [
 ];
 
 export default function Home() {
+  // real parent reviews once the admin has approved some; the template's examples otherwise
+  const [reviews, setReviews] = useState<any[]>([]);
+  useEffect(() => { api.get('/reviews/public?limit=3').then((r) => setReviews(r.data.items)).catch(() => {}); }, []);
   return (
     <div className="overflow-hidden">
       {/* ===== HERO: full-bleed castle scene, text on the right ===== */}
@@ -188,7 +193,8 @@ export default function Home() {
       {/* ===== TESTIMONIALS ===== */}
       <section className="mx-auto max-w-7xl px-4 pb-14">
         <SectionHeader title="ماذا يقول أولياء الأمور والطلاب ؟" />
-        <Testimonials items={testimonials} />
+        <Testimonials items={reviews.length ? reviews.map((r) => ({ name: r.parentName, sub: r.region, text: r.text })) : testimonials} />
+        <div className="text-center mt-5"><Link to="/reviews" className="font-black text-brand-pink">كل آراء الأولياء ←</Link></div>
       </section>
 
       <CtaBanner title="هل أنت مستعد لبدء رحلة طفلك ؟" subtitle="انضم إلى أكاديمية تحدي اليوم، وامنح طفلك تجربة تعلم ممتعة وأكثر إشراقاً." />

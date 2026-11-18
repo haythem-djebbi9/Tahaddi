@@ -43,6 +43,13 @@ export class User {
   @Column({ default: true })
   active: boolean;
 
+  // One of the 24 governorates (parents, partners; children inherit their parent's)
+  @Column({ nullable: true })
+  region: string;
+
+  @Column({ nullable: true })
+  phone: string;
+
   @CreateDateColumn()
   createdAt: Date;
 }

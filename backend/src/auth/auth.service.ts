@@ -5,6 +5,7 @@ import { UsersService } from '../users/users.service';
 import { RegisterDto, LoginDto } from './dto';
 import { Role } from '../common/roles.enum';
 import { User } from '../users/user.entity';
+import { isRegion } from '../common/regions';
 
 @Injectable()
 export class AuthService {
@@ -38,6 +39,8 @@ export class AuthService {
       role,
       age: dto.age,
       linkCode,
+      region: isRegion(dto.region) ? dto.region : null,
+      phone: dto.phone || null,
     });
     return { token: this.sign(user), user: this.publicUser(user) };
   }

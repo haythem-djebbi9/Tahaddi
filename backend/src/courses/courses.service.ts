@@ -1,12 +1,12 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Course } from './course.entity';
 import { Lesson } from './lesson.entity';
 import { Material } from './material.entity';
 import { CreateCourseDto, CreateLessonDto } from './dto';
 import { SeoService } from '../seo/seo.service';
-import { Role } from '../common/roles.enum';
+import { Track, programsOf, Role } from '../common/roles.enum';
 
 @Injectable()
 export class CoursesService {
@@ -70,9 +70,11 @@ export class CoursesService {
     return course;
   }
 
-  async create(dto: CreateCourseDto, teacherId: string) {
+  async create(dto: CreateCourseDto, teacherId: string, role?: Role) {
     const course = this.courses.create({
       ...dto,
+      // a partner's course is only for its groups
+      visibility: role === Role.PARTNER ? 'GROUPS' : 'PUBLIC',
       slug: await this.uniqueSlug(dto.slug || dto.title),
       keywords: dto.keywords || [],
       teacherId,
@@ -87,6 +89,7 @@ export class CoursesService {
       throw new ForbiddenException('لا يمكنك تعديل دورة ليست لك');
     }
     Object.assign(course, dto);
+    if (user.role === Role.PARTNER) course.visibility = 'GROUPS';
     if (dto.slug) course.slug = await this.uniqueSlug(dto.slug, id);
     const saved = await this.courses.save(course);
     return this.rescoreSeo(saved);
@@ -112,9 +115,10 @@ export class CoursesService {
     return course;
   }
 
-  listPublic(program?: string) {
-    const where: any = { published: true };
+  listPublic(program?: string, track?: string) {
+    const where: any = { published: true, visibility: 'PUBLIC' };
     if (program) where.program = program;
+    else if (track && Object.values(Track).includes(track as Track)) where.program = In(programsOf(track as Track));
     return this.courses.find({ where, order: { createdAt: 'DESC' } });
   }
 
@@ -146,6 +150,14 @@ export class CoursesService {
     return lesson;
   }
 
+  /** Only the course owner (or an admin) may change a lesson, its files or its games. */
+  async assertLessonOwner(lessonId: string, user: { id: string; role: Role | string }) {
+    const lesson = await this.lessons.findOne({ where: { id: lessonId }, relations: ['course'] });
+    if (!lesson) throw new NotFoundException('الدرس غير موجود');
+    if (user.role !== Role.ADMIN && lesson.course?.teacherId !== user.id) throw new ForbiddenException('هذا الدرس ليس ضمن دوراتك');
+    return lesson;
+  }
+
   async updateLesson(lessonId: string, dto: Partial<CreateLessonDto>) {
     const lesson = await this.lessons.findOne({ where: { id: lessonId } });
     if (!lesson) throw new NotFoundException('الدرس غير موجود');
@@ -172,6 +184,12 @@ export class CoursesService {
     const lesson = await this.lessons.findOne({ where: { id: lessonId } });
     if (!lesson) throw new NotFoundException('الدرس غير موجود');
     return this.materials.save(this.materials.create({ ...data, lessonId }));
+  }
+
+  async lessonOfMaterial(id: string) {
+    const m = await this.materials.findOne({ where: { id } });
+    if (!m) throw new NotFoundException('الملف غير موجود');
+    return m.lessonId;
   }
 
   async removeMaterial(id: string) {

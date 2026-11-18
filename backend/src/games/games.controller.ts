@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Post, Query, UseGuards } from '@nestjs/common';
 import { GamesService, Level } from './games.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/roles.guard';
@@ -48,28 +48,43 @@ export class GamesController {
 
   // Teacher: generate game from a lesson via Gemini
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post('generate/lesson/:lessonId')
-  genForLesson(
+  async genForLesson(
     @Param('lessonId') lessonId: string,
     @Body() body: { type?: GameType; count?: number },
+    @CurrentUser() user: AuthUser,
   ) {
+    await this.assertOwnsLesson(lessonId, user);
     return this.games.generateForLesson(lessonId, typeOr(body.type), Math.min(body.count || 5, 10));
   }
 
   // Teacher / Admin: generate from a free topic
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post('generate/topic')
   genFromTopic(@Body() body: { topic: string; age?: number; type?: GameType; count?: number; courseId?: string }) {
     return this.games.generateFromTopic(body.topic, body.age || 8, typeOr(body.type), Math.min(body.count || 5, 10), body.courseId);
   }
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.TEACHER, Role.ADMIN)
+  @Roles(Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  async remove(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    const game = await this.games.getGame(id);
+    if (user.role !== Role.ADMIN) {
+      if (!game.lessonId) throw new ForbiddenException('لا يمكنك حذف هذه اللعبة');
+      await this.assertOwnsLesson(game.lessonId, user);
+    }
     return this.games.remove(id);
+  }
+
+  /** Teachers and partners only manage games of lessons in their own courses. */
+  private async assertOwnsLesson(lessonId: string, user: AuthUser) {
+    if (user.role === Role.ADMIN) return;
+    const lesson = await this.lessons.findOne({ where: { id: lessonId }, relations: ['course'] });
+    if (!lesson) throw new NotFoundException('الدرس غير موجود');
+    if (lesson.course?.teacherId !== user.id) throw new ForbiddenException('هذا الدرس ليس ضمن دوراتك');
   }
 
   // Student: generate an age-appropriate educational game by theme (via Gemini)
@@ -84,7 +99,7 @@ export class GamesController {
 
   // Student: a gentle AI clue for one question (never the answer)
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.STUDENT, Role.TEACHER, Role.ADMIN)
+  @Roles(Role.STUDENT, Role.TEACHER, Role.ADMIN, Role.PARTNER)
   @Post(':id/hint')
   hint(@Param('id') id: string, @Body('index') index: number) {
     return this.games.hint(id, Number(index) || 0);

@@ -216,6 +216,14 @@ export class PackagesService {
   // ---------------- Access control ----------------
   /** A course that belongs to a published package is locked until the student has that package approved. */
   async canAccessCourse(studentId: string, courseId: string): Promise<boolean> {
+    const course = await this.courses.findOne({ where: { id: courseId }, select: ['id', 'visibility'] });
+    if (course?.visibility === 'GROUPS') {
+      const rows = await this.courses.query(
+        'SELECT 1 FROM group_members m JOIN group_courses gc ON gc."groupId" = m."groupId" WHERE m."studentId" = $1 AND gc."courseId" = $2 LIMIT 1',
+        [studentId, courseId],
+      );
+      return rows.length > 0;
+    }
     const gating = await this.packages
       .createQueryBuilder('p')
       .innerJoin('p.courses', 'c', 'c.id = :courseId', { courseId })

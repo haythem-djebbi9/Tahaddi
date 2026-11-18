@@ -246,7 +246,9 @@ export function InnerHero({
           {subtitle && <p className="mt-3 text-lg md:text-2xl font-black text-brand-navy/90">{subtitle}</p>}
           {desc && <p className="mt-4 text-base md:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto md:mr-0">{desc}</p>}
           {children}
-          {cta && <Link to={cta.to} className="btn-pink mt-7 text-lg px-8 shadow-card">{cta.label}</Link>}
+          {cta && (cta.to.startsWith('#')
+            ? <a href={cta.to} className="btn-pink mt-7 text-lg px-8 shadow-card">{cta.label}</a>
+            : <Link to={cta.to} className="btn-pink mt-7 text-lg px-8 shadow-card">{cta.label}</Link>)}
           {trust && <TrustRow items={trust} />}
         </div>
       </div>

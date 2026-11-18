@@ -5,7 +5,9 @@ export interface User {
   id: string;
   email: string;
   fullName: string;
-  role: 'ADMIN' | 'TEACHER' | 'PARENT' | 'STUDENT';
+  role: 'ADMIN' | 'TEACHER' | 'PARENT' | 'STUDENT' | 'PARTNER';
+  region?: string;
+  phone?: string;
   avatarUrl?: string;
   points?: number;
   level?: number;
@@ -80,4 +82,5 @@ export const homeFor = (role?: string) =>
   : role === 'TEACHER' ? '/teacher'
   : role === 'PARENT' ? '/parent'
   : role === 'STUDENT' ? '/learn'
+  : role === 'PARTNER' ? '/partner'
   : '/';

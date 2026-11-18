@@ -81,6 +81,19 @@ export class Order {
   @Column({ nullable: true })
   userId: string;
 
+  // partner orders: discount on the books and the group they are for
+  @Column({ type: 'int', default: 0 })
+  discountPercent: number;
+
+  @Column({ type: 'numeric', precision: 10, scale: 3, default: 0 })
+  discount: number;
+
+  @Column({ nullable: true })
+  groupId: string;
+
+  @Column({ default: '' })
+  groupName: string;
+
   @CreateDateColumn()
   createdAt: Date;
 

@@ -13,8 +13,17 @@ export default function Cart() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [order, setOrder] = useState<any>(null);
+  // approved partners: discount on books + order for one of their groups
+  const [pct, setPct] = useState(0);
+  const [groups, setGroups] = useState<any[]>([]);
+  const [groupId, setGroupId] = useState('');
 
   useEffect(() => { api.get('/orders/config').then((r) => setCfg(r.data)).catch(() => {}); }, []);
+  useEffect(() => {
+    if (user?.role !== 'PARTNER') return;
+    api.get('/partners/me').then((r) => setPct(r.data.profile.status === 'APPROVED' ? r.data.profile.discountPercent : 0)).catch(() => {});
+    api.get('/partners/groups').then((r) => setGroups(r.data)).catch(() => {});
+  }, [user]);
   useEffect(() => {
     if (user) setForm((f) => ({ ...f, customerName: f.customerName || user.fullName || '', email: f.email || (user.email?.includes('@') ? user.email : '') }));
   }, [user]);
@@ -29,13 +38,15 @@ export default function Cart() {
   }, []);
 
   const set = (k: string, v: string) => setForm((f) => ({ ...f, [k]: v }));
-  const delivery = cart.subtotal >= cfg.freeDeliveryFrom ? 0 : cfg.deliveryFee;
-  const missing = cfg.freeDeliveryFrom - cart.subtotal;
+  const discount = Math.round(cart.subtotal * pct * 10) / 1000;
+  const net = cart.subtotal - discount;
+  const delivery = net >= cfg.freeDeliveryFrom ? 0 : cfg.deliveryFee;
+  const missing = cfg.freeDeliveryFrom - net;
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true);
     try {
-      const { data } = await api.post('/orders', { ...form, email: form.email || undefined, items: cart.lines.map((l) => ({ productId: l.productId, qty: l.qty })) });
+      const { data } = await api.post('/orders', { ...form, email: form.email || undefined, groupId: groupId || undefined, items: cart.lines.map((l) => ({ productId: l.productId, qty: l.qty })) });
       setOrder(data);
       cart.clear();
       window.scrollTo(0, 0);
@@ -111,7 +122,16 @@ export default function Cart() {
             <div><label className="label">البريد الإلكتروني (اختياري)</label><input className="input" dir="ltr" type="email" value={form.email} onChange={(e) => set('email', e.target.value)} /></div>
             <div><label className="label">ملاحظة (اختياري)</label><input className="input" maxLength={500} placeholder="مثال: الاتصال بعد الخامسة" value={form.notes} onChange={(e) => set('notes', e.target.value)} /></div>
           </div>
-          <button disabled={busy} className="btn-pink w-full text-lg">{busy ? 'يرسل…' : `✓ تأكيد الطلب — ${money(cart.subtotal + delivery)}`}</button>
+          {groups.length > 0 && (
+            <div className="rounded-2xl bg-blue-50 p-3">
+              <label className="label">👥 الطلب لمجموعة (اختياري)</label>
+              <select className="input" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+                <option value="">— طلب عام —</option>
+                {groups.map((g) => <option key={g.id} value={g.id}>{g.emoji} {g.name} ({g.members} تلميذ)</option>)}
+              </select>
+            </div>
+          )}
+          <button disabled={busy} className="btn-pink w-full text-lg">{busy ? 'يرسل…' : `✓ تأكيد الطلب — ${money(net + delivery)}`}</button>
           <p className="text-xs text-slate-400 text-center">بالضغط على «تأكيد الطلب» نتصل بك لتأكيده قبل الشحن.{!user && <> لديك حساب؟ <Link to="/login" className="text-brand-blue font-bold">سجّل الدخول</Link> لتجد طلباتك في حسابك.</>}</p>
         </form>
 
@@ -139,9 +159,10 @@ export default function Cart() {
             </div>
             <div className="border-t border-slate-100 mt-2 pt-3 space-y-1.5 text-sm">
               <div className="flex justify-between text-slate-500"><span>المجموع الفرعي</span><span>{money(cart.subtotal)}</span></div>
+              {pct > 0 && <div className="flex justify-between text-emerald-700 font-bold"><span>🤝 تخفيض الشريك ({pct}%)</span><span>- {money(discount)}</span></div>}
               <div className="flex justify-between text-slate-500"><span>التوصيل</span><span>{delivery ? money(delivery) : 'مجاني 🎉'}</span></div>
               {missing > 0 && <div className="text-xs bg-amber-50 text-amber-700 rounded-lg px-2 py-1.5">أضف {money(missing)} لتحصل على توصيل مجاني 🚚</div>}
-              <div className="flex justify-between font-black text-base text-brand-ink pt-1"><span>الإجمالي</span><span className="text-brand-pink">{money(cart.subtotal + delivery)}</span></div>
+              <div className="flex justify-between font-black text-base text-brand-ink pt-1"><span>الإجمالي</span><span className="text-brand-pink">{money(net + delivery)}</span></div>
             </div>
             <Link to="/store" className="block text-center text-sm font-bold text-brand-blue mt-3">+ إضافة منتجات أخرى</Link>
           </div>
