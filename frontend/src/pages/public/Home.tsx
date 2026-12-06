@@ -4,19 +4,7 @@ import { api } from '../../api';
 import {
   SectionHeader, IconCard, StepsRow, Testimonials, CtaBanner, CheckItem, TrustRow,
 } from '../../components/marketing';
-
-// RTL order as in the template: brain on the right … intelligence on the left.
-const programs = [
-  { to: '/programs/brain', pre: 'برنامج', title: 'تحدي الدماغ', img: '/assets/prog-brain.jpg',
-    bg: 'bg-sky-50', title_c: 'text-brand-blue', btn: 'bg-brand-blue hover:bg-blue-600 text-white',
-    desc: 'أنشطة وتمارين لتطوير التركيز والذاكرة والتفكير الإبداعي وبناء الثقة بالنفس.' },
-  { to: '/programs/reading', pre: 'برنامج', title: 'تحدي القراءة', img: '/assets/prog-reading.jpg',
-    bg: 'bg-pink-50', title_c: 'text-brand-pink', btn: 'bg-brand-pink hover:bg-pink-600 text-white',
-    desc: 'رحلة شيقة لإتقان مهارات القراءة والكتابة والفهم بطريقة ممتعة وتفاعلية.' },
-  { to: '/programs/intelligence', pre: 'برنامج', title: 'تنمية الذكاء والتركيز', img: '/assets/prog-intelligence.jpg',
-    bg: 'bg-amber-50', title_c: 'text-amber-500', btn: 'bg-amber-400 hover:bg-amber-500 text-white',
-    desc: 'أنشطة وتمارين ممتعة لتنمية الذكاء والتركيز ومجموعة من القدرات والمهارات الأساسية بطريقة تفاعلية.' },
-];
+import { ProgramsCarousel } from '../../components/ProgramsCarousel';
 
 // RTL order as in the template (first item = rightmost).
 const worldItems = [
@@ -98,24 +86,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ===== 3 PROGRAMS ===== */}
+      {/* ===== PROGRAMS: created and ordered by the admin, scroll sideways to see them all ===== */}
       <section className="relative mx-auto max-w-7xl px-4 py-14">
-        <SectionHeader title="برامجنا الثلاثة" subtitle="رحلة متكاملة لبناء مهارات الطفل في مختلف المجالات" />
-        <div className="grid md:grid-cols-3 gap-6">
-          {programs.map((p) => (
-            <div key={p.to} className={`group rounded-3xl overflow-hidden ${p.bg} border border-white shadow-sm hover:shadow-card hover:-translate-y-1 transition duration-300 flex flex-col text-center md:text-right`}>
-              <div className="overflow-hidden h-52">
-                <img src={p.img} alt={p.title} loading="lazy" decoding="async" className="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105" />
-              </div>
-              <div className="px-6 pb-6 flex flex-col flex-1">
-              <div className="mt-1 text-2xl font-black text-brand-navy">{p.pre}</div>
-              <h3 className={`text-3xl font-black leading-tight ${p.title_c}`}>{p.title}</h3>
-              <p className="text-slate-600 mt-3 text-[15px] leading-relaxed flex-1">{p.desc}</p>
-              <Link to={p.to} className={`btn ${p.btn} mt-5 text-sm self-center md:self-start`}>اكتشف البرنامج ←</Link>
-              </div>
-            </div>
-          ))}
-        </div>
+        <ProgramsCarousel title="برامجنا" subtitle="رحلة متكاملة لبناء مهارات الطفل في مختلف المجالات" />
       </section>
 
       {/* ===== DIGITAL WORLD ===== */}

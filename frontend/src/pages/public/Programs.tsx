@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, PROGRAM_ICONS, PROGRAM_LABELS, TRACKS } from '../../api';
 import { SectionHeader, IconCard, Testimonials, CtaBanner, CheckItem, InnerHero } from '../../components/marketing';
+import { ProgramsCarousel } from '../../components/ProgramsCarousel';
 
 const programs = [
   { to: '/programs/intelligence', title: 'تنمية الذكاء والتركيز', color: 'from-amber-100 to-amber-50', btn: 'btn-yellow', emoji: '💡',
@@ -78,6 +79,10 @@ export default function Programs() {
             </div>
           ))}
         </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-16">
+        <ProgramsCarousel title="كل برامجنا" subtitle="اختر البرنامج المناسب لطفلك — مرّر لترى المزيد" />
       </section>
 
       <section className="bg-slate-50 py-16">

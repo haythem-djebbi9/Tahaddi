@@ -33,6 +33,7 @@ import Login from './pages/public/Login';
 import Register from './pages/public/Register';
 
 import Help from './pages/public/Help';
+import ProgramDetail from './pages/public/ProgramDetail';
 import { NotFound, ErrorBoundary } from './components/ErrorPages';
 import { ScrollToTop } from './components/ScrollToTop';
 
@@ -51,6 +52,7 @@ const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const AdminPackages = lazy(() => import('./pages/admin/AdminPackages'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const AdminPrograms = lazy(() => import('./pages/admin/AdminPrograms'));
 const ParentDashboard = lazy(() => import('./pages/parent/ParentDashboard'));
 const ChildOverview = lazy(() => import('./pages/parent/ChildOverview'));
 const StudentHome = lazy(() => import('./pages/student/StudentHome'));
@@ -77,6 +79,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/programs/development" element={<TrackPage track="DEVELOPMENT" />} />
             <Route path="/programs/foundation" element={<TrackPage track="FOUNDATION" />} />
             <Route path="/programs/education" element={<TrackPage track="EDUCATION" />} />
+            <Route path="/programs/p/:slug" element={<ProgramDetail />} />
             <Route path="/partners" element={<BecomePartner />} />
             <Route path="/reviews" element={<Reviews />} />
             <Route path="/consultations" element={<Consultations />} />
@@ -116,6 +119,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/courses" element={<TeacherDashboard />} />
+            <Route path="/admin/programs" element={<AdminPrograms />} />
             <Route path="/admin/store" element={<AdminStore />} />
             <Route path="/admin/packages" element={<AdminPackages />} />
             <Route path="/admin/orders" element={<AdminOrders />} />

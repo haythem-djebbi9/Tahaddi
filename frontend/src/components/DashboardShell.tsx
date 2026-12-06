@@ -15,6 +15,7 @@ const MENUS: Record<string, Group[]> = {
       { to: '/admin/stats', label: 'لوحة القيادة', icon: '📊' },
     ] },
     { title: 'التعليم', items: [
+      { to: '/admin/programs', label: 'البرامج', icon: '🎯' },
       { to: '/admin/courses', label: 'الدورات', icon: '🎬' },
       { to: '/admin/packages', label: 'الباقات والطلبات', icon: '📦', badge: 'pendingRequests' },
       { to: '/admin/tests', label: 'الاختبارات', icon: '📝', badge: 'testsToGrade' },

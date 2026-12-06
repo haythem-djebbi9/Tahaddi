@@ -45,6 +45,9 @@ h1, h2, h3, .font-display {
 
 .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: #f9a8d4; border-radius: 999px; }
+/* carousels: scroll by swipe / arrows, no visible bar */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
 /* menus: a discreet scrollbar that only shows while hovering */
 .scrollbar-soft { scrollbar-width: thin; scrollbar-color: transparent transparent; }
 .scrollbar-soft:hover { scrollbar-color: #cbd5e1 transparent; }

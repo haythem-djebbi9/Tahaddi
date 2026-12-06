@@ -49,6 +49,9 @@ avec une page par profil (parents, enfants, partenaires, enseignants, administra
 (cours, temps, points, résultats des tests) → commande des livres (paiement à la livraison), demande une
 consultation, laisse un avis. Il peut redonner un mot de passe à son enfant.
 
+**Visiteur** — sur la page d'accueil, la section « برامجنا » fait défiler tous les programmes publiés (glisser sur
+téléphone, flèches et points sur ordinateur) ; chaque programme a sa page avec ce que l'enfant apprend et ses cours.
+
 **Enfant** — se connecte avec son identifiant → « عالمي » : ses cours (vidéo, PDF, activités), ses jeux IA,
 ses tests de niveau, ses points et badges ; rejoint le groupe de son enseignant avec un code `GRP-…`.
 
@@ -61,7 +64,8 @@ leçons, vidéos, PDF et jeux, puis publie.
 
 **Administration** — la page d'accueil « ما ينتظرك » liste tout ce qui attend une action (demandes de packs,
 tests à corriger, commandes, partenaires, consultations, avis) avec un bouton vers l'écran concerné, plus la
-cloche 🔔. Menu : tableau de bord BI · cours · packs et demandes · tests (PDF → IA → correction → envoi
+cloche 🔔. Menu : tableau de bord BI · **programmes** (les cartes « برامجنا » de la page d'accueil : créer, image,
+couleur, texte écrit par l'IA, ordre, masquer) · cours · packs et demandes · tests (PDF → IA → correction → envoi
 du résultat) · utilisateurs (recherche, rapport complet d'un enfant, création de comptes enseignants,
 suspension, nouveau mot de passe) · partenaires et leurs élèves · consultations · avis · salons · commandes ·
 livres et boutique.
@@ -166,8 +170,9 @@ $env:TAHADDI_API = 'http://localhost:4100/api'; python tests\delivery_flows.py
 | `partners_community.py` | partenaires, groupes, remises, avis, consultations, salons, statistiques |
 | `assessments_studio.py` | tests depuis PDF, correction IA, studio de cours et de packs IA |
 | `packs_partner_students.py` | packs payants de cours existants, élèves des partenaires |
+| `programs_showcase.py` | programmes de la page d'accueil : création, validation, ordre, masquage, page du programme, IA |
 
-Dernière exécution : **178 vérifications, toutes réussies**.
+Dernière exécution : **199 vérifications, toutes réussies**.
 
 ---
 

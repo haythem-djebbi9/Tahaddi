@@ -27,6 +27,7 @@ import { PackagesService } from './packages/packages.service';
 import { GroupMember, PartnerGroup, PartnerProfile } from './partners/partner.entities';
 import { Consultation, ParentReview, Salon } from './community/community.entities';
 import { importDemoContent } from './seed-content';
+import { ShowcaseProgram } from './showcase/showcase.module';
 
 async function run() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
@@ -430,6 +431,31 @@ async function run() {
       C('ولي أمر (مثال)', 'سوسة', 9, 'ORIENTATION', 'نريد نصيحة حول تنظيم وقت المراجعة في السنة الثالثة.', 'DONE', 'LOW'),
     ]);
     for (const c of saved) await consultsRepo.update(c.id, { number: `CS-${1000 + c.seq}` });
+  }
+
+  // ---------------------------------------------------------------- «برامجنا» cards (home carousel), editable by the admin
+  const showcase = app.get<Repository<ShowcaseProgram>>(getRepositoryToken(ShowcaseProgram));
+  if ((await showcase.count()) === 0) {
+    console.log('🌱 Program cards of the home page...');
+    const cards: Partial<ShowcaseProgram>[] = [
+      { slug: 'brain', title: 'تحدي الدماغ', image: '/assets/prog-brain.jpg', color: 'blue', courseProgram: Program.BRAIN, link: '/programs/brain', ages: '6 - 12 سنة',
+        description: 'أنشطة وتمارين لتطوير التركيز والذاكرة والتفكير الإبداعي وبناء الثقة بالنفس.',
+        points: ['تقوية الذاكرة', 'تنمية التفكير الإبداعي', 'حل المشكلات', 'بناء الثقة بالنفس'] },
+      { slug: 'reading', title: 'تحدي القراءة', image: '/assets/prog-reading.jpg', color: 'pink', courseProgram: Program.READING, link: '/programs/reading', ages: '4 - 9 سنوات',
+        description: 'رحلة شيقة لإتقان مهارات القراءة والكتابة والفهم بطريقة ممتعة وتفاعلية.',
+        points: ['تعزيز حب القراءة', 'تنمية الفهم والاستيعاب', 'تطوير مهارات الكتابة', 'قصص وأنشطة تفاعلية'] },
+      { slug: 'intelligence', title: 'تنمية الذكاء والتركيز', image: '/assets/prog-intelligence.jpg', color: 'amber', courseProgram: Program.INTELLIGENCE, link: '/programs/intelligence', ages: '4 - 12 سنة',
+        description: 'أنشطة وتمارين ممتعة لتنمية الذكاء والتركيز ومجموعة من القدرات والمهارات الأساسية بطريقة تفاعلية.',
+        points: ['تحسين التركيز والانتباه', 'تقوية الذاكرة العاملة', 'تنمية مهارات حل المشكلات', 'تعزيز التفكير المنطقي والإبداعي'] },
+      { slug: 'numbers', title: 'تأسيس الحساب', image: '/assets/heroes/journey-l.jpg', color: 'emerald', courseProgram: Program.NUMBERS, link: '', ages: '4 - 7 سنوات',
+        description: 'العدّ والأعداد والمقارنة والجمع والطرح البسيط باللعب والصور، خطوة بخطوة.',
+        points: ['العدّ وقراءة الأعداد', 'المقارنة والترتيب', 'الجمع والطرح البسيط', 'الأشكال والقياس'],
+        details: 'يبني برنامج «تأسيس الحساب» علاقة طفلك بالأعداد على الفهم لا على الحفظ: يعدّ ويقارن ويرتّب ثم يجمع ويطرح بالصور والألعاب. كل درس قصير، فيه فيديو ونشاط ولعبة ذكية، ويتابع الولي التقدّم في تقرير واضح.' },
+      { slug: 'curriculum', title: 'المنظومة الدراسية', image: '/assets/heroes/teachers.jpg', color: 'violet', courseProgram: Program.CURRICULUM, link: '/programs/education', ages: 'السنة 1 - 6',
+        description: 'دروس المواد حسب البرنامج الرسمي للابتدائي (العربية، الرياضيات، الإيقاظ العلمي، الفرنسية) في باقات لكل سنة.',
+        points: ['دروس حسب البرنامج الرسمي', 'تمارين وأنشطة لكل درس', 'باقات لكل سنة دراسية', 'متابعة النتائج مع الولي'] },
+    ];
+    await showcase.save(cards.map((c, i) => showcase.create({ ...c, label: 'برنامج', order: i + 1, published: true })));
   }
 
   // AI-made courses, packs and level tests (seed/content.json)
