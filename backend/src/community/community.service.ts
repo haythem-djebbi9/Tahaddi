@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.module';
 import { InjectRepository } from '@nestjs/typeorm';
 import { MoreThanOrEqual, Repository } from 'typeorm';
 import { Consultation, ParentReview, Salon, SalonRegistration } from './community.entities';
@@ -32,11 +33,13 @@ export class CommunityService {
     @InjectRepository(SalonRegistration) private regs: Repository<SalonRegistration>,
     @InjectRepository(User) private users: Repository<User>,
     private gemini: GeminiService,
+    private notes: NotificationsService,
   ) {}
 
   // ---------------- reviews ----------------
   async addReview(userId: string, dto: ReviewDto) {
     const u = await this.users.findOne({ where: { id: userId } });
+    await this.notes.notifyAdmins({ kind: 'review', title: '⭐ رأي جديد بانتظار النشر', body: `${u?.fullName || 'ولي'} — ${'★'.repeat(dto.rating)}`, link: '/admin/community?tab=reviews' });
     return this.reviews.save(this.reviews.create({
       userId, parentName: u?.fullName || 'ولي أمر', region: u?.region || '', rating: dto.rating,
       text: dto.text.trim(), childAge: dto.childAge, track: dto.track || '',
@@ -65,8 +68,11 @@ export class CommunityService {
   async setReviewStatus(id: string, status: 'PENDING' | 'APPROVED' | 'HIDDEN') {
     const r = await this.reviews.findOne({ where: { id } });
     if (!r) throw new NotFoundException('الرأي غير موجود');
+    const was = r.status;
     r.status = status;
-    return this.reviews.save(r);
+    const saved = await this.reviews.save(r);
+    if (status === 'APPROVED' && was !== 'APPROVED') await this.notes.notify(r.userId, { kind: 'review', title: '🌟 تم نشر رأيك', body: 'شكراً لمشاركتك تجربتك مع تحدي', link: '/reviews' });
+    return saved;
   }
 
   // ---------------- consultations ----------------
@@ -103,6 +109,10 @@ export class CommunityService {
     }));
     saved.number = `CS-${1000 + saved.seq}`;
     await this.consults.update(saved.id, { number: saved.number });
+    await this.notes.notifyAdmins({
+      kind: 'consultation', title: ai.urgency === 'HIGH' ? '⚠️ استشارة ذات أولوية عالية' : '💬 طلب استشارة جديد',
+      body: `${saved.number} — ${dto.parentName} • ${CATEGORY_LABELS[dto.category] || ''} • ${dto.region}`, link: '/admin/community?tab=consultations',
+    });
     return { id: saved.id, number: saved.number, tips: ai.tips, ai: ai.ai };
   }
 
@@ -123,7 +133,15 @@ export class CommunityService {
     if (!c) throw new NotFoundException('الاستشارة غير موجودة');
     Object.assign(c, { ...dto, scheduledAt: dto.scheduledAt ? new Date(dto.scheduledAt) : c.scheduledAt });
     if (dto.scheduledAt && c.status === 'NEW') c.status = 'SCHEDULED';
-    return this.consults.save(c);
+    const before = await this.consults.findOne({ where: { id } });
+    const saved = await this.consults.save(c);
+    const newDate = dto.scheduledAt && String(before?.scheduledAt?.toISOString?.()) !== new Date(dto.scheduledAt).toISOString();
+    if (c.userId && (newDate || before?.status !== c.status)) {
+      const when = c.scheduledAt ? new Date(c.scheduledAt).toLocaleString('ar-TN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+      const title = newDate ? '📅 تم تحديد موعد استشارتك' : c.status === 'DONE' ? '✓ تمت استشارتك' : 'تحديث على استشارتك';
+      await this.notes.notify(c.userId, { kind: 'consultation', title, body: `${c.number}${when ? ` — ${when}` : ''}${c.assignedTo ? ` مع ${c.assignedTo}` : ''}`, link: '/consultations' });
+    }
+    return saved;
   }
 
   /** CSV (Excel-friendly, UTF-8 with BOM) of all consultations for analysis. */

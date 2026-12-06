@@ -12,7 +12,7 @@ export class RegisterDto {
   fullName: string;
 
   // Self-registration is only for families and teachers; partners apply at /partners/apply, admins are never self-made.
-  @IsIn([Role.PARENT, Role.STUDENT, Role.TEACHER], { message: 'نوع الحساب غير مسموح' })
+  @IsIn([Role.PARENT, Role.STUDENT], { message: 'نوع الحساب غير مسموح' })
   @IsOptional()
   role?: Role;
 

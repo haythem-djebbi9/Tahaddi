@@ -13,21 +13,21 @@ const ST: Record<string, { label: string; cls: string }> = {
 export default function AdminPartners() {
   const nav = useNavigate();
   const [view, setView] = useState<'partners' | 'students'>('partners');
-  const [status, setStatus] = useState('PENDING');
+  // everyone by default (applications waiting for approval come first); ?status=PENDING from the to-do list
+  const [status, setStatus] = useState(new URLSearchParams(window.location.search).get('status') || '');
   const [list, setList] = useState<any[]>([]);
-  const load = () => api.get('/partners/admin/all', { params: { status: status || undefined } }).then((r) => setList(r.data));
+  const load = () => api.get('/partners/admin/all', { params: { status: status || undefined } }).then((r) => setList([...r.data].sort((a: any, b: any) => (a.status === 'PENDING' ? 0 : 1) - (b.status === 'PENDING' ? 0 : 1))));
   useEffect(() => { load(); }, [status]);
 
   return (
-    <DashboardShell title="الشركاء" accent="purple"
-      right={<button onClick={() => nav('/admin')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>}>
+    <DashboardShell title="الشركاء" accent="purple">
       <div className="flex gap-2 mb-4">
         <button onClick={() => setView('partners')} className={`px-5 py-2 rounded-full font-black text-sm ${view === 'partners' ? 'bg-brand-navy text-white' : 'bg-white text-slate-600'}`}>🏫 الشركاء</button>
         <button onClick={() => setView('students')} className={`px-5 py-2 rounded-full font-black text-sm ${view === 'students' ? 'bg-brand-navy text-white' : 'bg-white text-slate-600'}`}>🧒 تلاميذ الشركاء</button>
       </div>
       {view === 'students' ? <PartnerStudents /> : (<>
       <div className="flex flex-wrap gap-2 mb-5">
-        {[['PENDING', 'قيد المراجعة'], ['APPROVED', 'المعتمدون'], ['SUSPENDED', 'الموقوفون'], ['', 'الكل']].map(([k, v]) => (
+        {[['', 'الكل'], ['PENDING', 'قيد المراجعة'], ['APPROVED', 'المعتمدون'], ['SUSPENDED', 'الموقوفون']].map(([k, v]) => (
           <button key={k} onClick={() => setStatus(k)} className={`px-4 py-1.5 rounded-full text-sm font-bold ${status === k ? 'bg-brand-purple text-white' : 'bg-white text-slate-600'}`}>{v}</button>
         ))}
       </div>

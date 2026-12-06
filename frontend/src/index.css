@@ -45,6 +45,12 @@ h1, h2, h3, .font-display {
 
 .scrollbar-thin::-webkit-scrollbar { height: 8px; width: 8px; }
 .scrollbar-thin::-webkit-scrollbar-thumb { background: #f9a8d4; border-radius: 999px; }
+/* menus: a discreet scrollbar that only shows while hovering */
+.scrollbar-soft { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.scrollbar-soft:hover { scrollbar-color: #cbd5e1 transparent; }
+.scrollbar-soft::-webkit-scrollbar { width: 6px; height: 6px; }
+.scrollbar-soft::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; }
+.scrollbar-soft:hover::-webkit-scrollbar-thumb { background: #cbd5e1; }
 
 /* ---- game animations ---- */
 @keyframes game-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }

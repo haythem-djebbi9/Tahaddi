@@ -87,7 +87,7 @@ export default function CourseEditor() {
 
   return (
     <DashboardShell title="تحرير الدورة" accent="blue"
-      right={<button onClick={() => nav(isPartner ? '/partner?tab=courses' : '/teacher')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← الدورات</button>}>
+      right={<button onClick={() => nav(isPartner ? '/partner?tab=courses' : user?.role === 'ADMIN' ? '/admin/courses' : '/teacher')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← الدورات</button>}>
       {/* header + readiness checklist */}
       <div className="card mb-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -176,8 +176,8 @@ export default function CourseEditor() {
       {tab === 'lessons' && <LessonsManager course={course} reload={load} />}
 
       {tab === 'publish' && (
-        <div className="grid lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-5">
+        <div className="grid xl:grid-cols-3 gap-6">
+          <div className="xl:col-span-2 space-y-5">
             <div className={`card flex items-center gap-4 ${course.published ? 'bg-emerald-50' : 'bg-amber-50'}`}>
               <div className="text-4xl">{course.published ? '🌍' : '📝'}</div>
               <div className="flex-1">

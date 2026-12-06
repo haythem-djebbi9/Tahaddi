@@ -14,11 +14,7 @@ export default function AdminCommunity() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') || 'consultations';
   return (
-    <DashboardShell title="المجتمع" accent="purple"
-      right={<button onClick={() => nav('/admin')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>}>
-      <div className="flex gap-2 mb-5 overflow-x-auto">
-        {TABS.map((t) => <button key={t.key} onClick={() => setParams({ tab: t.key })} className={`px-4 py-2 rounded-full font-black text-sm whitespace-nowrap ${tab === t.key ? 'bg-brand-purple text-white' : 'bg-white text-slate-600'}`}>{t.label}</button>)}
-      </div>
+    <DashboardShell title={TABS.find((t) => t.key === tab)?.label.replace(/^\S+\s/, '') || 'المجتمع'} accent="purple">
       {tab === 'consultations' && <ConsultationsAdmin />}
       {tab === 'reviews' && <ReviewsAdmin />}
       {tab === 'salons' && <SalonsAdmin />}
@@ -158,7 +154,7 @@ function SalonsAdmin() {
   return (
     <div>
       <div className="flex justify-end mb-4"><button onClick={() => setEdit({ ...emptySalon })} className="btn-pink">+ فعالية جديدة</button></div>
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">{list.map((s) => (
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{list.map((s) => (
         <div key={s.id} className="card">
           <div className="text-xs font-bold text-brand-pink">{SALON_KINDS[s.kind]?.emoji} {SALON_KINDS[s.kind]?.label} • 📍 {s.region} {!s.published && '• مخفية'}</div>
           <div className="font-black text-brand-navy mt-1">{s.title}</div>

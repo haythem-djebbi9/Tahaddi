@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.module';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, ILike, In, Repository } from 'typeorm';
 import { Order, OrderItem, OrderStatus, ORDER_STATUSES } from './order.entity';
@@ -18,6 +19,7 @@ export class OrdersService {
     @InjectRepository(PartnerProfile) private partners: Repository<PartnerProfile>,
     @InjectRepository(PartnerGroup) private groups: Repository<PartnerGroup>,
     private db: DataSource,
+    private notes: NotificationsService,
   ) {}
 
   /** Place an order: prices and stock come from the database, never from the browser. */
@@ -35,7 +37,7 @@ export class OrdersService {
       if (!group || !partner || group.partnerId !== userId) throw new BadRequestException('المجموعة غير صحيحة');
     }
 
-    return this.db.transaction(async (m) => {
+    const order = await this.db.transaction(async (m) => {
       const products = await m.getRepository(Product).find({ where: { id: In([...qtyById.keys()]) } });
       const items: OrderItem[] = [];
       for (const [id, qty] of qtyById) {
@@ -62,6 +64,11 @@ export class OrdersService {
       await repo.update(saved.id, { number: saved.number });
       return saved;
     });
+    await this.notes.notifyAdmins({
+      kind: 'order', title: '🧾 طلب كتب جديد', body: `${order.number} — ${order.customerName} (${order.governorate}) — ${Number(order.total).toFixed(3)} د.ت${order.groupName ? ` • للمجموعة ${order.groupName}` : ''}`,
+      link: '/admin/orders?status=NEW',
+    });
+    return order;
   }
 
   mine(userId: string) {
@@ -98,7 +105,8 @@ export class OrdersService {
 
   /** Admin changes status / note. Cancelling gives the stock back; un-cancelling takes it again. */
   async update(id: string, dto: UpdateOrderDto) {
-    return this.db.transaction(async (m) => {
+    const before = await this.orders.findOne({ where: { id } });
+    const updated = await this.db.transaction(async (m) => {
       const repo = m.getRepository(Order);
       const o = await repo.findOne({ where: { id } });
       if (!o) throw new NotFoundException('الطلب غير موجود');
@@ -118,5 +126,10 @@ export class OrdersService {
       if (dto.adminNote !== undefined) o.adminNote = dto.adminNote;
       return repo.save(o);
     });
+    if (updated.userId && before && before.status !== updated.status) {
+      const t: Record<string, string> = { CONFIRMED: '✔️ تم تأكيد طلبك', SHIPPED: '🚚 طلبك في الطريق', DELIVERED: '🎁 تم تسليم طلبك', CANCELLED: '✕ تم إلغاء طلبك', NEW: 'تم إعادة فتح طلبك' };
+      await this.notes.notify(updated.userId, { kind: 'order', title: t[updated.status] || 'تحديث على طلبك', body: `${updated.number}${updated.adminNote ? ` — ${updated.adminNote}` : ''}`, link: '/store/orders' });
+    }
+    return updated;
   }
 }

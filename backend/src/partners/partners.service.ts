@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.module';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
@@ -27,6 +28,7 @@ export class PartnersService {
     private usersService: UsersService,
     private progress: ProgressService,
     private auth: AuthService,
+    private notes: NotificationsService,
   ) {}
 
   // ---------------- application & profile ----------------
@@ -42,6 +44,7 @@ export class PartnersService {
       userId: user.id, organization: dto.organization.trim(), kind: dto.kind, region: dto.region,
       city: (dto.city || '').trim(), bio: (dto.bio || '').trim(),
     }));
+    await this.notes.notifyAdmins({ kind: 'partner', title: '🤝 طلب شراكة جديد', body: `${dto.organization.trim()} — ${dto.region}`, link: '/admin/partners' });
     return this.auth.login({ email, password: dto.password });
   }
 
@@ -217,6 +220,8 @@ export class PartnersService {
       await this.members.save(this.members.create({ groupId: g.id, studentId }));
     }
     await this.enrollMembers([studentId], g.courses.map((c) => c.id));
+    const st = await this.users.findOne({ where: { id: studentId } });
+    await this.notes.notify(g.partnerId, { kind: 'group', title: '👋 تلميذ جديد في مجموعتك', body: `${st?.fullName || 'تلميذ'} انضمّ إلى «${g.name}»`, link: `/partner/groups/${g.id}` });
     return { ok: true, group: { id: g.id, name: g.name } };
   }
 
@@ -314,12 +319,19 @@ export class PartnersService {
   async adminUpdate(id: string, dto: AdminPartnerDto) {
     const p = await this.profiles.findOne({ where: { id } });
     if (!p) throw new NotFoundException('الشريك غير موجود');
-    if (dto.status && dto.status !== p.status) {
+    const changed = !!dto.status && dto.status !== p.status;
+    if (changed) {
       p.status = dto.status as PartnerStatus;
       if (dto.status === 'APPROVED' && !p.approvedAt) p.approvedAt = new Date();
     }
     if (dto.discountPercent !== undefined) p.discountPercent = dto.discountPercent;
     if (dto.adminNote !== undefined) p.adminNote = dto.adminNote;
-    return this.profiles.save(p);
+    const saved = await this.profiles.save(p);
+    if (changed && p.status === 'APPROVED') {
+      await this.notes.notify(p.userId, { kind: 'partner', title: '🎉 تم اعتماد حسابك كشريك', body: `يمكنك الآن إنشاء مجموعاتك — تخفيضك على الكتب ${p.discountPercent}%`, link: '/partner' });
+    } else if (changed && p.status === 'SUSPENDED') {
+      await this.notes.notify(p.userId, { kind: 'partner', title: '⛔ تم إيقاف حساب الشريك', body: p.adminNote || 'تواصل مع الإدارة لمزيد من المعلومات', link: '/partner' });
+    }
+    return saved;
   }
 }

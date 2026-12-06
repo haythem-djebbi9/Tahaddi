@@ -60,9 +60,9 @@ export default function PartnerGroup() {
         <Link to="/store" className="btn-pink text-sm">📚 اطلب كتباً للمجموعة</Link>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-5">
+      <div className="grid xl:grid-cols-3 gap-5">
         {/* members + progress */}
-        <div className="lg:col-span-2 card">
+        <div className="xl:col-span-2 card">
           <h2 className="font-black text-brand-navy text-lg mb-3">🧒 التلاميذ ({data.members.length})</h2>
           {data.members.length === 0 ? <p className="text-slate-400 text-center py-6">لا تلاميذ بعد — أضفهم من النموذج أو شارك رمز الانضمام.</p> : (
             <div className="overflow-x-auto">

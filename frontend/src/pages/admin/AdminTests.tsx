@@ -24,14 +24,13 @@ function TestsList() {
   const load = () => api.get('/assessments/admin/all').then((r) => setList(r.data));
   useEffect(() => { load(); }, []);
   return (
-    <DashboardShell title="الاختبارات وتقييم المستوى" accent="purple"
-      right={<button onClick={() => nav('/admin')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>}>
+    <DashboardShell title="الاختبارات وتقييم المستوى" accent="purple">
       {editing ? <TestEditor initial={editing} onClose={() => { setEditing(null); load(); }} /> : (
         <>
           <NewTest onDraft={(d) => setEditing(d)} />
           <h2 className="text-lg font-black text-brand-ink mt-8 mb-3">الاختبارات ({list.length})</h2>
           {list.length === 0 ? <div className="card text-center text-slate-400 py-10">لا اختبارات بعد — استورد ملف PDF أو اطلب من الذكاء الاصطناعي إنشاء اختبار.</div> : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
               {list.map((t) => (
                 <div key={t.id} className="card flex flex-col">
                   <div className="flex items-center gap-2 flex-wrap text-xs font-bold">
@@ -82,7 +81,7 @@ function NewTest({ onDraft }: { onDraft: (d: any) => void }) {
     } catch (e: any) { setMsg(err(e)); } finally { setBusy(''); }
   };
   return (
-    <div className="grid lg:grid-cols-3 gap-4">
+    <div className="grid xl:grid-cols-3 gap-4">
       <button onClick={() => fileRef.current?.click()} disabled={!!busy} className="card text-right bg-gradient-to-l from-rose-50 to-white border-2 border-dashed border-rose-200 hover:-translate-y-1 transition">
         <div className="text-4xl">📄</div>
         <div className="font-black text-brand-navy mt-1">{busy === 'pdf' ? '✨ Gemini يقرأ الملف…' : 'استيراد اختبار من ملف PDF'}</div>
@@ -103,7 +102,7 @@ function NewTest({ onDraft }: { onDraft: (d: any) => void }) {
         className="card text-right hover:-translate-y-1 transition">
         <div className="text-4xl">✍️</div><div className="font-black text-brand-navy mt-1">اختبار فارغ</div><div className="text-sm text-slate-500">اكتب الأسئلة بنفسك.</div>
       </button>
-      {msg && <div className="lg:col-span-3 bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold">{msg}</div>}
+      {msg && <div className="xl:col-span-3 bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold">{msg}</div>}
     </div>
   );
 }
@@ -218,7 +217,7 @@ function TestDetail({ id }: { id: string }) {
       </div>
       {msg && <div className={`rounded-xl p-3 text-sm font-bold mb-4 ${msg.startsWith('✓') ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-600'}`}>{msg}</div>}
 
-      <div className="grid lg:grid-cols-3 gap-5 mb-5">
+      <div className="grid xl:grid-cols-3 gap-5 mb-5">
         <div className="card">
           <h2 className="font-black text-brand-navy mb-3">🎯 توزيع المستويات</h2>
           {LEVELS.map((l) => {
@@ -232,7 +231,7 @@ function TestDetail({ id }: { id: string }) {
             );
           })}
         </div>
-        <div className="card lg:col-span-2">
+        <div className="card xl:col-span-2">
           <h2 className="font-black text-brand-navy mb-3">📉 نسبة النجاح في كل سؤال <span className="text-xs text-slate-400 font-bold">— الأسئلة الضعيفة تحتاج مراجعة في القسم</span></h2>
           <div className="space-y-1.5 max-h-64 overflow-auto scrollbar-thin">
             {d.perQuestion.map((q: any, i: number) => (

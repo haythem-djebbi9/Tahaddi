@@ -28,11 +28,7 @@ export default function AdminOrders() {
   const tabs = [...ORDER_FLOW, 'CANCELLED', ''];
 
   return (
-    <DashboardShell title="طلبات المتجر" accent="purple"
-      right={<div className="flex gap-2">
-        <button onClick={() => nav('/admin/store')} className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">📚 الكتب والمنتجات</button>
-        <button onClick={() => nav('/admin')} className="bg-white/20 text-white rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>
-      </div>}>
+    <DashboardShell title="طلبات المتجر" accent="purple">
       {/* stats */}
       <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
         {ORDER_FLOW.concat('CANCELLED').map((s) => (

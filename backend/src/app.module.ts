@@ -3,6 +3,9 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { join } from 'path';
+import { existsSync } from 'fs';
+
+const FRONTEND_DIST = join(process.cwd(), '..', 'frontend', 'dist');
 
 import { AiModule } from './ai/ai.module';
 import { AuthModule } from './auth/auth.module';
@@ -22,14 +25,21 @@ import { CommunityModule } from './community/community.module';
 import { ProgramsModule } from './programs/programs.module';
 import { AssessmentsModule } from './assessments/assessments.module';
 import { StudioModule } from './studio/studio.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    ServeStaticModule.forRoot({
-      rootPath: join(process.cwd(), 'uploads'),
-      serveRoot: '/uploads',
-    }),
+    ServeStaticModule.forRoot(
+      {
+        rootPath: join(process.cwd(), 'uploads'),
+        serveRoot: '/uploads',
+      },
+      // delivery: the built website (frontend/dist) is served by the backend too, so everything runs on one address
+      ...(existsSync(FRONTEND_DIST)
+        ? [{ rootPath: FRONTEND_DIST, exclude: ['/api/(.*)', '/uploads/(.*)'] }]
+        : []),
+    ),
     TypeOrmModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
@@ -44,6 +54,7 @@ import { StudioModule } from './studio/studio.module';
       }),
     }),
     AiModule,
+    NotificationsModule,
     AuthModule,
     UsersModule,
     CoursesModule,

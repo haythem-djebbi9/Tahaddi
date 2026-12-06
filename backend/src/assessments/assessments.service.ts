@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.module';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Assessment, AssessmentAttempt, Question, QuestionResult } from './assessment.entities';
@@ -25,6 +26,7 @@ export class AssessmentsService {
     @InjectRepository(User) private users: Repository<User>,
     @InjectRepository(ParentLink) private links: Repository<ParentLink>,
     private gemini: GeminiService,
+    private notes: NotificationsService,
   ) {}
 
   /** Clean questions from the AI or the editor: ids, types, options, points. */
@@ -186,6 +188,8 @@ ${Math.min(dto.count || 8, 20)} أسئلة متدرجة الصعوبة: أغلب
     this.totals(attempt);
     attempt.status = results.some((r) => r.by === 'PENDING') ? 'SUBMITTED' : 'GRADED';
     const saved = await this.attempts.save(attempt);
+    const st = await this.users.findOne({ where: { id: studentId } });
+    await this.notes.notifyAdmins({ kind: 'test', title: '📝 إجابة اختبار جديدة', body: `${st?.fullName || 'تلميذ'} أجاب عن «${t.title}»${saved.status === 'SUBMITTED' ? ' — تحتاج تصحيحاً' : ''}`, link: `/admin/tests/${t.id}` });
     return { ok: true, status: saved.status };
   }
 
@@ -241,8 +245,9 @@ ${open.map((q) => `- id=${q.id} | الحد الأقصى=${q.points} | السؤا
 
   /** Admin review: change any question's points, the level and the note, then release the result. */
   async review(attemptId: string, dto: { points?: Record<string, number>; feedback?: Record<string, string>; level?: string; reviewerNote?: string; released?: boolean }) {
-    const a = await this.attempts.findOne({ where: { id: attemptId } });
+    const a = await this.attempts.findOne({ where: { id: attemptId }, relations: ['assessment'] });
     if (!a) throw new NotFoundException('الإجابة غير موجودة');
+    const wasReleased = a.released;
     a.results = a.results.map((r) => {
       const p = dto.points?.[r.qid];
       const f = dto.feedback?.[r.qid];
@@ -258,13 +263,19 @@ ${open.map((q) => `- id=${q.id} | الحد الأقصى=${q.points} | السؤا
       a.released = !!dto.released;
     }
     a.status = a.results.some((r) => r.points === null) ? 'SUBMITTED' : 'REVIEWED';
-    return this.attempts.save(a);
+    const saved = await this.attempts.save(a);
+    if (a.released && !wasReleased) {
+      await this.notes.notifyStudentAndParents(a.studentId, {
+        kind: 'test', title: '📊 نتيجة الاختبار جاهزة', body: `«${a.assessment?.title || ''}»: ${a.grade20}/20 — ${a.level}`, link: `/learn/tests/${a.assessmentId}`,
+      });
+    }
+    return saved;
   }
 
   // ---------------- parents ----------------
-  async forChild(parentId: string, studentId: string) {
-    if (!(await this.links.count({ where: { parentId, studentId } }))) throw new ForbiddenException('هذا الطفل غير مرتبط بحسابك');
-    const list = await this.attempts.find({ where: { studentId, released: true }, relations: ['assessment'], order: { submittedAt: 'DESC' } });
+  async forChild(parentId: string, studentId: string, asAdmin = false) {
+    if (!asAdmin && !(await this.links.count({ where: { parentId, studentId } }))) throw new ForbiddenException('هذا الطفل غير مرتبط بحسابك');
+    const list = await this.attempts.find({ where: asAdmin ? { studentId } : { studentId, released: true }, relations: ['assessment'], order: { submittedAt: 'DESC' } });
     return list.map((a) => ({
       id: a.id, title: a.assessment.title, subject: a.assessment.subject, grade: a.assessment.grade, submittedAt: a.submittedAt,
       score: a.score, maxScore: a.maxScore, grade20: a.grade20, level: a.level, reviewerNote: a.reviewerNote, aiSummary: a.aiSummary,

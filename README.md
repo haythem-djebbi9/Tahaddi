@@ -1,110 +1,196 @@
-# Tahaddi Academy Kids 🧠
+# Tahaddi Academy Kids — أكاديمية تحدي للأطفال
 
-منصة تعليمية متكاملة للأطفال — **React + NestJS + PostgreSQL**، مع تكامل **Gemini AI** للألعاب وتحليل SEO/GEO.
-
-منصة واحدة بأربعة فضاءات مترابطة: الموقع التعريفي + المتجر، نظام إدارة التعلّم للمعلّم (LMS)،
-مساحة ولي الأمر، ومساحة الطالب.
-
----
-
-## ✨ الميزات
-
-### 1) الموقع العام + المتجر
-- صفحات عربية RTL: الرئيسية، البرامج (ديناميكية من قاعدة البيانات)، المتجر، من نحن، اتصل بنا.
-- تسجيل/دخول بأربعة أدوار.
-
-### 2) نظام إدارة التعلّم للمعلّم (LMS)
-- إنشاء **دورات** ضمن 3 برامج (الذكاء والتركيز / تحدي القراءة / تحدي الدماغ).
-- إضافة **دروس** بمحتوى نصّي وفيديو.
-- رفع **ملفات PDF / صور** لكل درس.
-- **تحليل SEO / GEO مباشر** أثناء كتابة نموذج الدورة: مقاييس حيّة + قائمة فحوصات + اقتراحات.
-- **اقتراحات ذكية (Gemini)**: عنوان ميتا، وصف، كلمات مفتاحية، أسئلة شائعة، نصيحة GEO — بضغطة زر.
-- **توليد ألعاب بالذكاء الاصطناعي** (اختبار / توصيل) من محتوى الدرس مباشرة.
-
-### 3) مساحة ولي الأمر (ربط بالطالب)
-- **إنشاء حساب طفل** مباشرة (يُولَّد بريد + كلمة مرور + رمز ربط) — أو **الربط برمز الطالب** `TAH-XXXX`.
-- **تقرير تحليلي كامل**: النقاط، الوقت، متوسط النتائج، تقدّم كل دورة، وآخر الأنشطة.
-- **ملاحظات مخصّصة لولي الأمر فقط** (لا تظهر للطفل) — تُولَّد بالذكاء الاصطناعي أو محلياً.
-
-### 4) مساحة الطالب (ألعاب + تقدّم)
-- واجهة محفّزة: النقاط، المستوى، الأوسمة.
-- التسجيل في الدورات، عرض الدروس مع علامات الإكمال.
-- **تشغيل الألعاب** (اختبار متعدد الخيارات / توصيل) مع تصحيح فوري ومنح نقاط.
-- إنهاء الدرس → منح نقاط + تحديث التقدّم.
-
-> 🔒 **فصل الخصوصية**: الطالب يرى تجربة محفّزة (نقاط/أوسمة) بينما يرى ولي الأمر تحليلات
-> كاملة وملاحظات تربوية لا تصل للطالب أبداً (تم التحقق: `parentNote` غير موجود في استجابات الطالب).
+Plateforme éducative complète pour enfants, en arabe (RTL) : site vitrine et boutique de livres,
+cours en ligne (LMS) avec jeux générés par l'IA, espaces **parent**, **enfant**, **partenaire**
+(enseignant / crèche / centre), **enseignant** et **administration**, tests de niveau corrigés par l'IA
+et tableau de bord BI.
 
 ---
 
-## 🏗️ البنية
+## 1. Démarrage rapide (Windows)
+
+Prérequis : **Node.js 20+** et **Docker Desktop**.
+
+| Étape | Action |
+|---|---|
+| 1. Installer (une seule fois) | Double-cliquez **`tahaddi-install.bat`** : installe, construit, crée la base de données et le contenu de démonstration. |
+| 2. Activer l'IA (facultatif) | Collez votre clé Gemini dans `backend\.env` → `GEMINI_API_KEY=` ([clé gratuite](https://aistudio.google.com/app/apikey)). Sans clé, la plateforme fonctionne avec ses modèles intégrés. |
+| 3. Lancer | Double-cliquez **`tahaddi-start.bat`** → le site s'ouvre sur **http://localhost:4000** |
+| Arrêter | Fermez la fenêtre du serveur, ou double-cliquez **`tahaddi-stop.bat`** |
+| Sauvegarder | Double-cliquez **`tahaddi-backup.bat`** → base + fichiers envoyés dans le dossier `backups\` |
+
+> Lancez les scripts par double-clic (ou avec leur chemin complet, ex. `.\tahaddi-start.bat`).
+
+Un **guide d'utilisation en arabe** est intégré au site : menu « عن تحدي » → « دليل الاستخدام » (`/help`),
+avec une page par profil (parents, enfants, partenaires, enseignants, administration).
+
+---
+
+## 2. Comptes de démonstration
+
+| Profil | Identifiant | Mot de passe | Espace |
+|---|---|---|---|
+| Administration | `admin@tahaddi.kids` | `admin123` | `/admin` |
+| Parent (أم محمد, mère de سامي) | `parent@tahaddi.kids` | `parent123` | `/parent` |
+| Enfant (سامي, 8 ans) | `student@tahaddi.kids` | `student123` | `/learn` |
+| Partenaire (روضة النجاح, groupe `GRP-1001`) | `partner@tahaddi.kids` | `partner123` | `/partner` |
+| Enfants du partenaire | `amine` / `salma` | `kid123` | `/learn` |
+| Enseignante (الأستاذة نورة) | `teacher@tahaddi.kids` | `teacher123` | `/teacher` |
+
+> ⚠️ Avant une mise en ligne publique : changez ces mots de passe (Administration → المستخدمون →
+> « 🔑 كلمة مرور جديدة ») ou suspendez les comptes de démonstration.
+
+---
+
+## 3. Qui fait quoi — des parcours simples et reliés
+
+**Parent** — crée le compte de la famille (`/register`) → ajoute chaque enfant (identifiant + mot de passe)
+→ demande un pack pour l'enfant → l'administration l'active → 🔔 notification → suit le rapport de l'enfant
+(cours, temps, points, résultats des tests) → commande des livres (paiement à la livraison), demande une
+consultation, laisse un avis. Il peut redonner un mot de passe à son enfant.
+
+**Enfant** — se connecte avec son identifiant → « عالمي » : ses cours (vidéo, PDF, activités), ses jeux IA,
+ses tests de niveau, ses points et badges ; rejoint le groupe de son enseignant avec un code `GRP-…`.
+
+**Partenaire** (enseignant, crèche, centre) — postule sur `/partners` → l'administration valide et fixe sa
+remise sur les livres → crée ses groupes (code d'adhésion ou comptes créés par lui) → crée ses cours privés
+(ou avec l'IA) et les relie à ses groupes → commande les livres Tahaddi avec sa remise.
+
+**Enseignant** — compte créé par l'administration → crée des cours (vide ou « ✨ avec l'IA »), ajoute les
+leçons, vidéos, PDF et jeux, puis publie.
+
+**Administration** — la page d'accueil « ما ينتظرك » liste tout ce qui attend une action (demandes de packs,
+tests à corriger, commandes, partenaires, consultations, avis) avec un bouton vers l'écran concerné, plus la
+cloche 🔔. Menu : tableau de bord BI · cours · packs et demandes · tests (PDF → IA → correction → envoi
+du résultat) · utilisateurs (recherche, rapport complet d'un enfant, création de comptes enseignants,
+suspension, nouveau mot de passe) · partenaires et leurs élèves · consultations · avis · salons · commandes ·
+livres et boutique.
+
+### Notifications : chaque action prévient la bonne personne
+
+| Événement | Personne notifiée | Lien ouvert |
+|---|---|---|
+| Demande de pack | Administration | Packs → demandes |
+| Pack activé / refusé / suspendu | Enfant + parents | `/learn` · rapport de l'enfant |
+| Réponse à un test de niveau | Administration | Correction du test |
+| Résultat publié | Enfant + parents | Résultat · rapport de l'enfant |
+| Nouvelle commande de livres | Administration | Commandes « nouvelles » |
+| Commande confirmée / expédiée / livrée / annulée | Client | `/store/orders` |
+| Candidature partenaire | Administration | Partenaires |
+| Partenaire validé / suspendu | Partenaire | Espace partenaire |
+| Élève qui rejoint un groupe | Partenaire | Page du groupe |
+| Nouvel avis / avis publié | Administration / parent | Avis |
+| Nouvelle consultation / rendez-vous fixé | Administration / parent | Consultations |
+
+---
+
+## 4. Architecture
 
 ```
 ta7adi/
-├── backend/     NestJS + TypeORM + PostgreSQL + Gemini
-│   └── src/
-│       ├── auth/        JWT + أدوار (ADMIN, TEACHER, PARENT, STUDENT)
-│       ├── users/       المستخدمون + النقاط + رمز الربط
-│       ├── courses/     الدورات، الدروس، الملفات (رفع PDF)
-│       ├── seo/         محرّك تحليل SEO/GEO (حتمي) + اقتراحات AI
-│       ├── ai/          خدمة Gemini (مع fallback بدون مفتاح)
-│       ├── parent/      ربط ولي الأمر بالطالب + التقارير
-│       ├── progress/    تتبّع التقدّم + ملاحظات ولي الأمر
-│       ├── student/     التسجيل + الواجهة المحفّزة
-│       └── games/       توليد الألعاب بالذكاء الاصطناعي + التصحيح
-└── frontend/    React + Vite + TypeScript + Tailwind (RTL)
-    └── src/pages/   public / teacher / parent / student
+├── backend/            NestJS 10 + TypeORM + PostgreSQL + Gemini
+│   ├── src/            auth, users, courses, games, packages, assessments, partners,
+│   │                   community, orders, products, programs, studio, admin (BI, utilisateurs),
+│   │                   notifications, seed.ts (+ seed-content.ts)
+│   └── seed/content.json   contenu de démonstration (12 cours IA, 4 packs, 3 tests de niveau)
+├── frontend/           React 18 + Vite + TypeScript + Tailwind (arabe, RTL)
+├── tests/              tests automatiques de bout en bout (Python)
+└── tahaddi-*.bat       installation, démarrage, arrêt, sauvegarde
 ```
+
+* Le serveur (port **4000**) sert **le site et l'API** (`/api`) : une seule adresse à ouvrir.
+* Base de données : conteneur Docker **`tahaddi-pg`** (PostgreSQL 17, port 5434). Le schéma se met à jour
+  automatiquement au démarrage.
+* Fichiers envoyés (vidéos, PDF, images) : `backend\uploads\`.
+* IA : Gemini (`gemini-flash-lite-latest`, palier gratuit ≈ 15 requêtes/minute) ; en cas d'indisponibilité,
+  des modèles intégrés prennent le relais (jeux, conseils, tests).
+
+### Configuration (`backend\.env`, modèle : `backend\.env.example`)
+
+| Variable | Rôle |
+|---|---|
+| `PORT` | Port du site et de l'API (4000) |
+| `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASS`, `DB_NAME` | Connexion PostgreSQL |
+| `JWT_SECRET`, `JWT_EXPIRES` | Sécurité des sessions (secret généré par l'installateur) |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_TIMEOUT_MS` | Intelligence artificielle |
+
+### Bases de données sur ce poste
+
+| Base | Contenu |
+|---|---|
+| `tahaddi_clean` | **Base livrée et utilisée** : comptes et contenu de démonstration propres |
+| `tahaddi` | Ancienne base de développement, conservée intacte (avec les données de test) |
+| `tahaddi_test` | Base réservée aux tests automatiques (serveur de test sur le port 4100) |
+
+Pour changer de base : modifiez `DB_NAME` dans `backend\.env`, puis relancez.
 
 ---
 
-## 🚀 التشغيل
+## 5. Sauvegarde et restauration
 
-### المتطلبات: Docker, Node 20+
+`tahaddi-backup.bat` crée `backups\tahaddi-AAAA-MM-JJ_HHMM.sql` (base) et `uploads-….zip` (fichiers).
+Copiez ce dossier sur un disque externe.
 
-### 1) قاعدة البيانات (Docker)
-```bash
-docker run -d --name tahaddi-pg \
-  -e POSTGRES_USER=tahaddi -e POSTGRES_PASSWORD=tahaddi_pass -e POSTGRES_DB=tahaddi \
-  -p 5434:5432 postgres:17-alpine
+Restaurer **dans une nouvelle base** (sans rien écraser) :
+
+```powershell
+docker exec tahaddi-pg createdb -U tahaddi tahaddi_restore
+docker cp backups\tahaddi-2026-12-07_0021.sql tahaddi-pg:/tmp/restore.sql
+docker exec tahaddi-pg psql -U tahaddi -d tahaddi_restore -f /tmp/restore.sql
 ```
 
-### 2) الخلفية (Backend)
-```bash
-cd backend
-npm install
-npm run seed        # ينشئ الجداول + بيانات تجريبية
-npm run start:prod  # http://localhost:4000/api
-```
-
-### 3) الواجهة (Frontend)
-```bash
-cd frontend
-npm install
-npm run dev         # http://localhost:5173
-```
+Puis `DB_NAME=tahaddi_restore` dans `backend\.env`, décompressez `uploads-….zip` dans `backend\uploads\`
+et relancez Tahaddi.
 
 ---
 
-## 🔑 مفتاح Gemini (للميزات الذكية)
+## 6. Tests automatiques
 
-افتح `backend/.env` وضع مفتاحك:
+Les tests tournent sur un **serveur de test séparé** (port 4100, base `tahaddi_test`) pour ne jamais
+toucher aux données présentées au client :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tests\test-server.ps1
 ```
-GEMINI_API_KEY=ضع_مفتاحك_هنا
-GEMINI_MODEL=gemini-2.0-flash
+
+Puis, dans un autre terminal :
+
+```powershell
+$env:TAHADDI_API = 'http://localhost:4100/api'; python tests\delivery_flows.py
 ```
-ثم أعد تشغيل الخلفية. **بدون المفتاح** يعمل كل شيء عبر بدائل محلية (ألعاب نموذجية + تحليل SEO/GEO حتمي)،
-ومع المفتاح تُفعَّل: توليد الأسئلة من محتوى الدرس، اقتراحات SEO/GEO، وملاحظات ولي الأمر الذكية.
+
+| Suite | Vérifie |
+|---|---|
+| `delivery_flows.py` | notifications sur tous les parcours, gestion des utilisateurs, comptes famille, rapport enfant côté admin |
+| `regression.py` | comptes, cours, jeux, progression, boutique et commandes |
+| `partners_community.py` | partenaires, groupes, remises, avis, consultations, salons, statistiques |
+| `assessments_studio.py` | tests depuis PDF, correction IA, studio de cours et de packs IA |
+| `packs_partner_students.py` | packs payants de cours existants, élèves des partenaires |
+
+Dernière exécution : **178 vérifications, toutes réussies**.
 
 ---
 
-## 👤 الحسابات التجريبية
+## 7. Développement
 
-| الدور | البريد | كلمة المرور |
-|------|--------|-------------|
-| مدير | admin@tahaddi.kids | admin123 |
-| معلّم | teacher@tahaddi.kids | teacher123 |
-| ولي أمر | parent@tahaddi.kids | parent123 |
-| طالب | student@tahaddi.kids | student123 |
+```powershell
+cd backend; npm run start:dev
+```
 
-> ولي الأمر `parent@tahaddi.kids` مرتبط بالطالب **سامي** (رمز `TAH-1001`).
+```powershell
+cd frontend; npm run dev
+```
+
+Le site de développement est sur http://localhost:5173 (l'API est relayée vers le port 4000) ; la page de
+connexion y affiche les comptes de démonstration. Pour les afficher aussi dans une version construite :
+`$env:VITE_DEMO='1'; npm run build`. Après une modification : `npm run build` dans `frontend` et/ou `backend`,
+puis relancez `tahaddi-start.bat`.
+
+## 8. Avant une mise en ligne publique
+
+* Changer ou suspendre les comptes de démonstration ; garder `backend\.env` privé (clé Gemini, secret JWT).
+* Placer un proxy HTTPS (Caddy, Nginx…) devant le port 4000 et ouvrir uniquement le 443.
+* Ne pas exposer PostgreSQL : les nouvelles installations le lient à `127.0.0.1` (le conteneur de
+  développement actuel écoute sur toutes les interfaces).
+* Les packs ne se paient pas en ligne : l'administration les active après paiement (espèces / virement).
+* Sauvegarde régulière avec `tahaddi-backup.bat`.

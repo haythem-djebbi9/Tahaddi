@@ -18,6 +18,6 @@ async function bootstrap() {
   const port = process.env.PORT || 4000;
   await app.listen(port);
   // eslint-disable-next-line no-console
-  console.log(`\n🚀 Tahaddi backend running on http://localhost:${port}/api\n`);
+  console.log(`\n🚀 Tahaddi is running: http://localhost:${port}   (API: http://localhost:${port}/api)\n`);
 }
 bootstrap();

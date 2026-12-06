@@ -36,7 +36,7 @@ export default function ForTeachers() {
         title={<span className="text-brand-blue">للمعلمين</span>}
         subtitle="أدوات ذكية لتعليم أكثر تفاعلاً وفعالية"
         desc="نمنح المعلمين منصة تعليمية متكاملة تساعدهم على تقديم تجربة تعليمية حديثة، ممتعة ونتائج ملموسة لمساعدة كل طفل على تطوير مهاراته وتحقيق إمكاناته."
-        cta={{ to: '/register', label: 'ابدأ الآن ←' }}
+        cta={{ to: '/partners', label: 'انضم كشريك ←' }}
         trust={[
           { icon: 'chart', text: 'يدعم التعلم داخل الصف' }, { icon: 'target', text: 'سهل الاستخدام' },
           { icon: 'people', text: 'لجميع المعلمين' }, { icon: 'puzzle', text: 'أنشطة جاهزة' },

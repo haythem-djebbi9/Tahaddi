@@ -54,7 +54,7 @@ function BiSection() {
               </div>
             ))}
           </div>
-          <div className="grid lg:grid-cols-3 gap-4">
+          <div className="grid xl:grid-cols-3 gap-4">
             <Panel title="🪜 مسار التلاميذ">
               <Bars items={[
                 { label: 'تلاميذ مسجّلون', value: d.funnel.students }, { label: 'في دورة', value: d.funnel.enrolled },
@@ -137,11 +137,10 @@ export default function AdminStats() {
   const activeRegions = s.regions.filter((r: any) => r.parents + r.students + r.partners + r.orders + r.consultations > 0).length;
 
   return (
-    <DashboardShell title="لوحة القيادة والإحصائيات (BI)" accent="purple"
-      right={<button onClick={() => nav('/admin')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>}>
+    <DashboardShell title="لوحة القيادة والإحصائيات (BI)" accent="purple">
       <BiSection />
       <h2 className="text-lg font-black text-brand-ink mb-3">📋 التفاصيل (كل الفترات)</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-8 gap-3 mb-6">
         <Tile emoji="👥" label="المستخدمون" value={totalUsers} />
         <Tile emoji="🗺️" label="ولايات نشطة" value={`${activeRegions}/24`} />
         <Tile emoji="🤝" label="شركاء معتمدون" value={s.partners.byStatus.APPROVED || 0} note={s.partners.byStatus.PENDING ? `${s.partners.byStatus.PENDING} قيد المراجعة` : undefined} />

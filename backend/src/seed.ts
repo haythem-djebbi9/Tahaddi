@@ -26,6 +26,7 @@ import { LearningPackage } from './packages/learning-package.entity';
 import { PackagesService } from './packages/packages.service';
 import { GroupMember, PartnerGroup, PartnerProfile } from './partners/partner.entities';
 import { Consultation, ParentReview, Salon } from './community/community.entities';
+import { importDemoContent } from './seed-content';
 
 async function run() {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: ['error', 'warn'] });
@@ -430,6 +431,9 @@ async function run() {
     ]);
     for (const c of saved) await consultsRepo.update(c.id, { number: `CS-${1000 + c.seq}` });
   }
+
+  // AI-made courses, packs and level tests (seed/content.json)
+  await importDemoContent(app);
 
   console.log('\n✅ Seed complete!');
   console.log('----------------------------------------');

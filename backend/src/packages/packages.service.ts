@@ -1,4 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { NotificationsService } from '../notifications/notifications.module';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { Subject } from './subject.entity';
@@ -41,6 +42,7 @@ export class PackagesService {
     @InjectRepository(Enrollment) private enrollments: Repository<Enrollment>,
     @InjectRepository(ParentLink) private links: Repository<ParentLink>,
     @InjectRepository(User) private users: Repository<User>,
+    private notes: NotificationsService,
   ) {}
 
   // ---------------- Subjects ----------------
@@ -170,6 +172,8 @@ export class PackagesService {
       message: message || null, note: null, decidedAt: null, decidedById: null,
     });
     await this.requests.save(r);
+    const st = await this.users.findOne({ where: { id: studentId } });
+    await this.notes.notifyAdmins({ kind: 'pack', title: '📥 طلب باقة جديد', body: `${st?.fullName || 'تلميذ'} طلب «${p.title}»`, link: '/admin/packages?tab=requests' });
     return this.shapeRequest(await this.requests.findOne({ where: { id: r.id } }));
   }
 
@@ -207,6 +211,8 @@ export class PackagesService {
     Object.assign(r, { status, note: note || null, decidedById: adminId, decidedAt: new Date() });
     await this.requests.save(r);
     if (status === 'APPROVED') await this.enrollAll(r.studentId, r.package);
+    const title = status === 'APPROVED' ? '✅ تم تفعيل باقة' : status === 'REJECTED' ? '❌ لم يُقبل طلب الباقة' : '⏸️ تم إيقاف باقة';
+    await this.notes.notifyStudentAndParents(r.studentId, { kind: 'pack', title, body: `«${r.package?.title || ''}»${note ? ` — ${note}` : ''}`, link: '/learn' });
     return this.shapeRequest(r);
   }
 

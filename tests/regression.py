@@ -4,9 +4,9 @@ Run:  python tests/regression.py
 Covers: auth & roles, teacher course/lessons/AI quiz, parent -> child accounts, progress, packages gating,
 book orders (guest + tracking + admin workflow + stock), kids AI games (7 types) with hints and history.
 """
-import json, random, sys, time, urllib.error, urllib.parse, urllib.request
+import os, json, random, sys, time, urllib.error, urllib.parse, urllib.request
 
-B = "http://localhost:4000/api"
+B = os.environ.get("TAHADDI_API", "http://localhost:4000/api")
 results = []
 
 

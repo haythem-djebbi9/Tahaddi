@@ -1,20 +1,17 @@
 import { useState } from 'react';
 import { GOVERNORATES } from '../../cart';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth, homeFor } from '../../auth';
+import { useAuth } from '../../auth';
 import { Mascot } from '../../components/Mascot';
 
-const roles = [
-  { key: 'PARENT', label: 'ولي أمر', emoji: '👨‍👩‍👧', desc: 'تابع تقدم طفلك' },
-  { key: 'TEACHER', label: 'معلم', emoji: '👩‍🏫', desc: 'أنشئ الدورات والدروس' },
-  { key: 'STUDENT', label: 'طالب', emoji: '🧒', desc: 'تعلم والعب' },
-];
-
+/**
+ * Families sign up here (one parent account), then create a simple login for each child from their space.
+ * Teachers, kindergartens and centers apply as partners; staff accounts are created by the admin.
+ */
 export default function Register() {
   const { register } = useAuth();
   const nav = useNavigate();
-  const [role, setRole] = useState('PARENT');
-  const [form, setForm] = useState({ fullName: '', email: '', password: '', age: 7, region: '' });
+  const [form, setForm] = useState({ fullName: '', email: '', phone: '', password: '', region: '' });
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -24,13 +21,13 @@ export default function Register() {
     e.preventDefault();
     setErr(''); setBusy(true);
     try {
-      const payload: any = { ...form, role };
-      if (role !== 'STUDENT') delete payload.age;
-      if (!payload.region) delete payload.region;
-      const u = await register(payload);
-      nav(homeFor(u.role));
+      const payload: any = { ...form, role: 'PARENT' };
+      if (!payload.phone) delete payload.phone;
+      await register(payload);
+      nav('/parent?welcome=1');
     } catch (e: any) {
-      setErr(e?.response?.data?.message || 'تعذّر إنشاء الحساب');
+      const m = e?.response?.data?.message;
+      setErr(Array.isArray(m) ? m.join(' — ') : m || 'تعذّر إنشاء الحساب');
     } finally { setBusy(false); }
   };
 
@@ -39,58 +36,62 @@ export default function Register() {
       <div className="w-full max-w-lg">
         <div className="text-center mb-5">
           <div className="flex justify-center"><Mascot size={80} /></div>
-          <h1 className="text-2xl font-black text-brand-ink mt-2">إنشاء حساب جديد</h1>
-          <p className="text-slate-500 text-sm">ابدأ رحلة طفلك مع تحدي</p>
+          <h1 className="text-2xl font-black text-brand-ink mt-2">حساب العائلة</h1>
+          <p className="text-slate-500 text-sm">حساب واحد لولي الأمر، ثم تضيف أطفالك في خطوة واحدة.</p>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 mb-4">
-          {roles.map((r) => (
-            <button key={r.key} onClick={() => setRole(r.key)}
-              className={`rounded-2xl p-3 text-center border-2 transition ${
-                role === r.key ? 'border-brand-pink bg-pink-50' : 'border-slate-200 bg-white'
-              }`}>
-              <div className="text-2xl">{r.emoji}</div>
-              <div className="font-black text-sm text-brand-ink">{r.label}</div>
-              <div className="text-[10px] text-slate-500">{r.desc}</div>
-            </button>
+        <ol className="grid grid-cols-3 gap-2 mb-4 text-center">
+          {[['1', '👨‍👩‍👧', 'أنشئ حسابك'], ['2', '🧒', 'أضف أطفالك'], ['3', '🚀', 'يبدأ الطفل التعلّم']].map(([n, e, t]) => (
+            <li key={n} className="rounded-2xl bg-white border border-slate-100 p-3">
+              <div className="text-2xl">{e}</div>
+              <div className="text-xs font-black text-brand-navy mt-1">{n}. {t}</div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         <form onSubmit={submit} className="card space-y-4">
           {err && <div className="bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold">{err}</div>}
           <div>
-            <label className="label">الاسم الكامل</label>
-            <input className="input" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} required />
+            <label className="label">الاسم الكامل (ولي الأمر)</label>
+            <input className="input" value={form.fullName} onChange={(e) => set('fullName', e.target.value)} required minLength={3} autoComplete="name" />
           </div>
-          <div>
-            <label className="label">البريد الإلكتروني</label>
-            <input type="email" className="input" value={form.email} onChange={(e) => set('email', e.target.value)} required />
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="label">البريد الإلكتروني</label>
+              <input type="email" dir="ltr" className="input" value={form.email} onChange={(e) => set('email', e.target.value)} required autoComplete="email" />
+            </div>
+            <div>
+              <label className="label">الهاتف</label>
+              <input type="tel" dir="ltr" className="input" placeholder="اختياري" value={form.phone} onChange={(e) => set('phone', e.target.value)} autoComplete="tel" />
+            </div>
           </div>
-          <div>
-            <label className="label">كلمة المرور</label>
-            <input type="password" className="input" value={form.password} onChange={(e) => set('password', e.target.value)} required minLength={4} />
-          </div>
-          {role !== 'STUDENT' && (
+          <div className="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label className="label">كلمة المرور</label>
+              <input type="password" className="input" value={form.password} onChange={(e) => set('password', e.target.value)} required minLength={6} autoComplete="new-password" placeholder="6 أحرف على الأقل" />
+            </div>
             <div>
               <label className="label">الولاية</label>
-              <select className="input" value={form.region} onChange={(e) => set('region', e.target.value)} required={role === 'PARENT'}>
+              <select className="input" value={form.region} onChange={(e) => set('region', e.target.value)} required>
                 <option value="">— اختر —</option>
                 {GOVERNORATES.map((g) => <option key={g}>{g}</option>)}
               </select>
             </div>
-          )}
-          {role === 'STUDENT' && (
-            <div>
-              <label className="label">عمر الطفل</label>
-              <input type="number" min={3} max={18} className="input" value={form.age} onChange={(e) => set('age', +e.target.value)} />
-            </div>
-          )}
+          </div>
           <button disabled={busy} className="btn-pink w-full">{busy ? '…' : 'إنشاء الحساب ←'}</button>
-          <p className="text-center text-sm text-slate-500">
-            لديك حساب؟ <Link to="/login" className="text-brand-pink font-bold">تسجيل الدخول</Link>
-            <br />معلم أو روضة أو مركز؟ <Link to="/partners" className="text-brand-blue font-bold">كن شريكاً</Link>
-          </p>
+          <p className="text-center text-sm text-slate-500">لديك حساب؟ <Link to="/login" className="text-brand-pink font-bold">تسجيل الدخول</Link></p>
         </form>
+
+        <div className="grid sm:grid-cols-2 gap-3 mt-4 text-sm">
+          <div className="card bg-purple-50 py-3">
+            <div className="font-black text-brand-navy">🧒 أنا طفل</div>
+            <div className="text-slate-600 text-xs mt-1">اطلب من والديك إنشاء حسابك، ثم ادخل من <Link to="/login" className="font-bold text-brand-purple">صفحة الدخول</Link> باسم المستخدم.</div>
+          </div>
+          <div className="card bg-sky-50 py-3">
+            <div className="font-black text-brand-navy">👩‍🏫 معلم أو روضة أو مركز؟</div>
+            <div className="text-slate-600 text-xs mt-1">أنشئ مجموعاتك ودوراتك واحصل على تخفيض الكتب: <Link to="/partners" className="font-bold text-brand-blue">كن شريكاً</Link></div>
+          </div>
+        </div>
       </div>
     </div>
   );

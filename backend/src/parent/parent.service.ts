@@ -88,14 +88,24 @@ export class ParentService {
     return links.map((l) => ({ linkId: l.id, ...this.sanitize(l.student) }));
   }
 
+  async setChildPassword(parentId: string, studentId: string, password: string) {
+    await this.assertOwns(parentId, studentId);
+    const pwd = String(password || '').trim();
+    if (pwd.length < 4) throw new BadRequestException('كلمة المرور 4 أحرف على الأقل');
+    const u = await this.users.findOne({ where: { id: studentId } });
+    if (!u || u.role !== Role.STUDENT) throw new NotFoundException('الطفل غير موجود');
+    await this.users.update(studentId, { password: await bcrypt.hash(pwd, 10) });
+    return { ok: true, username: u.username || u.email, password: pwd };
+  }
+
   private async assertOwns(parentId: string, studentId: string) {
     const link = await this.links.findOne({ where: { parentId, studentId } });
     if (!link) throw new ForbiddenException('هذا الطالب غير مرتبط بحسابك');
   }
 
   /** Full analytics view for the parent — includes data students never see (parentNote). */
-  async childOverview(parentId: string, studentId: string) {
-    await this.assertOwns(parentId, studentId);
+  async childOverview(parentId: string, studentId: string, asAdmin = false) {
+    if (!asAdmin) await this.assertOwns(parentId, studentId);
     const student = await this.users.findOne({ where: { id: studentId } });
     const enrollments = await this.enrollments.find({ where: { studentId } });
     const prog = await this.progress.find({ where: { studentId }, order: { updatedAt: 'DESC' } });

@@ -30,7 +30,13 @@ export class ParentController {
 
   @Get('children/:studentId')
   overview(@CurrentUser() user: AuthUser, @Param('studentId') studentId: string) {
-    return this.parent.childOverview(user.id, studentId);
+    return this.parent.childOverview(user.id, studentId, user.role === Role.ADMIN);
+  }
+
+  /** A child forgot the password: the parent sets a new one. */
+  @Post('children/:studentId/password')
+  setPassword(@CurrentUser() user: AuthUser, @Param('studentId') studentId: string, @Body('password') password: string) {
+    return this.parent.setChildPassword(user.id, studentId, password);
   }
 
   @Delete('children/:studentId')

@@ -1,6 +1,6 @@
 import { Controller, Get, UseGuards } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../common/roles.guard';
 import { Roles } from '../common/roles.decorator';
@@ -15,6 +15,7 @@ import { LearningPackage } from '../packages/learning-package.entity';
 import { Order } from '../orders/order.entity';
 import { PartnerProfile } from '../partners/partner.entities';
 import { Consultation, ParentReview } from '../community/community.entities';
+import { AssessmentAttempt } from '../assessments/assessment.entities';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
@@ -32,11 +33,12 @@ export class AdminController {
     @InjectRepository(PartnerProfile) private partners: Repository<PartnerProfile>,
     @InjectRepository(ParentReview) private reviews: Repository<ParentReview>,
     @InjectRepository(Consultation) private consults: Repository<Consultation>,
+    @InjectRepository(AssessmentAttempt) private attempts: Repository<AssessmentAttempt>,
   ) {}
 
   @Get('overview')
   async overview() {
-    const [courses, published, lessons, students, teachers, parents, products, enrollments, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partnersTotal] =
+    const [courses, published, lessons, students, teachers, parents, products, enrollments, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partnersTotal, testsToGrade] =
       await Promise.all([
         this.courses.count(),
         this.courses.count({ where: { published: true } }),
@@ -53,6 +55,7 @@ export class AdminController {
         this.reviews.count({ where: { status: 'PENDING' } }),
         this.consults.count({ where: { status: 'NEW' } }),
         this.partners.count({ where: { status: 'APPROVED' } }),
+        this.attempts.count({ where: { status: In(['SUBMITTED', 'GRADED']) } }),
       ]);
 
     const byProgram: Record<string, number> = {};
@@ -62,7 +65,7 @@ export class AdminController {
 
     return {
       courses, published, drafts: courses - published, lessons,
-      students, teachers, parents, products, enrollments, byProgram, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partners: partnersTotal,
+      students, teachers, parents, products, enrollments, byProgram, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partners: partnersTotal, testsToGrade,
     };
   }
 }

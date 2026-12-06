@@ -107,10 +107,10 @@ class AssessmentsController {
 
   // ---------- parents ----------
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.PARENT)
+  @Roles(Role.PARENT, Role.ADMIN)
   @Get('child/:studentId')
   child(@CurrentUser() user: AuthUser, @Param('studentId') studentId: string) {
-    return this.s.forChild(user.id, studentId);
+    return this.s.forChild(user.id, studentId, user.role === Role.ADMIN);
   }
 
   // ---------- students ----------

@@ -2,9 +2,9 @@
 
 Run:  python tests/packs_partner_students.py   (backend on :4000 with seed data)
 """
-import json, random, sys, urllib.error, urllib.parse, urllib.request
+import os, json, random, sys, urllib.error, urllib.parse, urllib.request
 
-B = "http://localhost:4000/api"
+B = os.environ.get("TAHADDI_API", "http://localhost:4000/api")
 results = []
 
 

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './index.css';
@@ -27,38 +27,46 @@ import Reviews from './pages/public/Reviews';
 import Consultations from './pages/public/Consultations';
 import Salons from './pages/public/Salons';
 import Regions from './pages/public/Regions';
-import PartnerDashboard from './pages/partner/PartnerDashboard';
-import PartnerGroup from './pages/partner/PartnerGroup';
-import AdminPartners from './pages/admin/AdminPartners';
-import AdminStats from './pages/admin/AdminStats';
-import AdminCommunity from './pages/admin/AdminCommunity';
-import AdminTests from './pages/admin/AdminTests';
-import StudentTest from './pages/student/StudentTest';
 import About from './pages/public/About';
 import Contact from './pages/public/Contact';
 import Login from './pages/public/Login';
 import Register from './pages/public/Register';
 
-import TeacherDashboard from './pages/teacher/TeacherDashboard';
-import CourseEditor from './pages/teacher/CourseEditor';
-import AdminStore from './pages/admin/AdminStore';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import AdminPackages from './pages/admin/AdminPackages';
-import AdminOrders from './pages/admin/AdminOrders';
+import Help from './pages/public/Help';
+import { NotFound, ErrorBoundary } from './components/ErrorPages';
+import { ScrollToTop } from './components/ScrollToTop';
 
-import ParentDashboard from './pages/parent/ParentDashboard';
-import ChildOverview from './pages/parent/ChildOverview';
-
-import StudentHome from './pages/student/StudentHome';
-import StudentGames from './pages/student/StudentGames';
-import CoursePlayer from './pages/student/CoursePlayer';
-import LessonView from './pages/student/LessonView';
+// dashboards load on demand: the public site stays light
+const PartnerDashboard = lazy(() => import('./pages/partner/PartnerDashboard'));
+const PartnerGroup = lazy(() => import('./pages/partner/PartnerGroup'));
+const AdminPartners = lazy(() => import('./pages/admin/AdminPartners'));
+const AdminStats = lazy(() => import('./pages/admin/AdminStats'));
+const AdminCommunity = lazy(() => import('./pages/admin/AdminCommunity'));
+const AdminTests = lazy(() => import('./pages/admin/AdminTests'));
+const StudentTest = lazy(() => import('./pages/student/StudentTest'));
+const TeacherDashboard = lazy(() => import('./pages/teacher/TeacherDashboard'));
+const CourseEditor = lazy(() => import('./pages/teacher/CourseEditor'));
+const AdminStore = lazy(() => import('./pages/admin/AdminStore'));
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
+const AdminPackages = lazy(() => import('./pages/admin/AdminPackages'));
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
+const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
+const ParentDashboard = lazy(() => import('./pages/parent/ParentDashboard'));
+const ChildOverview = lazy(() => import('./pages/parent/ChildOverview'));
+const StudentHome = lazy(() => import('./pages/student/StudentHome'));
+const StudentGames = lazy(() => import('./pages/student/StudentGames'));
+const CoursePlayer = lazy(() => import('./pages/student/CoursePlayer'));
+const LessonView = lazy(() => import('./pages/student/LessonView'));
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <AuthProvider>
       <CartProvider>
-      <BrowserRouter>
+      {/* navigations run as transitions: the current screen stays visible while the next one loads */}
+      <BrowserRouter future={{ v7_startTransition: true }}>
+        <ErrorBoundary>
+        <ScrollToTop />
+        <Suspense fallback={<div className="min-h-screen grid place-items-center"><div className="animate-pulse text-brand-pink font-black text-2xl">تحميل…</div></div>}>
         <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<Home />} />
@@ -87,6 +95,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
+            <Route path="/help" element={<Help />} />
+            <Route path="*" element={<NotFound />} />
           </Route>
 
           <Route element={<ProtectedRoute roles={['TEACHER', 'ADMIN']} />}>
@@ -104,6 +114,8 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
 
           <Route element={<ProtectedRoute roles={['ADMIN']} />}>
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/users" element={<AdminUsers />} />
+            <Route path="/admin/courses" element={<TeacherDashboard />} />
             <Route path="/admin/store" element={<AdminStore />} />
             <Route path="/admin/packages" element={<AdminPackages />} />
             <Route path="/admin/orders" element={<AdminOrders />} />
@@ -127,8 +139,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/learn/lessons/:id" element={<LessonView />} />
           </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </Suspense>
+        </ErrorBoundary>
       </BrowserRouter>
       </CartProvider>
     </AuthProvider>

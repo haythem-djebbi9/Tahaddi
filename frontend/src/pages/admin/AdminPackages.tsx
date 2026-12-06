@@ -16,8 +16,7 @@ export default function AdminPackages() {
   useEffect(() => { loadPending(); }, [tab]);
 
   return (
-    <DashboardShell title="الباقات والمواد" accent="purple"
-      right={<button onClick={() => nav('/admin')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← لوحة الإدارة</button>}>
+    <DashboardShell title="الباقات والمواد" accent="purple">
       <div className="flex gap-2 mb-6 flex-wrap">
         <TabBtn active={tab === 'requests'} onClick={() => setParams({ tab: 'requests' })}>
           📥 طلبات الاشتراك {pending > 0 && <span className="mr-1 bg-brand-pink text-white rounded-full px-2 text-xs">{pending}</span>}
@@ -199,7 +198,7 @@ function PackagesTab() {
         </div>
       </div>
       {aiOpen && <AiPackStudio onClose={() => setAiOpen(false)} onCreated={() => { setAiOpen(false); load(); api.get('/courses/mine').then((r) => setCourses(r.data)); }} />}
-      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
         {list.map((p) => {
           const c = colorOf(p.subject?.color);
           return (
@@ -315,7 +314,7 @@ function SubjectsTab() {
 
   return (
     <div className="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
         {list.map((s) => {
           const c = colorOf(s.color);
           return (

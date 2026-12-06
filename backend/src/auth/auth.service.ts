@@ -50,6 +50,7 @@ export class AuthService {
     if (!user) throw new UnauthorizedException('بيانات الدخول غير صحيحة');
     const ok = await bcrypt.compare(dto.password, user.password);
     if (!ok) throw new UnauthorizedException('بيانات الدخول غير صحيحة');
+    if (!user.active) throw new UnauthorizedException('هذا الحساب موقوف، تواصل مع إدارة تحدي');
     return { token: this.sign(user), user: this.publicUser(user) };
   }
 

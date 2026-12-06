@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { SubjectIcon, StatusBadge, colorOf, REQUESTER } from '../../components/PackageUi';
+import { useAuth } from '../../auth';
 
 export default function ChildOverview() {
   const { id } = useParams();
@@ -11,19 +12,23 @@ export default function ChildOverview() {
   const [data, setData] = useState<any>(null);
   const [packs, setPacks] = useState<any[]>([]);
   const [tests, setTests] = useState<any[]>([]);
+  const [err, setErr] = useState('');
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
+  const back = isAdmin ? { to: '/admin/users?role=STUDENT', label: '← المستخدمون' } : { to: '/parent', label: '← أطفالي' };
 
   useEffect(() => {
-    api.get(`/parent/children/${id}`).then((r) => setData(r.data));
+    api.get(`/parent/children/${id}`).then((r) => setData(r.data)).catch((e) => setErr(e?.response?.data?.message || 'تعذّر تحميل التقرير'));
     api.get(`/packages/child/${id}`).then((r) => setPacks(r.data)).catch(() => {});
     api.get(`/assessments/child/${id}`).then((r) => setTests(r.data)).catch(() => {});
   }, [id]);
 
-  if (!data) return <DashboardShell title="تقرير الطفل" accent="pink"><div className="card">تحميل…</div></DashboardShell>;
+  if (!data) return <DashboardShell title="تقرير الطفل" accent="pink"><div className="card">{err ? <div className="text-center py-6"><div className="text-red-600 font-bold">{err}</div><button onClick={() => nav(back.to)} className="btn-ghost mt-3">{back.label}</button></div> : 'تحميل…'}</div></DashboardShell>;
   const { student, stats, perCourse, recentActivity } = data;
 
   return (
     <DashboardShell title="تقرير الطفل" accent="pink"
-      right={<button onClick={() => nav('/parent')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← أطفالي</button>}>
+      right={<button onClick={() => nav(back.to)} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">{back.label}</button>}>
       <div className="card flex items-center gap-4 mb-6">
         <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-300 to-blue-300 grid place-items-center text-3xl">🧒</div>
         <div>
@@ -94,7 +99,7 @@ export default function ChildOverview() {
       <div className="card mt-6">
         <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
           <h3 className="font-black text-brand-ink">📦 باقات المواد</h3>
-          <button onClick={() => nav(`/packages?child=${id}`)} className="btn-pink text-sm py-2">+ طلب باقة لطفلي</button>
+          {!isAdmin && <button onClick={() => nav(`/packages?child=${id}`)} className="btn-pink text-sm py-2">+ طلب باقة لطفلي</button>}
         </div>
         {packs.length === 0 ? (
           <p className="text-sm text-slate-400">لا توجد باقات بعد. اطلب باقة مادة لطفلك، وتُفعَّل بعد موافقة الإدارة.</p>

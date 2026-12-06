@@ -4,7 +4,7 @@ Run:  python tests/assessments_studio.py   (backend on :4000 with seed data; use
 """
 import json, os, random, sys, time, uuid, urllib.error, urllib.parse, urllib.request
 
-B = "http://localhost:4000/api"
+B = os.environ.get("TAHADDI_API", "http://localhost:4000/api")
 HERE = os.path.dirname(os.path.abspath(__file__))
 results = []
 

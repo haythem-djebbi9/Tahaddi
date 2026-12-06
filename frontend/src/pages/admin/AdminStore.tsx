@@ -21,7 +21,6 @@ export default function AdminStore() {
   return (
     <DashboardShell title="إدارة المتجر" accent="purple"
       right={<div className="flex gap-2">
-        <a href="/admin/orders" className="bg-white/20 text-white rounded-full px-4 py-1.5 text-sm font-black">🧾 الطلبات</a>
         <button onClick={() => setEditing({ ...empty })} className="bg-white text-brand-purple rounded-full px-4 py-1.5 text-sm font-black">+ منتج جديد</button>
       </div>}>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
@@ -41,7 +40,7 @@ export default function AdminStore() {
         ))}
         <input className="input py-2 w-48 mr-auto" placeholder="بحث بالاسم" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-4">
         {products.filter((p) => (!cat || p.category === cat) && (!search || p.title.includes(search))).map((p) => (
           <div key={p.id} className="card p-3 text-center flex flex-col">
             <img src={p.image} alt={p.title} className="w-full h-28 object-contain mb-2 rounded-xl bg-slate-50" />
@@ -112,8 +111,8 @@ function ProductModal({ product, onClose, onSaved }: { product: any; onClose: ()
           <h3 className="text-xl font-black text-brand-ink">{p.id ? 'تعديل منتج' : 'منتج جديد'}</h3>
           <button onClick={onClose} className="text-slate-400 text-xl">✕</button>
         </div>
-        <div className="grid lg:grid-cols-3 gap-5">
-          <div className="lg:col-span-2 card space-y-3">
+        <div className="grid xl:grid-cols-3 gap-5">
+          <div className="xl:col-span-2 card space-y-3">
             <div><label className="label">اسم المنتج</label><input className="input" value={p.title} onChange={(e) => set('title', e.target.value)} /></div>
             <div className="grid grid-cols-3 gap-2">
               <div><label className="label">الفئة</label>
@@ -152,7 +151,7 @@ function ProductModal({ product, onClose, onSaved }: { product: any; onClose: ()
               {p.id && <button onClick={del} className="btn-ghost text-red-500">حذف</button>}
             </div>
           </div>
-          <div className="lg:col-span-1">
+          <div className="xl:col-span-1">
             <SeoPanel input={seoInput} onApplyAI={(ai) => {
               if (ai.metaTitle) set('metaTitle', ai.metaTitle);
               if (ai.metaDescription) set('metaDescription', ai.metaDescription);

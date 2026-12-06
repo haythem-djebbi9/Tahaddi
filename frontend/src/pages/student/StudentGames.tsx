@@ -45,8 +45,7 @@ export default function StudentGames() {
   };
 
   return (
-    <DashboardShell title="ألعابي الذكية" accent="purple"
-      right={<button onClick={() => nav('/learn')} className="bg-white/20 rounded-full px-3 py-1.5 text-sm font-bold">← عالمي</button>}>
+    <DashboardShell title="ألعابي الذكية" accent="purple">
       <div className="card bg-gradient-to-l from-purple-100 to-pink-100 mb-6 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-black text-brand-ink">ألعاب ذكية من صنع الذكاء الاصطناعي 🤖</h1>

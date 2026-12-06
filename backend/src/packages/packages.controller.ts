@@ -37,10 +37,10 @@ export class PackagesController {
 
   // ---------- parent (for a linked child) ----------
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.PARENT)
+  @Roles(Role.PARENT, Role.ADMIN)
   @Get('child/:studentId')
   async child(@CurrentUser() user: AuthUser, @Param('studentId') studentId: string) {
-    await this.packs.assertParentOf(user.id, studentId);
+    if (user.role !== Role.ADMIN) await this.packs.assertParentOf(user.id, studentId);
     return this.packs.forStudent(studentId);
   }
 

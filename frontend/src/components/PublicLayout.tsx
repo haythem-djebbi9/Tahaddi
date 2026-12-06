@@ -35,6 +35,7 @@ const NAV: Entry[] = [
     { to: '/about', label: 'من نحن', desc: 'قصتنا ورؤيتنا وقيمنا' },
     { to: '/salons', label: '🎪 الصالونات والفعاليات', desc: 'ورشات ومعارض قريبة منك' },
     { to: '/regions', label: '🗺️ تحدي في ولايتك', desc: 'الشركاء والفعاليات في الولايات'  },
+    { to: '/help', label: '❓ دليل الاستخدام', desc: 'خطوات بسيطة لكل مستخدم' },
     { to: '/faq', label: 'الأسئلة الشائعة', desc: 'إجابات واضحة لكل استفساراتك' },
     { to: '/contact', label: 'اتصل بنا', desc: 'نحن هنا لمساعدتك' },
   ] },
@@ -165,13 +166,13 @@ export function PublicLayout() {
             <Social />
           </div>
           <FooterCol title="روابط سريعة" links={[['/', 'الرئيسية'], ['/programs', 'برامجنا'], ['/platform', 'المنصة التعليمية'], ['/store', 'المتجر']]} />
-          <FooterCol title="للأولياء" links={[['/for-parents', 'مزايا المنصة'], ['/faq', 'الأسئلة الشائعة'], ['/contact', 'تواصل معنا']]} />
-          <FooterCol title="للمعلمين" links={[['/for-teachers', 'انضم كمعلم'], ['/for-teachers', 'أدوات التدريس'], ['/programs', 'الدورات']]} />
-          <FooterCol title="من نحن" links={[['/about', 'قصتنا'], ['/about', 'رؤيتنا'], ['/contact', 'اتصل بنا']]} />
+          <FooterCol title="للأولياء" links={[['/register', 'حساب العائلة'], ['/help', 'دليل الاستخدام'], ['/store/orders', 'تتبّع طلبي'], ['/consultations', 'الاستشارات']]} />
+          <FooterCol title="للمعلمين والمراكز" links={[['/partners', 'كن شريكاً'], ['/for-teachers', 'أدوات التدريس'], ['/programs', 'برامجنا']]} />
+          <FooterCol title="من نحن" links={[['/about', 'قصتنا ورؤيتنا'], ['/reviews', 'آراء الأولياء'], ['/salons', 'الصالونات'], ['/contact', 'اتصل بنا']]} />
         </div>
         <div className="border-t border-white/10">
           <div className="mx-auto max-w-7xl px-4 py-4 flex flex-col md:flex-row gap-2 justify-between text-xs text-slate-400">
-            <span>جميع الحقوق محفوظة © 2025 Tahaddi Academy Kids</span>
+            <span>جميع الحقوق محفوظة © {new Date().getFullYear()} Tahaddi Academy Kids</span>
             <span className="flex gap-3"><Link to="/faq" className="hover:text-white">سياسة الخصوصية</Link>|<Link to="/faq" className="hover:text-white">الشروط والأحكام</Link></span>
           </div>
         </div>

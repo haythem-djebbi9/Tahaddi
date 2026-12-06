@@ -51,21 +51,17 @@ export default function PartnerDashboard() {
         <div className="card mb-5 bg-red-50 border-2 border-red-200 text-red-700 font-bold">⛔ حساب الشريك موقوف حالياً. تواصل مع الإدارة. {p.adminNote && `— ${p.adminNote}`}</div>
       )}
 
-      <div className="card mb-5 bg-gradient-to-l from-blue-100 to-sky-50 flex items-center gap-4 flex-wrap">
+      {tab === 'overview' && <div className="card mb-5 bg-gradient-to-l from-blue-100 to-sky-50 flex items-center gap-4 flex-wrap">
         <div className="w-16 h-16 rounded-2xl bg-white grid place-items-center text-4xl shadow-soft">🏫</div>
         <div className="flex-1 min-w-0">
           <h1 className="text-2xl font-black text-brand-navy">{p.organization}</h1>
           <div className="text-sm text-slate-600">{PARTNER_KINDS[p.kind]} • 📍 {p.region}{p.city && ` — ${p.city}`}</div>
         </div>
         {approved && <div className="text-center bg-white rounded-2xl px-5 py-3 shadow-soft"><div className="text-3xl font-black text-brand-pink">{p.discountPercent}%</div><div className="text-xs font-bold text-slate-500">تخفيضك على الكتب</div></div>}
-      </div>
+      </div>}
 
-      <div className="flex gap-2 mb-5 overflow-x-auto pb-1">
-        {TABS.map((t) => (
-          <button key={t.key} onClick={() => setTab(t.key)}
-            className={`px-4 py-2 rounded-full font-black text-sm whitespace-nowrap transition ${tab === t.key ? 'bg-brand-blue text-white shadow-soft' : 'bg-white text-slate-600 hover:bg-blue-50'}`}>{t.label}</button>
-        ))}
-      </div>
+      {/* the side menu (or the top bar on phones) switches tabs; this title says where we are */}
+      {tab !== 'overview' && <h2 className="text-xl font-black text-brand-navy mb-4">{TABS.find((t) => t.key === tab)?.label}</h2>}
 
       {tab === 'overview' && (
         <>
@@ -170,7 +166,7 @@ function GroupsTab({ groups, approved, onChanged }: { groups: any[]; approved: b
       {groups.length === 0 ? (
         <div className="card text-center text-slate-400 py-10">{approved ? 'لا مجموعات بعد — أنشئ مجموعتك الأولى.' : 'إنشاء المجموعات متاح بعد موافقة الإدارة على طلبك.'}</div>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {groups.map((g) => (
             <button key={g.id} onClick={() => nav(`/partner/groups/${g.id}`)} className="card text-right hover:-translate-y-1 transition">
               <div className="flex items-center gap-3">
@@ -232,7 +228,7 @@ function CoursesTab({ courses, onOpen }: { courses: any[]; onOpen: (id: string) 
         </form>
       )}
       {courses.length === 0 ? <div className="card text-center text-slate-400 py-10">لا دورات بعد.</div> : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
           {courses.map((c) => (
             <button key={c.id} onClick={() => onOpen(c.id)} className="card text-right hover:-translate-y-1 transition">
               <span className={`chip ${PROGRAM_COLORS[c.program]}`}>{PROGRAM_ICONS[c.program]} {PROGRAM_LABELS[c.program]}</span>

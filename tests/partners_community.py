@@ -1,7 +1,7 @@
 """End-to-end test of tracks, partners, community (reviews, consultations, salons), regions, stats and track AI tools."""
-import json, random, time, urllib.request, urllib.error, urllib.parse
+import os, json, random, time, urllib.request, urllib.error, urllib.parse
 
-B = "http://localhost:4000/api"
+B = os.environ.get("TAHADDI_API", "http://localhost:4000/api")
 results = []
 
 

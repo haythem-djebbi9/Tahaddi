@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { api, PROGRAM_LABELS, PROGRAM_COLORS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { useAuth } from '../../auth';
@@ -7,6 +7,7 @@ import { SubjectIcon, StatusBadge, colorOf } from '../../components/PackageUi';
 
 export default function StudentHome() {
   const nav = useNavigate();
+  const loc = useLocation();
   const { user } = useAuth();
   const [data, setData] = useState<any>(null);
   const [packs, setPacks] = useState<any[]>([]);
@@ -18,6 +19,9 @@ export default function StudentHome() {
   const load = () => api.get('/student/home').then((r) => setData(r.data));
   const loadGroups = () => api.get('/partners/student/groups').then((r) => setGroups(r.data)).catch(() => {});
   useEffect(() => { load(); loadGroups(); api.get('/assessments/mine').then((r) => setTests(r.data)).catch(() => {}); api.get('/packages/mine').then((r) => setPacks(r.data)).catch(() => {}); }, []);
+
+  // menu link «اختباراتي» = /learn#tests
+  useEffect(() => { if (data && loc.hash) setTimeout(() => document.getElementById(loc.hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); }, [data, loc.hash]);
 
   const join = async (e: React.FormEvent) => {
     e.preventDefault(); setJoinMsg('');
@@ -63,10 +67,12 @@ export default function StudentHome() {
       </button>
 
       {/* level tests */}
-      {tests.length > 0 && (
-        <>
+      <section id="tests" className="scroll-mt-24">
           <h2 className="text-xl font-black text-brand-ink mb-3">📝 اختباراتي</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          {tests.length === 0 ? (
+            <div className="card text-center text-slate-400 py-6 mb-8">لا اختبارات حالياً — ستظهر هنا عندما تضيفها الإدارة 📝</div>
+          ) : (
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
             {tests.map((t) => (
               <button key={t.id} onClick={() => nav(`/learn/tests/${t.id}`)} disabled={!!t.attempt && !t.attempt.released}
                 className="card text-right hover:-translate-y-1 transition disabled:hover:translate-y-0">
@@ -81,8 +87,8 @@ export default function StudentHome() {
               </button>
             ))}
           </div>
-        </>
-      )}
+          )}
+      </section>
 
       {/* My groups (a partner teacher / kindergarten) */}
       <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
@@ -128,7 +134,7 @@ export default function StudentHome() {
           لا توجد باقات بعد — اختر باقة مادة (العربية، الرياضيات، الإيقاظ العلمي…) واطلبها، وتُفعَّل بعد موافقة الإدارة ←
         </button>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
           {packs.map((r: any) => {
             const c = colorOf(r.package?.subject?.color);
             const first = r.package?.courses?.[0];
@@ -154,7 +160,7 @@ export default function StudentHome() {
       {data.myCourses.length === 0 ? (
         <div className="card text-slate-400 text-center py-8 mb-6">لم تسجّل في أي دورة بعد — اختر واحدة بالأسفل!</div>
       ) : (
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5 mb-8">
           {data.myCourses.map((c: any) => (
             <button key={c.id} onClick={() => nav(`/learn/courses/${c.id}`)} className="card text-right hover:-translate-y-1 transition">
               <span className={`chip ${PROGRAM_COLORS[c.program]}`}>{PROGRAM_LABELS[c.program]}</span>
@@ -172,7 +178,7 @@ export default function StudentHome() {
       {data.recommended.length > 0 && (
         <>
           <h2 className="text-xl font-black text-brand-ink mb-3">اكتشف دورات جديدة</h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-5">
             {data.recommended.map((c: any) => (
               <div key={c.id} className="card">
                 <span className={`chip ${PROGRAM_COLORS[c.program]}`}>{PROGRAM_LABELS[c.program]}</span>
