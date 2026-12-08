@@ -76,9 +76,12 @@ export default function StudentHome() {
             {tests.map((t) => (
               <button key={t.id} onClick={() => nav(`/learn/tests/${t.id}`)} disabled={!!t.attempt && !t.attempt.released}
                 className="card text-right hover:-translate-y-1 transition disabled:hover:translate-y-0">
-                <div className="text-xs font-bold text-brand-purple">{t.subject} {t.grade && `• ${t.grade}`}</div>
+                <div className="flex flex-wrap gap-1 text-xs font-bold">
+                  {t.forMe && <span className="chip bg-pink-100 text-brand-pink">🎁 أُرسل لك</span>}
+                  <span className="text-brand-purple self-center">{t.subject} {t.grade && `• ${t.grade}`}</span>
+                </div>
                 <div className="font-black text-brand-navy mt-1">{t.title}</div>
-                <div className="text-xs text-slate-500 mt-1">{t.questionsCount} سؤالاً{t.durationMin ? ` • ⏱️ ${t.durationMin} د` : ''}</div>
+                <div className="text-xs text-slate-500 mt-1">{t.mode === 'PAPER' ? '📄 على ورقة — ثم ترسل صورها' : `${t.questionsCount} سؤالاً`}{t.durationMin ? ` • ⏱️ ${t.durationMin} د` : ''}</div>
                 <div className="mt-3 text-sm font-black">
                   {!t.attempt ? <span className="text-brand-pink">ابدأ الاختبار ←</span>
                     : !t.attempt.released ? <span className="text-amber-600">⏳ بانتظار التصحيح</span>

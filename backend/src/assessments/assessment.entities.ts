@@ -1,6 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, ManyToOne, JoinColumn, Unique, Index } from 'typeorm';
 import { User } from '../users/user.entity';
 
+export type TestMode = 'ONLINE' | 'PAPER';
+export type TestAudience = 'ALL' | 'ASSIGNED';
 export type QuestionType = 'MCQ' | 'TF' | 'SHORT' | 'OPEN';
 export interface Question {
   id: string;
@@ -47,6 +49,19 @@ export class Assessment {
 
   @Column({ default: '' })
   sourcePdf: string;
+
+  // ONLINE: the child answers the questions on the site. PAPER: the child gets the PDF itself, answers on paper
+  // and sends photos of the pages; the admin (or the AI) marks it out of 20.
+  @Column({ default: 'ONLINE' })
+  mode: TestMode;
+
+  // ALL: every child whose age fits sees it. ASSIGNED: only the children the admin sent it to.
+  @Column({ default: 'ALL' })
+  audience: TestAudience;
+
+  // correction guide for paper tests (seen by the admin and the AI only)
+  @Column({ type: 'text', default: '' })
+  answerKey: string;
 
   @Column({ default: false })
   published: boolean;
@@ -117,6 +132,56 @@ export class AssessmentAttempt {
   @Column({ type: 'int', default: 0 })
   timeSpentSec: number;
 
+  // paper tests: photos / PDF of the child's pages
+  @Column({ type: 'jsonb', default: [] })
+  answerFiles: string[];
+
   @CreateDateColumn()
   submittedAt: Date;
+}
+
+export type TestRequestStatus = 'PENDING' | 'SENT' | 'DECLINED';
+
+/**
+ * «اختبار تقييم المستوى» asked by a parent for a child (or sent directly by the admin): the admin answers by
+ * sending a test, which then appears in the child's space.
+ */
+@Entity('test_requests')
+export class TestRequest {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Index()
+  @Column()
+  studentId: string;
+
+  @ManyToOne(() => User, { eager: true, onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'studentId' })
+  student: User;
+
+  @Column({ type: 'uuid', nullable: true })
+  parentId: string | null; // null = sent by the admin without a request
+
+  @Column({ type: 'text', default: '' })
+  note: string; // the parent's message (class, subject, worries…)
+
+  @Column({ default: 'PENDING' })
+  status: TestRequestStatus;
+
+  @Index()
+  @Column({ type: 'uuid', nullable: true })
+  assessmentId: string | null;
+
+  @ManyToOne(() => Assessment, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'assessmentId' })
+  assessment: Assessment | null;
+
+  @Column({ type: 'text', default: '' })
+  adminNote: string;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @Column({ type: 'timestamp', nullable: true })
+  sentAt: Date | null;
 }

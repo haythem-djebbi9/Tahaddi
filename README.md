@@ -45,7 +45,7 @@ avec une page par profil (parents, enfants, partenaires, enseignants, administra
 ## 3. Qui fait quoi — des parcours simples et reliés
 
 **Parent** — crée le compte de la famille (`/register`) → ajoute chaque enfant (identifiant + mot de passe)
-→ demande un pack pour l'enfant → l'administration l'active → 🔔 notification → suit le rapport de l'enfant
+→ demande un **test de niveau** pour l'enfant (fiche de l'enfant → « طلب اختبار مستوى ») → demande un pack pour l'enfant → l'administration l'active → 🔔 notification → suit le rapport de l'enfant
 (cours, temps, points, résultats des tests) → commande des livres (paiement à la livraison), demande une
 consultation, laisse un avis. Il peut redonner un mot de passe à son enfant.
 
@@ -53,7 +53,7 @@ consultation, laisse un avis. Il peut redonner un mot de passe à son enfant.
 téléphone, flèches et points sur ordinateur) ; chaque programme a sa page avec ce que l'enfant apprend et ses cours.
 
 **Enfant** — se connecte avec son identifiant → « عالمي » : ses cours (vidéo, PDF, activités), ses jeux IA,
-ses tests de niveau, ses points et badges ; rejoint le groupe de son enseignant avec un code `GRP-…`.
+ses tests de niveau (en ligne, ou sur papier : il ouvre le PDF, répond sur une feuille et envoie les photos), ses points et badges ; rejoint le groupe de son enseignant avec un code `GRP-…`.
 
 **Partenaire** (enseignant, crèche, centre) — postule sur `/partners` → l'administration valide et fixe sa
 remise sur les livres → crée ses groupes (code d'adhésion ou comptes créés par lui) → crée ses cours privés
@@ -65,8 +65,10 @@ leçons, vidéos, PDF et jeux, puis publie.
 **Administration** — la page d'accueil « ما ينتظرك » liste tout ce qui attend une action (demandes de packs,
 tests à corriger, commandes, partenaires, consultations, avis) avec un bouton vers l'écran concerné, plus la
 cloche 🔔. Menu : tableau de bord BI · **programmes** (les cartes « برامجنا » de la page d'accueil : créer, image,
-couleur, texte écrit par l'IA, ordre, masquer) · cours · packs et demandes · tests (PDF → IA → correction → envoi
-du résultat) · utilisateurs (recherche, rapport complet d'un enfant, création de comptes enseignants,
+couleur, texte écrit par l'IA, ordre, masquer) · cours · packs et demandes · tests (onglet « طلبات الأولياء » : envoyer un test
+à l'enfant, test existant ou nouveau PDF ; test **papier** = l'enfant reçoit le PDF et renvoie des photos, correction
+à la main ou par l'IA qui compare chaque réponse à la bonne et propose une note /20 que l'admin valide ; test **en ligne**
+= questions extraites du PDF par l'IA, correction en grande partie automatique) · utilisateurs (recherche, rapport complet d'un enfant, création de comptes enseignants,
 suspension, nouveau mot de passe) · partenaires et leurs élèves · consultations · avis · salons · commandes ·
 livres et boutique.
 
@@ -74,6 +76,9 @@ livres et boutique.
 
 | Événement | Personne notifiée | Lien ouvert |
 |---|---|---|
+| Demande de test de niveau | Administration | Tests → demandes des parents |
+| Test envoyé à l'enfant | Enfant + parents | Le test · rapport de l'enfant |
+| Copie papier envoyée (photos) | Administration | Correction du test |
 | Demande de pack | Administration | Packs → demandes |
 | Pack activé / refusé / suspendu | Enfant + parents | `/learn` · rapport de l'enfant |
 | Réponse à un test de niveau | Administration | Correction du test |
@@ -171,8 +176,9 @@ $env:TAHADDI_API = 'http://localhost:4100/api'; python tests\delivery_flows.py
 | `assessments_studio.py` | tests depuis PDF, correction IA, studio de cours et de packs IA |
 | `packs_partner_students.py` | packs payants de cours existants, élèves des partenaires |
 | `programs_showcase.py` | programmes de la page d'accueil : création, validation, ordre, masquage, page du programme, IA |
+| `level_test_requests.py` | demande de test par le parent, envoi à l'enfant, test papier (photos), note manuelle et IA, résultat au parent |
 
-Dernière exécution : **199 vérifications, toutes réussies**.
+Dernière exécution : **250 vérifications, toutes réussies**.
 
 ---
 

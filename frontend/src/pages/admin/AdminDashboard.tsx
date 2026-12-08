@@ -13,6 +13,7 @@ export default function AdminDashboard() {
 
   const todo = [
     { n: ov?.pendingRequests, to: '/admin/packages?tab=requests', emoji: '📥', text: 'طلب اشتراك في باقة', sub: 'اقبل الطلب لتُفتح الدورات للطفل.' },
+    { n: ov?.testRequests, to: '/admin/tests?tab=requests', emoji: '📥', text: 'طلب اختبار تقييم مستوى', sub: 'أرسل للطفل اختباراً جاهزاً أو ملف PDF جديداً.' },
     { n: ov?.testsToGrade, to: '/admin/tests', emoji: '📝', text: 'إجابة اختبار تنتظر المراجعة', sub: 'راجع تصحيح الذكاء الاصطناعي ثم أرسل النتيجة للولي.' },
     { n: ov?.newOrders, to: '/admin/orders?status=NEW', emoji: '🧾', text: 'طلب كتب جديد', sub: 'اتصل بالعميل لتأكيد الطلب ثم تابع التوصيل.' },
     { n: ov?.pendingPartners, to: '/admin/partners?status=PENDING', emoji: '🤝', text: 'طلب شراكة', sub: 'راجع المؤسسة وحدّد نسبة تخفيض الكتب.' },
@@ -65,7 +66,7 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 mb-8">
         {[
           { to: '/admin/courses?ai=1', emoji: '✨', label: 'دورة بالذكاء الاصطناعي', sub: 'جاهزة في دقيقة' },
-          { to: '/admin/tests', emoji: '📝', label: 'اختبار من ملف PDF', sub: 'يُصحَّح آلياً' },
+          { to: '/admin/tests', emoji: '📝', label: 'اختبار من ملف PDF', sub: 'في الموقع أو على ورقة' },
           { to: '/admin/packages', emoji: '📦', label: 'باقة جديدة', sub: 'سعر + دورات' },
           { to: '/admin/users?new=1', emoji: '👩‍🏫', label: 'حساب معلم', sub: 'أو مدير' },
           { to: '/admin/store', emoji: '📚', label: 'كتاب / منتج', sub: 'المتجر' },

@@ -54,6 +54,11 @@ export class GeminiService {
 
   /** JSON from a prompt + a file (e.g. a PDF of a test). Documents take longer, so the time limit is wider. */
   async generateJSONWithFile<T = any>(prompt: string, base64: string, mimeType: string, timeoutMs = 90000): Promise<T> {
+    return this.generateJSONWithFiles<T>(prompt, [{ base64, mimeType }], timeoutMs);
+  }
+
+  /** JSON from a prompt + several files (e.g. a test PDF and the photos of a child's answer sheets). */
+  async generateJSONWithFiles<T = any>(prompt: string, files: { base64: string; mimeType: string }[], timeoutMs = 90000): Promise<T> {
     if (!this.client) throw new Error('GEMINI_DISABLED');
     const model = this.client.getGenerativeModel({
       model: this.modelName,
@@ -61,7 +66,7 @@ export class GeminiService {
     });
     try {
       const res = await Promise.race([
-        model.generateContent([{ inlineData: { data: base64, mimeType } }, { text: prompt }]),
+        model.generateContent([...files.map((f) => ({ inlineData: { data: f.base64, mimeType: f.mimeType } })), { text: prompt }]),
         new Promise<never>((_, rej) => setTimeout(() => rej(new Error('GEMINI_TIMEOUT')), timeoutMs)),
       ]);
       return this.parseJson<T>(res.response.text());

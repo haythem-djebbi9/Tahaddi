@@ -15,7 +15,7 @@ import { LearningPackage } from '../packages/learning-package.entity';
 import { Order } from '../orders/order.entity';
 import { PartnerProfile } from '../partners/partner.entities';
 import { Consultation, ParentReview } from '../community/community.entities';
-import { AssessmentAttempt } from '../assessments/assessment.entities';
+import { AssessmentAttempt, TestRequest } from '../assessments/assessment.entities';
 
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)
@@ -34,11 +34,12 @@ export class AdminController {
     @InjectRepository(ParentReview) private reviews: Repository<ParentReview>,
     @InjectRepository(Consultation) private consults: Repository<Consultation>,
     @InjectRepository(AssessmentAttempt) private attempts: Repository<AssessmentAttempt>,
+    @InjectRepository(TestRequest) private testRequests: Repository<TestRequest>,
   ) {}
 
   @Get('overview')
   async overview() {
-    const [courses, published, lessons, students, teachers, parents, products, enrollments, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partnersTotal, testsToGrade] =
+    const [courses, published, lessons, students, teachers, parents, products, enrollments, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partnersTotal, testsToGrade, testRequests] =
       await Promise.all([
         this.courses.count(),
         this.courses.count({ where: { published: true } }),
@@ -56,6 +57,7 @@ export class AdminController {
         this.consults.count({ where: { status: 'NEW' } }),
         this.partners.count({ where: { status: 'APPROVED' } }),
         this.attempts.count({ where: { status: In(['SUBMITTED', 'GRADED']) } }),
+        this.testRequests.count({ where: { status: 'PENDING' } }),
       ]);
 
     const byProgram: Record<string, number> = {};
@@ -65,7 +67,7 @@ export class AdminController {
 
     return {
       courses, published, drafts: courses - published, lessons,
-      students, teachers, parents, products, enrollments, byProgram, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partners: partnersTotal, testsToGrade,
+      students, teachers, parents, products, enrollments, byProgram, packages, pendingRequests, newOrders, pendingPartners, pendingReviews, newConsultations, partners: partnersTotal, testsToGrade, testRequests, testsBadge: testsToGrade + testRequests,
     };
   }
 }

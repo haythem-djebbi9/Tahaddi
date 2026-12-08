@@ -25,7 +25,7 @@ export default function ParentDashboard() {
     e.preventDefault(); setErr(''); setBusy(true);
     try {
       const { data } = await api.post('/parent/children', child);
-      setCreated(data.credentials);
+      setCreated({ ...data.credentials, id: data.child?.id, name: data.child?.fullName });
       setChild({ fullName: '', age: 7, username: '', password: '' });
       load();
     } catch (e: any) { setErr(e?.response?.data?.message || 'خطأ'); }
@@ -54,7 +54,7 @@ export default function ParentDashboard() {
       {params.get('welcome') && (
         <div className="card mb-5 bg-gradient-to-l from-pink-50 to-sky-50 border border-pink-100">
           <div className="text-xl font-black text-brand-navy">مرحباً بك في عائلة تحدي يا {user?.fullName?.split(' ')[0]} 🎉</div>
-          <p className="text-sm text-slate-600 mt-1">الخطوة التالية: أضف طفلك وأعطه اسم مستخدم وكلمة مرور ليدخل إلى عالمه، ثم اطلب له باقة لتُفتح دوراته.</p>
+          <p className="text-sm text-slate-600 mt-1">الخطوة التالية: أضف طفلك وأعطه اسم مستخدم وكلمة مرور ليدخل إلى عالمه، ثم اطلب له اختبار تقييم المستوى وباقة لتُفتح دوراته.</p>
         </div>
       )}
 
@@ -163,6 +163,12 @@ export default function ParentDashboard() {
                 <div><b>رمز الطالب:</b> {created.linkCode}</div>
               </div>
               <p className="text-xs text-slate-500">يسجّل طفلك الدخول باسم المستخدم وكلمة المرور أعلاه.</p>
+              {created.id && (
+                <button onClick={() => nav(`/parent/children/${created.id}?ask=test`)} className="w-full rounded-2xl bg-violet-50 border border-violet-100 p-3 text-right">
+                  <b className="text-brand-purple">📝 الخطوة التالية: اطلب اختبار تقييم المستوى</b>
+                  <span className="block text-xs text-slate-500">لتعرف مستوى طفلك وتختار له الدورات والباقة المناسبة.</span>
+                </button>
+              )}
               <button onClick={() => setMode('none')} className="btn-pink w-full">تم</button>
             </div>
           ) : (

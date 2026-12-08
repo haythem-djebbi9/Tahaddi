@@ -6,7 +6,7 @@ import { BiController } from './bi.controller';
 import { UsersAdminController } from './users.controller';
 import { PartnerProfile } from '../partners/partner.entities';
 import { Consultation, ParentReview } from '../community/community.entities';
-import { AssessmentAttempt } from '../assessments/assessment.entities';
+import { AssessmentAttempt, TestRequest } from '../assessments/assessment.entities';
 import { User } from '../users/user.entity';
 import { Course } from '../courses/course.entity';
 import { Lesson } from '../courses/lesson.entity';
@@ -17,7 +17,7 @@ import { LearningPackage } from '../packages/learning-package.entity';
 import { Order } from '../orders/order.entity';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, Course, Lesson, Enrollment, Product, PackageRequest, LearningPackage, Order, PartnerProfile, ParentReview, Consultation, AssessmentAttempt])],
+  imports: [TypeOrmModule.forFeature([User, Course, Lesson, Enrollment, Product, PackageRequest, LearningPackage, Order, PartnerProfile, ParentReview, Consultation, AssessmentAttempt, TestRequest])],
   controllers: [AdminController, StatsController, BiController, UsersAdminController],
 })
 export class AdminModule {}

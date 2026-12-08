@@ -18,7 +18,7 @@ const MENUS: Record<string, Group[]> = {
       { to: '/admin/programs', label: 'البرامج', icon: '🎯' },
       { to: '/admin/courses', label: 'الدورات', icon: '🎬' },
       { to: '/admin/packages', label: 'الباقات والطلبات', icon: '📦', badge: 'pendingRequests' },
-      { to: '/admin/tests', label: 'الاختبارات', icon: '📝', badge: 'testsToGrade' },
+      { to: '/admin/tests', label: 'الاختبارات', icon: '📝', badge: 'testsBadge' },
     ] },
     { title: 'الأشخاص', items: [
       { to: '/admin/users', label: 'المستخدمون', icon: '👥' },
