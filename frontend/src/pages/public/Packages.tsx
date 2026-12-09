@@ -70,7 +70,7 @@ export default function Packages() {
 
       <section className="relative bg-gradient-to-b from-sky-50 to-white">
         <div className="mx-auto max-w-7xl px-4 pt-12 pb-6 text-center">
-          <h1 className="text-3xl md:text-5xl font-black text-brand-navy">باقات <span className="text-brand-pink">المواد الدراسية</span></h1>
+          <h1 className="text-3xl md:text-5xl font-black text-brand-navy text-glow">باقات <span className="text-brand-pink">المواد الدراسية</span></h1>
           <p className="mt-3 text-lg text-slate-600">اختر باقة المادة المناسبة لمستوى طفلك في المرحلة الابتدائية — يتم تفعيلها بعد موافقة الإدارة.</p>
           <div className="mt-4 flex flex-wrap gap-2 justify-center text-sm font-bold">
             <span className="chip bg-white shadow-soft text-brand-navy">① اختر المادة والمستوى</span>

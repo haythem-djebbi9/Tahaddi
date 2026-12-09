@@ -40,6 +40,19 @@ h1, h2, h3, .font-display {
   .tile { @apply rounded-2xl p-4 text-center border border-slate-100 shadow-sm transition hover:-translate-y-1 hover:shadow-soft; }
 }
 
+/* titles over pictures: a soft white glow around the letters (stands out from busy images) */
+.text-glow { text-shadow: 0 0 2px #fff, 0 0 10px rgba(255,255,255,.95), 0 0 22px rgba(255,255,255,.8), 0 2px 0 rgba(255,255,255,.9); }
+.text-glow-soft { text-shadow: 0 0 6px rgba(255,255,255,.95), 0 0 14px rgba(255,255,255,.75); }
+/* white letters with a dark shadow (store banner) */
+.text-on-dark, .text-on-dark * { color: #fff !important; text-shadow: 0 2px 3px rgba(0,0,0,.85), 0 0 12px rgba(0,0,0,.6), 0 0 28px rgba(0,0,0,.35); }
+
+/* carousel: the current dot fills up while the visitor reads */
+@keyframes carousel-fill { from { width: 0%; } to { width: 100%; } }
+
+@keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@keyframes guide-zoom { from { transform: scale(1); } to { transform: scale(1.09); } }
+
 /* playful blobs */
 .blob { position: absolute; border-radius: 50%; filter: blur(2px); opacity: .5; z-index: 0; }
 

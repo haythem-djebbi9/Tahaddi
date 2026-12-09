@@ -13,6 +13,7 @@ const MENUS: Record<string, Group[]> = {
     { items: [
       { to: '/admin', label: 'الرئيسية', icon: '🏠' },
       { to: '/admin/stats', label: 'لوحة القيادة', icon: '📊' },
+      { to: '/admin/guide', label: 'دليل الإدارة', icon: '📘' },
     ] },
     { title: 'التعليم', items: [
       { to: '/admin/programs', label: 'البرامج', icon: '🎯' },

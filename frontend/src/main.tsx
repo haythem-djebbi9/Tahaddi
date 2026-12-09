@@ -53,6 +53,7 @@ const AdminPackages = lazy(() => import('./pages/admin/AdminPackages'));
 const AdminOrders = lazy(() => import('./pages/admin/AdminOrders'));
 const AdminUsers = lazy(() => import('./pages/admin/AdminUsers'));
 const AdminPrograms = lazy(() => import('./pages/admin/AdminPrograms'));
+const AdminGuide = lazy(() => import('./pages/admin/AdminGuide'));
 const ParentDashboard = lazy(() => import('./pages/parent/ParentDashboard'));
 const ChildOverview = lazy(() => import('./pages/parent/ChildOverview'));
 const StudentHome = lazy(() => import('./pages/student/StudentHome'));
@@ -120,6 +121,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/courses" element={<TeacherDashboard />} />
             <Route path="/admin/programs" element={<AdminPrograms />} />
+            <Route path="/admin/guide" element={<AdminGuide />} />
             <Route path="/admin/store" element={<AdminStore />} />
             <Route path="/admin/packages" element={<AdminPackages />} />
             <Route path="/admin/orders" element={<AdminOrders />} />

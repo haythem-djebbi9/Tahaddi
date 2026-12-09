@@ -27,6 +27,7 @@ import { AssessmentsModule } from './assessments/assessments.module';
 import { StudioModule } from './studio/studio.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ShowcaseModule } from './showcase/showcase.module';
+import { SiteModule } from './site/site.module';
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { ShowcaseModule } from './showcase/showcase.module';
     AssessmentsModule,
     StudioModule,
     ShowcaseModule,
+    SiteModule,
   ],
 })
 export class AppModule {}

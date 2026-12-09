@@ -22,7 +22,12 @@ Prérequis : **Node.js 20+** et **Docker Desktop**.
 > Lancez les scripts par double-clic (ou avec leur chemin complet, ex. `.\tahaddi-start.bat`).
 
 Un **guide d'utilisation en arabe** est intégré au site : menu « عن تحدي » → « دليل الاستخدام » (`/help`),
-avec une page par profil (parents, enfants, partenaires, enseignants, administration).
+avec une page par profil (parents, enfants, partenaires, enseignants, administration), et une **vidéo
+« كيف تستعمل الموقع ؟ »** (aussi sur la page d'accueil). Par défaut c'est une présentation animée qui se lit comme
+une vidéo (lecture automatique, voix en option) ; l'administration peut la remplacer par sa propre vidéo (MP4 ou YouTube).
+
+L'administration a son propre **guide détaillé** : menu « 📘 دليل الإدارة » (`/admin/guide`) — visite animée de
+l'espace d'administration, étapes de chaque écran avec recherche, et gestion de la vidéo du site.
 
 ---
 
@@ -49,8 +54,9 @@ avec une page par profil (parents, enfants, partenaires, enseignants, administra
 (cours, temps, points, résultats des tests) → commande des livres (paiement à la livraison), demande une
 consultation, laisse un avis. Il peut redonner un mot de passe à son enfant.
 
-**Visiteur** — sur la page d'accueil, la section « برامجنا » fait défiler tous les programmes publiés (glisser sur
-téléphone, flèches et points sur ordinateur) ; chaque programme a sa page avec ce que l'enfant apprend et ses cours.
+**Visiteur** — sur la page d'accueil, la section « برامجنا » fait défiler tous les programmes publiés, **tout seul**
+après le temps nécessaire pour lire les cartes (pause au survol, bouton ⏸ ; glisser sur téléphone, flèches et points sur
+ordinateur ; « اقرأ المزيد » pour les longues descriptions) ; chaque programme a sa page avec ce que l'enfant apprend et ses cours.
 
 **Enfant** — se connecte avec son identifiant → « عالمي » : ses cours (vidéo, PDF, activités), ses jeux IA,
 ses tests de niveau (en ligne, ou sur papier : il ouvre le PDF, répond sur une feuille et envoie les photos), ses points et badges ; rejoint le groupe de son enseignant avec un code `GRP-…`.
@@ -177,8 +183,9 @@ $env:TAHADDI_API = 'http://localhost:4100/api'; python tests\delivery_flows.py
 | `packs_partner_students.py` | packs payants de cours existants, élèves des partenaires |
 | `programs_showcase.py` | programmes de la page d'accueil : création, validation, ordre, masquage, page du programme, IA |
 | `level_test_requests.py` | demande de test par le parent, envoi à l'enfant, test papier (photos), note manuelle et IA, résultat au parent |
+| `site_howto.py` | vidéo « كيف تستعمل الموقع » : lien YouTube, téléversement MP4, liens refusés, droits |
 
-Dernière exécution : **250 vérifications, toutes réussies**.
+Dernière exécution : **262 vérifications, toutes réussies**.
 
 ---
 

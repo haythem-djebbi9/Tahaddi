@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { HowToVideo } from '../../components/HowToVideo';
 import { Link } from 'react-router-dom';
 import { useAuth, homeFor } from '../../auth';
 import { Mascot } from '../../components/Mascot';
@@ -57,6 +58,7 @@ const GUIDES: Guide[] = [
     steps: [
       { t: 'الرئيسية والجرس 🔔', d: 'الطلبات الجديدة (باقات، كتب، شراكات، استشارات، اختبارات، آراء) تظهر هنا مع إشعار فوري.', to: '/admin' },
       { t: 'الباقات والطلبات', d: 'أنشئ الباقات (سعر + دورات) واقبل طلبات الأولياء لتُفتح الدورات للطفل.', to: '/admin/packages' },
+      { t: 'دليل الإدارة المفصّل 📘', d: 'جولة مصوّرة وخطوات كل شاشة، وإدارة فيديو «كيف تستعمل الموقع».', to: '/admin/guide' },
       { t: 'طلبات اختبار المستوى', d: 'الولي يطلب اختباراً لطفله ← في «الاختبارات ← طلبات الأولياء» ترسل له اختباراً جاهزاً أو ترفع ملف PDF جديداً ← يجيب الطفل ← تصحّح بنفسك أو بالذكاء الاصطناعي ← ترسل العلامة من 20 للولي.', to: '/admin/tests?tab=requests' },
       { t: 'الاختبارات', d: 'نوعان: «ورقي» (يستلم الطفل ملف PDF، يجيب على ورقة ويرسل صورها، والذكاء الاصطناعي يقارن كل جواب بالصحيح ويقترح علامة تراجعها) أو «في الموقع» (يستخرج الذكاء الاصطناعي الأسئلة من الـ PDF ويُصحَّح أغلبها آلياً).', to: '/admin/tests' },
       { t: 'البرامج', d: 'بطاقات «برامجنا» في الصفحة الرئيسية: أنشئ برنامجاً (صورة، لون، وصف، دورات مرتبطة)، رتّبها أو أخفها. يمرّرها الزائر ليرى كل البرامج.', to: '/admin/programs' },
@@ -89,6 +91,11 @@ export default function Help() {
         <h1 className="text-3xl font-black text-brand-navy mt-2">دليل الاستخدام</h1>
         <p className="text-slate-500 mt-1">خطوات قليلة لكل مستخدم — اضغط على الخطوة لتذهب إلى الصفحة المعنية.</p>
         {user && <Link to={homeFor(user.role)} className="btn-pink inline-block mt-4 text-sm">← العودة إلى فضائي</Link>}
+      </div>
+
+      <div className="mb-10">
+        <h2 className="text-xl font-black text-brand-navy mb-3 text-center">🎬 فيديو: كيف تستعمل الموقع؟</h2>
+        <HowToVideo />
       </div>
 
       <div className="flex gap-2 justify-center flex-wrap mb-6">

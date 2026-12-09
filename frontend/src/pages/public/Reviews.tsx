@@ -30,6 +30,18 @@ export function ReviewForm({ onDone }: { onDone?: () => void }) {
   );
 }
 
+/** Long opinions: 4 lines, then «اقرأ المزيد». */
+function ReadMore({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 180;
+  return (
+    <div className="mt-2">
+      <p className="text-slate-700 text-sm leading-relaxed" style={long && !open ? { display: '-webkit-box', WebkitLineClamp: 4, WebkitBoxOrient: 'vertical', overflow: 'hidden' } : undefined}>{text}</p>
+      {long && <button type="button" onClick={() => setOpen(!open)} className="text-xs font-black text-brand-pink mt-1 hover:underline">{open ? 'أقل ↑' : 'اقرأ المزيد ↓'}</button>}
+    </div>
+  );
+}
+
 export default function Reviews() {
   const { user } = useAuth();
   const [data, setData] = useState<any>({ count: 0, average: 0, items: [] });
@@ -55,12 +67,13 @@ export default function Reviews() {
           {items.length === 0 ? <div className="card text-center text-slate-400">لا آراء في هذا المسار بعد.</div> : (
             <div className="grid md:grid-cols-2 gap-4">
               {items.map((r: any, i: number) => (
-                <div key={r.id} className="card flex gap-3">
-                  <KidAvatar seed={i} size={52} />
+                <div key={r.id} className="card flex gap-3 animate-[fade-up_.5s_ease-out_both] hover:-translate-y-1 hover:shadow-card transition duration-300"
+                  style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
+                  <KidAvatar seed={i} size={56} name={r.parentName} />
                   <div className="flex-1">
                     <div className="flex items-center justify-between gap-2"><div className="font-black text-brand-navy">{r.parentName}</div><Stars n={r.rating} /></div>
                     <div className="text-xs text-slate-400">{r.region}{r.childAge ? ` • طفل ${r.childAge} سنوات` : ''}{r.track ? ` • ${TRACKS.find((t) => t.key === r.track)?.label}` : ''}</div>
-                    <p className="text-slate-700 text-sm leading-relaxed mt-2">“{r.text}”</p>
+                    <ReadMore text={`“${r.text}”`} />
                   </div>
                 </div>
               ))}

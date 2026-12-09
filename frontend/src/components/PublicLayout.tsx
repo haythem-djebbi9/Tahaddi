@@ -41,9 +41,10 @@ const NAV: Entry[] = [
   ] },
 ];
 
+// black menu bar: white links, pink for the current page
 const topCls = (active: boolean) =>
-  `relative px-3 py-2 font-bold text-[14px] whitespace-nowrap transition ${
-    active ? 'text-brand-navy after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[3px] after:rounded-full after:bg-brand-pink' : 'text-slate-600 hover:text-brand-pink'
+  `relative px-3 2xl:px-4 py-2.5 font-black text-[16px] 2xl:text-[17px] whitespace-nowrap transition ${
+    active ? 'text-white after:absolute after:inset-x-3 after:-bottom-1 after:h-[3px] after:rounded-full after:bg-brand-pink' : 'text-white/85 hover:text-brand-pink'
   }`;
 
 function Dropdown({ entry, active }: { entry: Entry; active: boolean }) {
@@ -55,12 +56,12 @@ function Dropdown({ entry, active }: { entry: Entry; active: boolean }) {
       </button>
       {open && (
         <div className="absolute top-full right-0 pt-2 z-50">
-          <div className="bg-white rounded-2xl shadow-card border border-slate-100 p-2 w-64">
+          <div className="bg-white rounded-2xl shadow-card border border-slate-100 p-2 w-72">
             {entry.items!.map((it) => (
               <Link key={it.to} to={it.to} onClick={() => setOpen(false)}
                 className="block rounded-xl px-3 py-2.5 hover:bg-pink-50 group">
-                <div className="font-black text-sm text-brand-navy group-hover:text-brand-pink">{it.label}</div>
-                {it.desc && <div className="text-xs text-slate-400 mt-0.5">{it.desc}</div>}
+                <div className="font-black text-[15px] text-brand-navy group-hover:text-brand-pink">{it.label}</div>
+                {it.desc && <div className="text-[13px] text-slate-500 mt-0.5">{it.desc}</div>}
               </Link>
             ))}
           </div>
@@ -104,28 +105,28 @@ export function PublicLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-[0_2px_12px_-8px_rgba(0,0,0,0.15)]">
-        <div className="mx-auto max-w-[1400px] px-4 h-[68px] flex items-center justify-between gap-3">
-          <BrandLogo height={50} />
+      <header className="sticky top-0 z-40 bg-[#0d0d14] border-b border-white/10 shadow-[0_6px_20px_-10px_rgba(0,0,0,0.6)]">
+        <div className="mx-auto max-w-[1440px] px-4 h-[76px] md:h-[88px] flex items-center justify-between gap-3">
+          <BrandLogo height={62} variant="white" className="md:!h-[72px]" />
           <nav className="hidden xl:flex items-center">
             {NAV.map((e) => e.items
               ? <Dropdown key={e.label} entry={e} active={isActive(e)} />
               : <NavLink key={e.to} to={e.to!} end={e.to === '/'} className={() => topCls(isActive(e))}>{e.label}</NavLink>)}
           </nav>
           <div className="flex items-center gap-2 shrink-0">
-            <Link to="/store/cart" aria-label="السلة" className="relative w-10 h-10 rounded-full bg-slate-100 grid place-items-center text-lg hover:bg-pink-50">
+            <Link to="/store/cart" aria-label="السلة" className="relative w-11 h-11 rounded-full bg-white/10 grid place-items-center text-lg hover:bg-white/20">
               🛒{cart.count > 0 && <span className="absolute -top-1 -left-1 bg-brand-pink text-white text-[10px] font-black rounded-full min-w-[18px] h-[18px] px-1 grid place-items-center">{cart.count}</span>}
             </Link>
             {user ? (
               <>
-                <Link to={homeFor(user.role)} className="btn-pink text-sm py-2 px-4">لوحتي</Link>
-                <button onClick={() => { logout(); nav('/'); }} className="text-sm font-bold text-slate-600 hover:text-brand-pink px-2 hidden sm:inline">خروج</button>
+                <Link to={homeFor(user.role)} className="btn-pink text-[15px] py-2.5 px-5">لوحتي</Link>
+                <button onClick={() => { logout(); nav('/'); }} className="text-[15px] font-bold text-white/80 hover:text-brand-pink px-2 hidden sm:inline">خروج</button>
               </>
             ) : (
               <>
-                <Link to="/register" className="btn-pink text-sm py-2 px-4 hidden sm:inline-flex">ابدأ رحلة طفلك الآن</Link>
-                <Link to="/login" className="flex items-center gap-1.5 text-sm font-bold text-brand-navy px-1">
-                  <span className="w-9 h-9 rounded-full bg-brand-blue text-white grid place-items-center">
+                <Link to="/register" className="btn-pink text-[15px] py-2.5 px-5 hidden sm:inline-flex">ابدأ رحلة طفلك الآن</Link>
+                <Link to="/login" className="flex items-center gap-1.5 text-[15px] font-bold text-white px-1">
+                  <span className="w-10 h-10 rounded-full bg-brand-blue text-white grid place-items-center">
                     <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-9 2-9 6v2h18v-2c0-4-5-6-9-6z" /></svg>
                   </span>
                   <span className="hidden md:inline">تسجيل الدخول</span>
@@ -133,22 +134,22 @@ export function PublicLayout() {
               </>
             )}
             <button onClick={() => setOpen(!open)} aria-label="القائمة"
-              className="xl:hidden w-10 h-10 rounded-full bg-slate-100 text-brand-navy text-xl grid place-items-center">{open ? '✕' : '☰'}</button>
+              className="xl:hidden w-11 h-11 rounded-full bg-white/10 text-white text-xl grid place-items-center">{open ? '✕' : '☰'}</button>
           </div>
         </div>
         {/* Mobile menu */}
         {open && (
-          <div className="xl:hidden border-t border-slate-100 bg-white px-4 py-4 max-h-[75vh] overflow-auto">
+          <div className="xl:hidden border-t border-white/10 bg-[#0d0d14] px-4 py-4 max-h-[75vh] overflow-auto">
             <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1">
               {NAV.map((e) => e.items ? (
                 <div key={e.label} className="py-2">
                   <div className="text-xs font-black text-brand-pink mb-1">{e.label}</div>
                   {e.items.map((it) => (
-                    <Link key={it.to} to={it.to} className={`block rounded-xl px-3 py-2 font-bold ${pathname === it.to ? 'bg-pink-50 text-brand-pink' : 'text-brand-navy'}`}>{it.label}</Link>
+                    <Link key={it.to} to={it.to} className={`block rounded-xl px-3 py-2.5 text-[16px] font-bold ${pathname === it.to ? 'bg-white/10 text-brand-pink' : 'text-white'}`}>{it.label}</Link>
                   ))}
                 </div>
               ) : (
-                <Link key={e.to} to={e.to!} className={`block rounded-xl px-3 py-2.5 font-black ${isActive(e) ? 'bg-pink-50 text-brand-pink' : 'text-brand-navy'}`}>{e.label}</Link>
+                <Link key={e.to} to={e.to!} className={`block rounded-xl px-3 py-2.5 text-[17px] font-black ${isActive(e) ? 'bg-white/10 text-brand-pink' : 'text-white'}`}>{e.label}</Link>
               ))}
             </div>
             {!user && <Link to="/register" className="btn-pink w-full mt-4 sm:hidden">ابدأ رحلة طفلك الآن</Link>}
@@ -161,7 +162,7 @@ export function PublicLayout() {
       <footer className="bg-[#0E1A40] text-slate-300">
         <div className="mx-auto max-w-7xl px-4 py-12 grid md:grid-cols-5 gap-8">
           <div className="md:col-span-1">
-            <div className="mb-3 bg-white rounded-2xl p-2 inline-block"><BrandLogo height={48} to={null} /></div>
+            <div className="mb-3"><BrandLogo height={72} to={null} variant="white" /></div>
             <p className="text-sm text-slate-400">عالم من التعلم واللعب والإبداع والنمو لكل طفل.</p>
             <Social />
           </div>

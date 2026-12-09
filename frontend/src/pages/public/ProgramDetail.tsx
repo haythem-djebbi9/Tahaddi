@@ -30,7 +30,7 @@ export default function ProgramDetail() {
         <div className="mx-auto max-w-7xl px-4 py-12 md:py-16 grid md:grid-cols-2 gap-10 items-center">
           <div className="text-center md:text-right">
             <div className="text-2xl md:text-3xl font-black text-brand-navy">{p.label}</div>
-            <h1 className={`text-4xl md:text-5xl font-black leading-tight ${t.title}`}>{p.title}</h1>
+            <h1 className={`text-4xl md:text-5xl font-black leading-tight text-glow ${t.title}`}>{p.title}</h1>
             <div className="flex flex-wrap gap-2 mt-4 justify-center md:justify-start">
               {p.ages && <span className={`chip ${t.soft}`}>👶 {p.ages}</span>}
               {p.courses > 0 && <span className={`chip ${t.soft}`}>🎬 {coursesLabel(p.courses)}</span>}

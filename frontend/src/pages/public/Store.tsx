@@ -58,8 +58,8 @@ export default function Store() {
 
   return (
     <div className="overflow-hidden">
-      <BannerHero left="/assets/heroes/store-l.jpg" right="/assets/heroes/store-r.jpg"
-        title={<span className="text-brand-pink">متجر دمدوم التعليمي</span>}
+      <BannerHero left="/assets/heroes/store-l.jpg" right="/assets/heroes/store-r.jpg" tone="dark"
+        title="متجر دمدوم التعليمي"
         subtitle="كتب • معلقات • بطاقات تعليمية"
         desc="رحلة ممتعة في عالم الحروف والقراءة">
           <div className="mt-5 flex flex-wrap gap-2 justify-center">

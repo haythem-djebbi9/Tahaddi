@@ -5,6 +5,7 @@ import {
   SectionHeader, IconCard, StepsRow, Testimonials, CtaBanner, CheckItem, TrustRow,
 } from '../../components/marketing';
 import { ProgramsCarousel } from '../../components/ProgramsCarousel';
+import { HowToVideo } from '../../components/HowToVideo';
 
 // RTL order as in the template (first item = rightmost).
 const worldItems = [
@@ -64,14 +65,14 @@ export default function Home() {
         <span aria-hidden className="hidden md:block absolute -right-10 bottom-0 w-24 h-24 rounded-full bg-sky-400/90" />
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-10 md:py-20 grid md:grid-cols-[1fr_1.1fr]">
           <div className="text-center md:text-right">
-            <h1 className="text-4xl md:text-[2.75rem] xl:text-[3.1rem] font-black leading-[1.3] text-brand-navy">
-              <span className="whitespace-nowrap">عالم جديد يتعلم فيه طفلك</span>
+            <h1 className="text-[2rem] sm:text-4xl md:text-[2.75rem] xl:text-[3.1rem] font-black leading-[1.3] text-brand-navy text-glow">
+              <span className="sm:whitespace-nowrap">عالم جديد يتعلم فيه طفلك</span>
               <br />
               <span className="text-brand-blue">باللعب </span>
               <span className="text-amber-500">والقراءة </span>
               <span className="text-brand-pink">والتفاعل</span>
             </h1>
-            <p className="mt-5 text-lg text-slate-600 leading-relaxed max-w-lg md:mr-0 mx-auto">
+            <p className="mt-5 text-lg text-slate-700 font-medium leading-relaxed max-w-lg md:mr-0 mx-auto text-glow-soft">
               أكاديمية تحدي تجمع بين التعليم، التفاعل والمرح. نساعد كل طفل على تنمية مهاراته
               واكتشاف قدراته والوصول إلى أفضل نسخة من نفسه.
             </p>
@@ -106,6 +107,13 @@ export default function Home() {
           <div className="pt-6"><StepsRow steps={steps} /></div>
         </div>
         <img src="/assets/home/tablet-scene.jpg" alt="منصة تحدي" loading="lazy" decoding="async" className="w-full mt-6 block" />
+      </section>
+
+      {/* ===== HOW TO USE THE SITE (video) ===== */}
+      <section id="video" className="relative mx-auto max-w-5xl px-4 pt-14 scroll-mt-24">
+        <SectionHeader title="🎬 كيف تستعمل الموقع ؟" subtitle="فيديو قصير: من إنشاء الحساب إلى نتائج طفلك" />
+        <HowToVideo />
+        <div className="text-center mt-4"><Link to="/help" className="font-black text-brand-pink">دليل الاستخدام خطوة بخطوة ←</Link></div>
       </section>
 
       {/* ===== WHY TAHADDI ===== */}

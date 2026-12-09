@@ -137,10 +137,19 @@ export function Stars({ n = 5 }: { n?: number }) {
   return <div className="text-brand-yellow tracking-tight text-lg">{'★'.repeat(n)}</div>;
 }
 
-export function KidAvatar({ seed = 0, size = 52 }: { seed?: number; size?: number }) {
+// soft gradient avatars (the old photo crops were blurry or cut): a mum, a dad or a family, in the brand colours
+const AVATAR_BG = [
+  'from-pink-300 to-rose-400', 'from-sky-300 to-blue-400', 'from-amber-200 to-orange-300',
+  'from-violet-300 to-purple-400', 'from-emerald-200 to-teal-300', 'from-fuchsia-300 to-pink-400',
+];
+export function KidAvatar({ seed = 0, size = 52, name = '' }: { seed?: number; size?: number; name?: string }) {
+  const emoji = /^(أم|ام|الأم|ماما)(\s|$)/.test(name.trim()) ? '👩' : /^(أب|اب|أبو|ابو|الأب|بابا)(\s|$)/.test(name.trim()) ? '👨' : '👪';
+  const n = (name ? [...name].reduce((s, c) => s + c.charCodeAt(0), 0) : 0) + seed;
   return (
-    <img src={AVATARS[seed % AVATARS.length]} alt="" style={{ width: size, height: size }}
-      className="rounded-full object-cover ring-2 ring-pink-100 shrink-0" />
+    <span aria-hidden style={{ width: size, height: size, fontSize: size * 0.5 }}
+      className={`rounded-full bg-gradient-to-br ${AVATAR_BG[n % AVATAR_BG.length]} grid place-items-center shrink-0 ring-4 ring-white shadow-[0_6px_16px_-6px_rgba(236,72,153,0.45)]`}>
+      {emoji}
+    </span>
   );
 }
 
@@ -149,7 +158,7 @@ export function Testimonials({ items }: { items: { name: string; text: string; s
     <div className="grid md:grid-cols-3 gap-5">
       {items.map((t, i) => (
         <div key={i} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex gap-4 items-start">
-          <KidAvatar seed={i} size={60} />
+          <KidAvatar seed={i} size={60} name={t.name} />
           <div className="flex-1">
             <p className="text-slate-700 text-sm leading-relaxed">“{t.text}”</p>
             <div className="mt-3 flex items-center justify-between gap-2">
@@ -199,7 +208,7 @@ export function PageHero({
       <div className="mx-auto max-w-7xl px-4 py-14 grid md:grid-cols-2 gap-8 items-center relative z-10">
         <div className="text-center md:text-right">
           {badge && <span className="chip bg-amber-100 text-amber-700 mb-3">{badge}</span>}
-          <h1 className="text-3xl md:text-5xl font-black leading-tight text-brand-navy">
+          <h1 className="text-3xl md:text-5xl font-black leading-tight text-brand-navy text-glow">
             {title} {highlight && <span className={hl}>{highlight}</span>}
           </h1>
           <p className="mt-4 text-lg text-slate-600 leading-relaxed">{desc}</p>
@@ -242,9 +251,9 @@ export function InnerHero({
       <span aria-hidden className="hidden md:block absolute -right-10 bottom-4 w-24 h-24 rounded-full bg-sky-300/80" />
       <div className="relative z-10 mx-auto max-w-7xl px-4 py-9 md:py-16 grid md:grid-cols-[1fr_1.15fr]">
         <div className="text-center md:text-right">
-          <h1 className="text-[2rem] md:text-5xl font-black leading-[1.25] text-brand-navy">{title}</h1>
-          {subtitle && <p className="mt-3 text-lg md:text-2xl font-black text-brand-navy/90">{subtitle}</p>}
-          {desc && <p className="mt-4 text-base md:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto md:mr-0">{desc}</p>}
+          <h1 className="text-[2rem] md:text-5xl font-black leading-[1.25] text-brand-navy text-glow">{title}</h1>
+          {subtitle && <p className="mt-3 text-lg md:text-2xl font-black text-brand-navy/90 text-glow">{subtitle}</p>}
+          {desc && <p className="mt-4 text-base md:text-lg text-slate-700 font-medium leading-relaxed max-w-xl mx-auto md:mr-0 text-glow-soft">{desc}</p>}
           {children}
           {cta && (cta.to.startsWith('#')
             ? <a href={cta.to} className="btn-pink mt-7 text-lg px-8 shadow-card">{cta.label}</a>
@@ -258,26 +267,30 @@ export function InnerHero({
 
 // Template "style B" banner: room scene on both sides, centred title (store, about, faq, contact, journey).
 export function BannerHero({
-  left, right, title, subtitle, desc, children,
-}: { left: string; right?: string; title: ReactNode; subtitle?: ReactNode; desc?: ReactNode; children?: ReactNode }) {
+  left, right, title, subtitle, desc, children, tone = 'light',
+}: { left: string; right?: string; title: ReactNode; subtitle?: ReactNode; desc?: ReactNode; children?: ReactNode; tone?: 'light' | 'dark' }) {
+  // light: dark letters with a white glow · dark: white letters with a black shadow
+  const dark = tone === 'dark';
   return (
     <section className="relative overflow-hidden bg-[#fbf3e6]">
       {/* soft blurred copy of the art fills the middle, like the room behind the template title */}
       <img src={left} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-50" />
-      <div aria-hidden className="absolute inset-0 bg-white/45" />
+      <div aria-hidden className={`absolute inset-0 ${dark ? 'bg-black/20' : 'bg-white/45'}`} />
       <img src={left} alt="" aria-hidden
         className="hidden md:block absolute inset-y-0 left-0 h-full max-w-[34%] object-cover object-right"
-        style={fadeTo('left', 25)} />
+        style={fadeTo('left', 45)} />
       {right && (
         <img src={right} alt="" aria-hidden
           className="hidden md:block absolute inset-y-0 right-0 h-full max-w-[26%] object-cover object-left"
-          style={fadeTo('right', 25)} />
+          style={fadeTo('right', 45)} />
       )}
       <img src={left} alt="" aria-hidden className="md:hidden relative w-full max-h-60 object-cover object-right" />
       <div className="relative z-10 mx-auto max-w-2xl px-6 py-9 md:py-20 text-center">
-        <h1 className="text-[2rem] md:text-5xl font-black leading-tight text-brand-navy drop-shadow-[0_2px_0_rgba(255,255,255,0.9)]">{title}</h1>
-        {subtitle && <p className="mt-3 text-lg md:text-2xl font-black text-brand-navy drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">{subtitle}</p>}
-        {desc && <p className="mt-3 text-base md:text-lg text-slate-700 font-medium leading-relaxed">{desc}</p>}
+        <div className={dark ? 'text-on-dark' : ''}>
+          <h1 className={`text-[2rem] md:text-5xl font-black leading-tight text-brand-navy ${dark ? '' : 'text-glow'}`}>{title}</h1>
+          {subtitle && <p className={`mt-3 text-lg md:text-2xl font-black text-brand-navy ${dark ? '' : 'text-glow'}`}>{subtitle}</p>}
+          {desc && <p className={`mt-3 text-base md:text-lg text-slate-700 font-bold leading-relaxed ${dark ? '' : 'text-glow-soft'}`}>{desc}</p>}
+        </div>
         {children}
       </div>
     </section>
