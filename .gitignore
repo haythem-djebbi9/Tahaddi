@@ -7,3 +7,6 @@ backend/uploads/*
 extract/
 backups/
 *.tsbuildinfo
+# deployment bundles and imported data (deploy/package.ps1)
+deploy/out/
+deploy/data/

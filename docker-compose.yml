@@ -1,0 +1,76 @@
+# Tahaddi Academy Kids on a VPS: database + website/API + HTTPS proxy.
+# Configuration: .env next to this file (model: deploy/env.example). Guide: deploy/DEPLOIEMENT.md
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tahaddi
+      POSTGRES_PASSWORD: ${DB_PASS:?set DB_PASS in .env}
+      POSTGRES_DB: tahaddi
+      TZ: Africa/Tunis
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tahaddi -d tahaddi"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # no "ports": the database is never reachable from the Internet
+    <<: *logs
+
+  app:
+    build: .
+    image: tahaddi-app:latest
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      FRONTEND_URL: ${PUBLIC_URL:-}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: tahaddi
+      DB_PASS: ${DB_PASS}
+      DB_NAME: tahaddi
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      JWT_EXPIRES: ${JWT_EXPIRES:-7d}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-lite-latest}
+      GEMINI_TIMEOUT_MS: ${GEMINI_TIMEOUT_MS:-15000}
+    volumes:
+      - uploads:/app/backend/uploads
+    # only the proxy talks to it; for a quick test without a domain, see APP_PORT in deploy/env.example
+    ports:
+      - "127.0.0.1:${APP_PORT:-4000}:4000"
+    <<: *logs
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    <<: *logs
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

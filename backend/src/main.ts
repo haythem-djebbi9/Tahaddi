@@ -1,19 +1,43 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { join } from 'path';
 import { existsSync, mkdirSync } from 'fs';
 
+const PROD = process.env.NODE_ENV === 'production';
+
+/** On a public server, refuse to start with the development defaults. */
+function checkProductionConfig() {
+  if (!PROD) return;
+  const problems: string[] = [];
+  const secret = process.env.JWT_SECRET || '';
+  if (secret.length < 32 || /change-me|tahaddi_secret/i.test(secret)) problems.push('JWT_SECRET must be a random value of at least 32 characters');
+  if (!process.env.DB_PASS || process.env.DB_PASS === 'tahaddi_pass') problems.push('DB_PASS must be set to a private password');
+  if (problems.length) {
+    // eslint-disable-next-line no-console
+    console.error('\n✗ Production configuration refused:\n  - ' + problems.join('\n  - ') + '\n');
+    process.exit(1);
+  }
+}
+
 async function bootstrap() {
+  checkProductionConfig();
   const uploadsDir = join(process.cwd(), 'uploads');
   if (!existsSync(uploadsDir)) mkdirSync(uploadsDir, { recursive: true });
 
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   app.setGlobalPrefix('api');
-  app.enableCors({ origin: true, credentials: true });
+  app.disable('x-powered-by');
+  // behind the HTTPS proxy (Caddy): trust its X-Forwarded-* headers
+  if (PROD) app.set('trust proxy', 1);
+  // The site and the API share one address; in production only the public address may call the API from a browser.
+  const site = (process.env.FRONTEND_URL || '').split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
+  app.enableCors(PROD && site.length ? { origin: site, credentials: true } : { origin: true, credentials: true });
   app.useGlobalPipes(
     new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }),
   );
+  app.enableShutdownHooks();
 
   const port = process.env.PORT || 4000;
   await app.listen(port);

@@ -110,7 +110,9 @@ ta7adi/
 │   └── seed/content.json   contenu de démonstration (12 cours IA, 4 packs, 3 tests de niveau)
 ├── frontend/           React 18 + Vite + TypeScript + Tailwind (arabe, RTL)
 ├── tests/              tests automatiques de bout en bout (Python)
-└── tahaddi-*.bat       installation, démarrage, arrêt, sauvegarde
+├── deploy/             mise en ligne sur un VPS : guide, scripts install/update/backup/restore, Caddy
+├── Dockerfile, docker-compose.yml   image de production (site + API) et pile du serveur
+└── tahaddi-*.bat       installation, démarrage, arrêt, sauvegarde (PC Windows)
 ```
 
 * Le serveur (port **4000**) sert **le site et l'API** (`/api`) : une seule adresse à ouvrir.
@@ -204,11 +206,24 @@ connexion y affiche les comptes de démonstration. Pour les afficher aussi dans 
 `$env:VITE_DEMO='1'; npm run build`. Après une modification : `npm run build` dans `frontend` et/ou `backend`,
 puis relancez `tahaddi-start.bat`.
 
-## 8. Avant une mise en ligne publique
+## 8. Mise en ligne sur un VPS
 
-* Changer ou suspendre les comptes de démonstration ; garder `backend\.env` privé (clé Gemini, secret JWT).
-* Placer un proxy HTTPS (Caddy, Nginx…) devant le port 4000 et ouvrir uniquement le 443.
-* Ne pas exposer PostgreSQL : les nouvelles installations le lient à `127.0.0.1` (le conteneur de
-  développement actuel écoute sur toutes les interfaces).
-* Les packs ne se paient pas en ligne : l'administration les active après paiement (espèces / virement).
-* Sauvegarde régulière avec `tahaddi-backup.bat`.
+Tout est décrit dans **[deploy/DEPLOIEMENT.md](deploy/DEPLOIEMENT.md)**. En bref :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File deploy\package.ps1 -WithData
+scp deploy\out\tahaddi-deploy.tar.gz root@IP_DU_VPS:/root/
+```
+
+```bash
+mkdir -p /opt/tahaddi && tar xzf /root/tahaddi-deploy.tar.gz -C /opt/tahaddi
+cd /opt/tahaddi && bash deploy/install.sh
+```
+
+* Docker Compose : `caddy` (HTTPS automatique Let's Encrypt), `app` (site + API), `db` (PostgreSQL, non exposé).
+* `install.sh` génère les secrets, importe les données de ce PC (ou le contenu de démo), crée votre compte
+  administrateur, suspend les comptes de démonstration et programme une sauvegarde chaque nuit.
+* Mises à jour : `deploy/update.sh` (sauvegarde d'abord, données conservées). Restauration : `deploy/restore.sh`.
+* Administration en ligne de commande : `docker compose exec app node dist/manage.js admin|password|demo …`.
+* En production, l'application refuse de démarrer avec un secret de session faible ou le mot de passe de
+  base par défaut ; les packs ne se paient pas en ligne (activation par l'administration).

@@ -52,7 +52,9 @@ import { SiteModule } from './site/site.module';
         password: config.get('DB_PASS'),
         database: config.get('DB_NAME'),
         autoLoadEntities: true,
-        synchronize: true, // dev: auto-create schema
+        // the schema follows the entities at start-up (no migration files); DB_SYNC=false freezes it
+        synchronize: config.get('DB_SYNC') !== 'false',
+        extra: { max: Number(config.get('DB_POOL') || 10) },
       }),
     }),
     AiModule,

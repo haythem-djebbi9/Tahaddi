@@ -1,0 +1,16 @@
+# keep the image small and free of secrets and local data
+**/node_modules
+**/dist
+**/.env
+**/.env.*
+!backend/.env.example
+**/*.log
+**/*.tsbuildinfo
+backend/uploads
+backups
+tests
+deploy
+.git
+.claude
+*.bat
+*.tar.gz
