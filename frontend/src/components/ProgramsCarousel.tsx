@@ -32,10 +32,10 @@ const FALLBACK: ShowcaseProgram[] = [
     description: 'أنشطة وتمارين ممتعة لتنمية الذكاء والتركيز ومجموعة من القدرات والمهارات الأساسية بطريقة تفاعلية.' },
 ];
 
-/** Time a parent needs to read a card (≈ 150 words a minute), so the carousel never moves on too early. */
+/** Time each slide stays: long enough to glance at the cards (3.5 to 6 s); hovering, touching or «اقرأ المزيد» pauses it. */
 export const readingMs = (texts: string[]) => {
   const words = texts.join(' ').split(/\s+/).filter(Boolean).length;
-  return Math.min(16000, Math.max(5000, Math.round((words / 2.5) * 1000) + 1500));
+  return Math.min(6000, Math.max(3500, Math.round((words / 6) * 1000) + 1000));
 };
 const LONG = 130; // characters before «اقرأ المزيد»
 

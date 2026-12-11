@@ -41,7 +41,7 @@ const NAV: Entry[] = [
   ] },
 ];
 
-// black menu bar: white links, pink for the current page
+// violet menu bar: white links, pink for the current page
 const topCls = (active: boolean) =>
   `relative px-3 2xl:px-4 py-2.5 font-black text-[16px] 2xl:text-[17px] whitespace-nowrap transition ${
     active ? 'text-white after:absolute after:inset-x-3 after:-bottom-1 after:h-[3px] after:rounded-full after:bg-brand-pink' : 'text-white/85 hover:text-brand-pink'
@@ -105,7 +105,7 @@ export function PublicLayout() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      <header className="sticky top-0 z-40 bg-[#0d0d14] border-b border-white/10 shadow-[0_6px_20px_-10px_rgba(0,0,0,0.6)]">
+      <header className="sticky top-0 z-40 bg-[#4c1d95] bg-gradient-to-l from-[#4c1d95] to-[#6d28d9] border-b border-white/10 shadow-[0_6px_20px_-10px_rgba(46,16,101,0.7)]">
         <div className="mx-auto max-w-[1440px] px-4 h-[76px] md:h-[88px] flex items-center justify-between gap-3">
           <BrandLogo height={62} variant="white" className="md:!h-[72px]" />
           <nav className="hidden xl:flex items-center">
@@ -139,7 +139,7 @@ export function PublicLayout() {
         </div>
         {/* Mobile menu */}
         {open && (
-          <div className="xl:hidden border-t border-white/10 bg-[#0d0d14] px-4 py-4 max-h-[75vh] overflow-auto">
+          <div className="xl:hidden border-t border-white/10 bg-[#4c1d95] px-4 py-4 max-h-[75vh] overflow-auto">
             <div className="grid sm:grid-cols-2 gap-x-6 gap-y-1">
               {NAV.map((e) => e.items ? (
                 <div key={e.label} className="py-2">
