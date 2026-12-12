@@ -15,8 +15,9 @@ images) : une mise à jour du code ne les touche pas. Une sauvegarde est faite *
 
 ## 1. Ce qu'il faut
 
-* **Un VPS** sous **Ubuntu 22.04 / 24.04** ou **Debian 12** : 2 Go de RAM minimum (4 Go conseillés), 2 vCPU,
-  40 Go de disque. Un accès `root` en SSH.
+* **Un VPS** sous **Ubuntu / Debian** ou **AlmaLinux / Rocky / RHEL** (ex. Hostinger KVM 2) : 2 Go de RAM
+  minimum (4 Go conseillés), 2 vCPU, 40 Go de disque. Un accès `root` (SSH ou terminal du navigateur de
+  l'hébergeur).
 * **Un nom de domaine** (ex. `tahaddi.tn`). Chez le registraire, créez deux enregistrements **A** vers l'IP
   du VPS : `tahaddi.tn` et `www.tahaddi.tn`. Sans domaine, le site marche quand même sur `http://IP`
   (sans HTTPS) ; on ajoute le domaine plus tard (§ 6).
@@ -47,9 +48,21 @@ mkdir -p /opt/tahaddi && tar xzf /root/tahaddi-deploy.tar.gz -C /opt/tahaddi
 cd /opt/tahaddi && bash deploy/install.sh
 ```
 
+**Autre possibilité : depuis GitHub.** Le code est aussi sur
+[github.com/haythem-djebbi9/Tahaddi](https://github.com/haythem-djebbi9/Tahaddi) ; sur le VPS :
+
+```bash
+dnf install -y git || apt-get install -y git
+git clone https://github.com/haythem-djebbi9/Tahaddi.git /opt/tahaddi
+```
+
+Pour importer vos données, déposez ensuite `tahaddi.sql` et `uploads.tar.gz` (dossier `deploy/data` de
+l'archive `-WithData`) dans `/opt/tahaddi/deploy/data/` avant de lancer `bash deploy/install.sh`.
+Les mises à jour se font alors avec `bash deploy/update.sh` (qui fait `git pull`).
+
 Le script :
 
-1. installe Docker (dépôt officiel) et active le pare-feu (SSH, 80, 443) ;
+1. installe Docker (dépôt officiel) et active le pare-feu (SSH, 80, 443 ; ufw ou firewalld) ;
 2. demande le **domaine**, un **e-mail de contact** et la **clé Gemini** (facultative), puis crée `.env` avec
    des secrets générés au hasard (mot de passe de la base, secret des sessions) ;
 3. construit l'application (3 à 8 minutes), démarre la base, importe vos données (ou le contenu de démo) ;

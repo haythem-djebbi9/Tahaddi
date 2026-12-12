@@ -17,7 +17,7 @@ if [ -n "$archive" ]; then
   tar xzf "$archive" -C "$tmp"
   [ -f "$tmp/docker-compose.yml" ] && [ -d "$tmp/backend" ] || die "Cette archive n'est pas une version de Tahaddi."
   # the new code replaces the old one; configuration and data stay
-  command -v rsync >/dev/null || apt-get install -y -qq rsync >/dev/null
+  command -v rsync >/dev/null || { command -v apt-get >/dev/null && apt-get install -y -qq rsync >/dev/null; } || dnf install -y -q rsync >/dev/null
   rsync -a --delete --exclude '/.env' --exclude '/deploy/data/' --exclude '/backups/' --exclude '/.git/' "$tmp/" "$ROOT/"
   ok "Nouveau code copié"
 elif [ -d .git ]; then

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Installation de Tahaddi Academy Kids sur un VPS Ubuntu / Debian neuf.
+# Installation de Tahaddi Academy Kids sur un VPS neuf :
+# Ubuntu / Debian (apt) ou AlmaLinux / Rocky / RHEL (dnf).
 #   sudo bash deploy/install.sh
 # Si deploy/data/ contient tahaddi.sql (+ uploads.tar.gz) — créés par deploy/package.ps1 -WithData —
 # ces données sont importées ; sinon le contenu de démonstration est installé.
@@ -12,36 +13,60 @@ echo "     Installation de Tahaddi Academy Kids"
 echo "  =========================================="
 echo
 
-# ---------------------------------------------------------------- 1) Docker
+. /etc/os-release
+if command -v apt-get >/dev/null; then PKG=apt
+elif command -v dnf >/dev/null; then PKG=dnf
+else die "Système non pris en charge : il faut apt (Ubuntu/Debian) ou dnf (AlmaLinux/Rocky/RHEL)."; fi
+
+pkg_install() {
+  if [ "$PKG" = apt ]; then apt-get install -y -qq "$@" >/dev/null
+  else dnf install -y -q "$@" >/dev/null; fi
+}
+
+# ---------------------------------------------------------------- 1) Docker et outils
+if [ "$PKG" = apt ]; then apt-get update -qq; fi
+pkg_install ca-certificates curl tar gzip rsync openssl
 if ! docker compose version >/dev/null 2>&1; then
-  info "Installation de Docker…"
-  command -v apt-get >/dev/null || die "Ce script attend Ubuntu ou Debian (apt). Installez Docker puis relancez."
-  apt-get update -qq
-  apt-get install -y -qq ca-certificates curl gnupg rsync >/dev/null
-  . /etc/os-release
-  install -m 0755 -d /etc/apt/keyrings
-  curl -fsSL "https://download.docker.com/linux/$ID/gpg" | gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
-  chmod a+r /etc/apt/keyrings/docker.gpg
-  echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/$ID $VERSION_CODENAME stable" \
-    > /etc/apt/sources.list.d/docker.list
-  apt-get update -qq
-  apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin >/dev/null
-  systemctl enable --now docker >/dev/null
+  info "Installation de Docker (dépôt officiel)…"
+  if [ "$PKG" = apt ]; then
+    pkg_install gnupg
+    install -m 0755 -d /etc/apt/keyrings
+    curl -fsSL "https://download.docker.com/linux/$ID/gpg" | gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
+    chmod a+r /etc/apt/keyrings/docker.gpg
+    echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/$ID $VERSION_CODENAME stable" \
+      > /etc/apt/sources.list.d/docker.list
+    apt-get update -qq
+  else
+    # AlmaLinux, Rocky and RHEL all use Docker's RHEL repository
+    curl -fsSL https://download.docker.com/linux/rhel/docker-ce.repo -o /etc/yum.repos.d/docker-ce.repo
+    # podman's docker shim would conflict with the real Docker
+    dnf remove -y -q podman-docker buildah runc >/dev/null 2>&1 || true
+  fi
+  pkg_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin \
+    || die "Docker ne s'installe pas sur $PRETTY_NAME. Installez-le (https://docs.docker.com/engine/install/) puis relancez."
 fi
-command -v rsync >/dev/null || apt-get install -y -qq rsync >/dev/null || true
-ok "Docker $(docker --version | cut -d' ' -f3 | tr -d ,) et $(docker compose version --short)"
+systemctl enable --now docker >/dev/null 2>&1 || true
+ok "Docker $(docker --version | cut -d' ' -f3 | tr -d ,) et Compose $(docker compose version --short) sur $PRETTY_NAME"
+
+# nightly backups need cron
+if [ "$PKG" = dnf ]; then pkg_install cronie && systemctl enable --now crond >/dev/null 2>&1 || true
+else pkg_install cron && systemctl enable --now cron >/dev/null 2>&1 || true; fi
 
 # ---------------------------------------------------------------- 2) pare-feu
+# every port sshd listens on (never lock ourselves out), the current session's port, and 22
+ssh_ports=$( { ss -tlnpH 2>/dev/null | awk '/sshd/ {n=split($4,a,":"); print a[n]}'; echo "${SSH_CONNECTION:-x x x 22}" | awk '{print $4}'; echo 22; } | sort -un | xargs)
 if command -v ufw >/dev/null; then
-  # every port sshd listens on (never lock ourselves out), the current session's port, and 22
-  ssh_ports=$( { ss -tlnpH 2>/dev/null | awk '/sshd/ {n=split($4,a,":"); print a[n]}'; echo "${SSH_CONNECTION:-x x x 22}" | awk '{print $4}'; echo 22; } | sort -un | tr '
-' ' ')
   for p in $ssh_ports; do ufw allow "${p}/tcp" >/dev/null; done
   ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw allow 443/udp >/dev/null
   ufw --force enable >/dev/null
-  ok "Pare-feu : SSH (${ssh_ports% }), 80 et 443 ouverts ; tout le reste fermé"
+  ok "Pare-feu (ufw) : SSH ($ssh_ports), 80 et 443 ouverts ; tout le reste fermé"
+elif systemctl is-active --quiet firewalld 2>/dev/null; then
+  for p in $ssh_ports; do firewall-cmd -q --permanent --add-port="${p}/tcp"; done
+  firewall-cmd -q --permanent --add-service=http --add-service=https --add-port=443/udp
+  firewall-cmd -q --reload
+  ok "Pare-feu (firewalld) : SSH ($ssh_ports), 80 et 443 ouverts"
 else
-  warn "ufw absent : n'ouvrez que les ports 22, 80 et 443 dans le pare-feu de votre hébergeur."
+  warn "Aucun pare-feu actif sur le serveur : n'ouvrez que les ports 22, 80 et 443 dans le pare-feu de votre hébergeur."
 fi
 
 # ---------------------------------------------------------------- 3) configuration
