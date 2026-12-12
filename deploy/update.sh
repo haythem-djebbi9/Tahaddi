@@ -30,7 +30,7 @@ info "Construction de la nouvelle version…"
 dc build app
 dc up -d
 wait_healthy app
-# the HTTPS proxy reads deploy/Caddyfile at start: apply a changed one without cutting connections
+# the HTTPS proxy reads deploy/caddy/Caddyfile at start: apply a changed one without cutting connections
 dc exec -T caddy caddy reload --config /etc/caddy/Caddyfile </dev/null >/dev/null 2>&1 || dc restart caddy >/dev/null
 docker image prune -f >/dev/null
 ok "Nouvelle version en ligne : $(env_get PUBLIC_URL | cut -d, -f1)"

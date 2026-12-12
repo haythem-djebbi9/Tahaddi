@@ -64,7 +64,8 @@ services:
       - "443:443"
       - "443:443/udp"
     volumes:
-      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro,z   # ",z": readable under SELinux (AlmaLinux/RHEL)
+      # a folder, not the single file: "git pull" replaces the file and a file mount would keep the old one
+      - ./deploy/caddy:/etc/caddy:ro,z   # ",z": readable under SELinux (AlmaLinux/RHEL)
       - caddy_data:/data
       - caddy_config:/config
     <<: *logs
