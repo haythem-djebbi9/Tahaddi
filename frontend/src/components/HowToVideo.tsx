@@ -88,7 +88,7 @@ export function AnimatedGuide({ slides }: { slides: Slide[] }) {
     <div ref={box} className="relative aspect-[4/5] sm:aspect-video rounded-3xl overflow-hidden shadow-card bg-[#0d0d14] select-none text-right">
       {/* scene picture, slowly zooming like a film */}
       {slides.map((x, k) => (
-        <img key={x.img + k} src={x.img} alt="" aria-hidden
+        <img loading="lazy" decoding="async" key={x.img + k} src={x.img} alt="" aria-hidden
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${k === i ? 'opacity-100' : 'opacity-0'}`}
           style={{ objectPosition: x.pos || 'center', animation: k === i && playing ? `guide-zoom ${sceneMs(x)}ms linear forwards` : undefined }} />
       ))}

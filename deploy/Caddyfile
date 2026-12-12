@@ -25,6 +25,10 @@
 	@hashed path /assets/*.js /assets/*.css
 	header @hashed >Cache-Control "public, max-age=31536000, immutable"
 
+	# pictures (and their WebP copies): kept 7 days by the browser, refreshed in the background after that
+	@images path *.png *.jpg *.jpeg *.webp *.svg *.gif *.ico
+	header @images >Cache-Control "public, max-age=604800, stale-while-revalidate=2592000"
+
 	reverse_proxy app:4000 {
 		transport http {
 			read_timeout 10m

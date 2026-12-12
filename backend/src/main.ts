@@ -21,6 +21,28 @@ function checkProductionConfig() {
   }
 }
 
+/**
+ * Pictures of the website have a light WebP copy next to them (frontend/scripts/optimize_images.py:
+ * name.jpg -> name.jpg.webp). Browsers that accept WebP get the copy under the usual address.
+ */
+function webpPictures() {
+  const site = join(process.cwd(), '..', 'frontend', 'dist');
+  const known = new Map<string, boolean>();
+  return (req: any, res: any, next: () => void) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+    const path = (req.url as string).split('?')[0];
+    if (!/\.(png|jpe?g)$/i.test(path) || path.startsWith('/api/') || path.startsWith('/uploads/')) return next();
+    res.setHeader('Vary', 'Accept');
+    if (!/image\/webp/.test(req.headers.accept || '')) return next();
+    let rel: string;
+    try { rel = decodeURIComponent(path); } catch { return next(); }
+    if (rel.includes('..')) return next();
+    if (!known.has(rel)) known.set(rel, existsSync(join(site, rel + '.webp')));
+    if (known.get(rel)) req.url = path + '.webp';
+    next();
+  };
+}
+
 async function bootstrap() {
   checkProductionConfig();
   const uploadsDir = join(process.cwd(), 'uploads');
@@ -38,6 +60,7 @@ async function bootstrap() {
     new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }),
   );
   app.enableShutdownHooks();
+  app.use(webpPictures());
 
   const port = process.env.PORT || 4000;
   await app.listen(port);

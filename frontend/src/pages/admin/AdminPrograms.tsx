@@ -69,7 +69,7 @@ export default function AdminPrograms() {
                 <button disabled={i === list.length - 1} onClick={() => move(i, 1)} className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 disabled:opacity-30 text-xs" aria-label="إلى الأسفل">▼</button>
               </div>
               <span className="w-6 text-center font-black text-slate-400">{i + 1}</span>
-              {p.image ? <img src={p.image} alt="" className="w-20 h-14 object-cover object-top rounded-xl shrink-0" /> : <div className="w-20 h-14 rounded-xl bg-slate-100 grid place-items-center text-2xl">🎯</div>}
+              {p.image ? <img loading="lazy" decoding="async" src={p.image} alt="" className="w-20 h-14 object-cover object-top rounded-xl shrink-0" /> : <div className="w-20 h-14 rounded-xl bg-slate-100 grid place-items-center text-2xl">🎯</div>}
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className={`font-black ${t.title}`}>{p.label} {p.title}</span>
@@ -182,7 +182,7 @@ function Editor({ value, onClose, onSaved }: { value: any; onClose: () => void; 
               {GALLERY.map((g) => (
                 <button type="button" key={g} onClick={() => set('image', g)}
                   className={`shrink-0 rounded-xl overflow-hidden border-2 ${f.image === g ? 'border-brand-blue' : 'border-transparent'}`}>
-                  <img src={g} alt="" className="w-24 h-16 object-cover object-top" />
+                  <img loading="lazy" decoding="async" src={g} alt="" className="w-24 h-16 object-cover object-top" />
                 </button>
               ))}
             </div>

@@ -42,7 +42,7 @@ export default function ProgramDetail() {
             </div>
           </div>
           {p.image
-            ? <img src={p.image} alt={p.title} className="w-full max-h-[420px] object-cover rounded-[2rem] shadow-soft" />
+            ? <img loading="lazy" decoding="async" src={p.image} alt={p.title} className="w-full max-h-[420px] object-cover rounded-[2rem] shadow-soft" />
             : <div className="h-72 rounded-[2rem] bg-white grid place-items-center text-8xl shadow-soft">🎯</div>}
         </div>
       </section>

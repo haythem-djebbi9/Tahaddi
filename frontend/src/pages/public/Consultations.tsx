@@ -57,7 +57,7 @@ export default function Consultations() {
         {done ? (
           <div className="card game-pop">
             <div className="flex items-center gap-4">
-              <img src="/assets/mascot/call.jpg" alt="دمدوم" className="w-20 h-20 rounded-full object-cover ring-4 ring-pink-100" />
+              <img loading="lazy" decoding="async" src="/assets/mascot/call.jpg" alt="دمدوم" className="w-20 h-20 rounded-full object-cover ring-4 ring-pink-100" />
               <div>
                 <h2 className="text-2xl font-black text-brand-navy">تم استلام طلبك ✓</h2>
                 <p className="text-slate-600">رقم الاستشارة <b dir="ltr" className="text-brand-pink">{done.number}</b> — سيتصل بك مختص قريباً.</p>

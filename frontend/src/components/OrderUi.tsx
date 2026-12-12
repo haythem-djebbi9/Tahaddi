@@ -30,7 +30,7 @@ export function OrderLines({ order }: { order: any }) {
       <div className="divide-y divide-slate-100">
         {order.items.map((it: any) => (
           <div key={it.productId} className="flex items-center gap-3 py-2">
-            {it.image ? <img src={it.image} alt="" className="w-12 h-12 rounded-xl object-contain bg-slate-50" /> : <span className="w-12 h-12 rounded-xl bg-slate-100 grid place-items-center">📚</span>}
+            {it.image ? <img loading="lazy" decoding="async" src={it.image} alt="" className="w-12 h-12 rounded-xl object-contain bg-slate-50" /> : <span className="w-12 h-12 rounded-xl bg-slate-100 grid place-items-center">📚</span>}
             <div className="flex-1 text-sm font-bold text-brand-ink">{it.title}<div className="text-xs text-slate-400 font-normal">{it.qty} × {money(it.price, order.currency)}</div></div>
             <div className="text-sm font-black">{money(it.lineTotal, order.currency)}</div>
           </div>

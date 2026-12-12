@@ -478,7 +478,7 @@ function PaperReview({ test, attempt, onClose, onSaved }: { test: any; attempt: 
         <div className="space-y-3">
           {(a.answerFiles || []).map((f: string, i: number) => isPdf(f)
             ? <a key={f} href={f} target="_blank" rel="noreferrer" className="card flex items-center gap-2 font-bold text-brand-blue">📄 الصفحة {i + 1} (PDF) — فتح ↗</a>
-            : <a key={f} href={f} target="_blank" rel="noreferrer" className="block"><img src={f} alt={`الصفحة ${i + 1}`} className="w-full rounded-2xl border border-slate-200 bg-white" /></a>)}
+            : <a key={f} href={f} target="_blank" rel="noreferrer" className="block"><img loading="lazy" decoding="async" src={f} alt={`الصفحة ${i + 1}`} className="w-full rounded-2xl border border-slate-200 bg-white" /></a>)}
         </div>
 
         <div className="card mt-3 space-y-3 md:sticky md:bottom-0">

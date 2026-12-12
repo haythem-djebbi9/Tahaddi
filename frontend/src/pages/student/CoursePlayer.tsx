@@ -269,7 +269,7 @@ export default function CoursePlayer() {
                       {materials.filter(isImage).length > 0 && (
                         <div className="grid sm:grid-cols-2 gap-3">
                           {materials.filter(isImage).map((m: any) => (
-                            <img key={m.id} src={m.fileUrl} alt={m.title} className="rounded-2xl border border-slate-200 w-full" />
+                            <img loading="lazy" decoding="async" key={m.id} src={m.fileUrl} alt={m.title} className="rounded-2xl border border-slate-200 w-full" />
                           ))}
                         </div>
                       )}

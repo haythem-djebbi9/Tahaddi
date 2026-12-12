@@ -56,10 +56,10 @@ export default function Home() {
       {/* ===== HERO: full-bleed castle scene, text on the right ===== */}
       <section className="relative md:min-h-[600px]">
         {/* the castle scene; its right edge already fades to white like the template */}
-        <img src="/assets/home/hero-scene.jpg" alt="" aria-hidden
+        <img loading="lazy" decoding="async" src="/assets/home/hero-scene.jpg" alt="" aria-hidden
           className="hidden md:block absolute top-0 left-0 h-full w-[62%] object-cover object-left-top"
           style={{ WebkitMaskImage: 'linear-gradient(to left, transparent 0%, #000 14%)', maskImage: 'linear-gradient(to left, transparent 0%, #000 14%)' }} />
-        <img src="/assets/home/hero-scene.jpg" alt="" aria-hidden className="md:hidden w-full" />
+        <img loading="lazy" decoding="async" src="/assets/home/hero-scene.jpg" alt="" aria-hidden className="md:hidden w-full" />
         <span aria-hidden className="hidden md:block absolute -left-10 bottom-16 w-28 h-28 rounded-full bg-brand-pink" />
         <span aria-hidden className="hidden md:block absolute left-16 -bottom-8 w-24 h-24 rounded-full bg-sky-400" />
         <span aria-hidden className="hidden md:block absolute -right-10 bottom-0 w-24 h-24 rounded-full bg-sky-400/90" />
@@ -163,7 +163,7 @@ export default function Home() {
             <h2 className="text-2xl md:text-3xl font-black text-brand-navy leading-snug">الكتاب يفتح الباب<br />لعالم أوسع من التعلم</h2>
             <p className="mt-3 text-slate-600 text-sm leading-relaxed">امسح رمز QR للوصول إلى فيديوهات وألعاب وأنشطة تفاعلية مرتبطة بالكتاب.</p>
             <div className="mt-4 inline-flex flex-col items-center">
-              <img src="/assets/home/qr.png" alt="رمز QR" className="w-24 h-24 rounded-xl bg-white p-1 shadow-sm" />
+              <img loading="lazy" decoding="async" src="/assets/home/qr.png" alt="رمز QR" className="w-24 h-24 rounded-xl bg-white p-1 shadow-sm" />
               <span className="text-xs font-bold text-brand-navy mt-1">امسح الرمز</span>
             </div>
           </div>

@@ -51,7 +51,7 @@ export default function StudentGames() {
           <h1 className="text-2xl font-black text-brand-ink">ألعاب ذكية من صنع الذكاء الاصطناعي 🤖</h1>
           <p className="text-slate-600 mt-1">اختر نوع اللعبة والموضوع، وسيصنع لك دمدوم لعبة جديدة مناسبة لعمرك ({user?.age || 7} سنوات)!</p>
         </div>
-        <img src="/assets/mascot/call.jpg" alt="دمدوم" className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover ring-4 ring-white shadow-card" />
+        <img loading="lazy" decoding="async" src="/assets/mascot/call.jpg" alt="دمدوم" className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover ring-4 ring-white shadow-card" />
       </div>
 
       {!game && (

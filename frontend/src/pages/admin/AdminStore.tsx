@@ -43,7 +43,7 @@ export default function AdminStore() {
       <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-6 gap-4">
         {products.filter((p) => (!cat || p.category === cat) && (!search || p.title.includes(search))).map((p) => (
           <div key={p.id} className="card p-3 text-center flex flex-col">
-            <img src={p.image} alt={p.title} className="w-full h-28 object-contain mb-2 rounded-xl bg-slate-50" />
+            <img loading="lazy" decoding="async" src={p.image} alt={p.title} className="w-full h-28 object-contain mb-2 rounded-xl bg-slate-50" />
             <div className="font-black text-xs text-brand-ink leading-snug flex-1">{p.title}</div>
             <div className="text-brand-pink font-black mt-1">{Number(p.price).toFixed(3)}</div>
             <div className={`text-[11px] font-bold ${p.stock <= 0 ? 'text-red-500' : p.stock <= 5 ? 'text-amber-600' : 'text-slate-400'}`}>{p.stock <= 0 ? 'نفدت الكمية' : `المخزون: ${p.stock}`}</div>
@@ -130,7 +130,7 @@ function ProductModal({ product, onClose, onSaved }: { product: any; onClose: ()
             <div>
               <label className="label">صورة المنتج</label>
               <div className="flex items-center gap-3">
-                {p.image && <img src={p.image} alt="" className="w-16 h-16 object-contain rounded-xl bg-slate-50" />}
+                {p.image && <img loading="lazy" decoding="async" src={p.image} alt="" className="w-16 h-16 object-contain rounded-xl bg-slate-50" />}
                 <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="btn-ghost text-sm">{uploading ? 'يرفع…' : '📷 رفع صورة'}</button>
                 <input ref={fileRef} type="file" hidden accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
                 <input className="input flex-1 text-xs" placeholder="أو الصق رابط الصورة" value={p.image} onChange={(e) => set('image', e.target.value)} />
