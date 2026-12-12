@@ -127,6 +127,7 @@ Toutes les commandes se lancent dans `/opt/tahaddi`.
 | Arrêter / relancer tout | `docker compose down` puis `docker compose up -d` |
 | Mot de passe administrateur oublié | `docker compose exec app node dist/manage.js admin vous@exemple.tn 'NouveauMotDePasse'` |
 | Nouveau mot de passe d'un compte | `docker compose exec app node dist/manage.js password parent@exemple.tn 'NouveauMotDePasse'` |
+| Comptes de l'équipe (un par rôle : admin, direction, formateur, enseignant, partenaire, parent, élève) | `bash deploy/accounts.sh` puis `cat /root/tahaddi-comptes.txt` (mots de passe aléatoires, lisibles par root seulement) |
 | Comptes de démonstration | `docker compose exec app node dist/manage.js demo status` (ou `off` / `on`) |
 | Ajouter/changer la clé Gemini | modifier `GEMINI_API_KEY` dans `.env`, puis `docker compose up -d app` |
 | Ajouter le domaine plus tard | dans `.env` : `DOMAIN=tahaddi.tn, www.tahaddi.tn` et `PUBLIC_URL=https://tahaddi.tn,https://www.tahaddi.tn`, puis `docker compose up -d` |
