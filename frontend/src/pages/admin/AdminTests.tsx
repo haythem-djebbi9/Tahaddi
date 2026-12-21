@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, TRACKS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
+import { pic } from '../../pic';
 
 export const LEVEL_STYLE: Record<string, string> = {
   'ممتاز': 'bg-emerald-100 text-emerald-700', 'جيد': 'bg-sky-100 text-sky-700', 'متوسط': 'bg-amber-100 text-amber-700', 'يحتاج دعماً': 'bg-rose-100 text-rose-700',
@@ -478,7 +479,7 @@ function PaperReview({ test, attempt, onClose, onSaved }: { test: any; attempt: 
         <div className="space-y-3">
           {(a.answerFiles || []).map((f: string, i: number) => isPdf(f)
             ? <a key={f} href={f} target="_blank" rel="noreferrer" className="card flex items-center gap-2 font-bold text-brand-blue">📄 الصفحة {i + 1} (PDF) — فتح ↗</a>
-            : <a key={f} href={f} target="_blank" rel="noreferrer" className="block"><img loading="lazy" decoding="async" src={f} alt={`الصفحة ${i + 1}`} className="w-full rounded-2xl border border-slate-200 bg-white" /></a>)}
+            : <a key={f} href={f} target="_blank" rel="noreferrer" className="block"><img loading="lazy" decoding="async" src={pic(f)} alt={`الصفحة ${i + 1}`} className="w-full rounded-2xl border border-slate-200 bg-white" /></a>)}
         </div>
 
         <div className="card mt-3 space-y-3 md:sticky md:bottom-0">

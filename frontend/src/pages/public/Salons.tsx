@@ -3,6 +3,7 @@ import { api } from '../../api';
 import { useAuth } from '../../auth';
 import { GOVERNORATES } from '../../cart';
 import { BannerHero } from '../../components/marketing';
+import { pic } from '../../pic';
 
 export const SALON_KINDS: Record<string, { label: string; emoji: string }> = {
   SALON: { label: 'صالون', emoji: '🎪' }, WORKSHOP: { label: 'ورشة', emoji: '🛠️' }, FAIR: { label: 'معرض', emoji: '📚' }, MEETUP: { label: 'لقاء', emoji: '🤝' },
@@ -45,7 +46,7 @@ export default function Salons() {
               const full = s.capacity && s.registered >= s.capacity;
               return (
                 <div key={s.id} className="card p-0 overflow-hidden flex flex-col group">
-                  <div className="h-40 overflow-hidden bg-slate-100">{s.image && <img src={s.image} alt="" loading="lazy" className="w-full h-full object-cover transition duration-500 group-hover:scale-105" />}</div>
+                  <div className="h-40 overflow-hidden bg-slate-100">{s.image && <img src={pic(s.image)} alt="" loading="lazy" className="w-full h-full object-cover transition duration-500 group-hover:scale-105" />}</div>
                   <div className="p-5 flex flex-col flex-1">
                     <div className="flex gap-2 text-xs font-bold"><span className="chip bg-pink-50 text-brand-pink">{k.emoji} {k.label}</span><span className="chip bg-sky-50 text-sky-700">📍 {s.region}</span></div>
                     <h3 className="font-black text-brand-navy text-lg mt-2">{s.title}</h3>

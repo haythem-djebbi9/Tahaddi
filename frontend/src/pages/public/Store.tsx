@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { money, useCart } from '../../cart';
 import { BannerHero } from '../../components/marketing';
 import { api } from '../../api';
+import { pic } from '../../pic';
 
 function Product({ p }: { p: any }) {
   const cart = useCart();
@@ -13,7 +14,7 @@ function Product({ p }: { p: any }) {
   return (
     <div className="group card p-3 text-center hover:-translate-y-1 hover:shadow-card transition flex flex-col">
       <div className="rounded-2xl overflow-hidden bg-slate-50 mb-2 aspect-[5/6]">
-        <img src={p.image} alt={p.title} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-500 group-hover:scale-105" />
+        <img src={pic(p.image)} alt={p.title} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-500 group-hover:scale-105" />
       </div>
       <div className="font-black text-brand-ink text-sm leading-snug min-h-[2.4rem]">{p.title}</div>
       {p.ageRange && <div className="text-xs text-slate-500 mt-1">{p.ageRange}</div>}

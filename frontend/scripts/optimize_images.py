@@ -13,8 +13,8 @@ import sys
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
-MAX_SIDE = 1920          # wider than any place a picture is shown on the site
-PHOTO_QUALITY = 80       # visually the same as the original JPG, 3-5x lighter
+MAX_SIDE = 2400          # wider than any place a picture is shown on the site
+PHOTO_QUALITY = 83       # visually the same as the original JPG, much lighter
 ALPHA_QUALITY = 86       # pictures with transparency (logos, icons, cut-out characters)
 force = '--force' in sys.argv
 

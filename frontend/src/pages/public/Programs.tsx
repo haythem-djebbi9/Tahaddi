@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api, PROGRAM_ICONS, PROGRAM_LABELS, TRACKS } from '../../api';
 import { SectionHeader, IconCard, Testimonials, CtaBanner, CheckItem, InnerHero } from '../../components/marketing';
 import { ProgramsCarousel } from '../../components/ProgramsCarousel';
+import { pic } from '../../pic';
 
 const programs = [
   { to: '/programs/intelligence', title: 'تنمية الذكاء والتركيز', color: 'from-amber-100 to-amber-50', btn: 'btn-yellow', emoji: '💡',
@@ -65,7 +66,7 @@ export default function Programs() {
         <div className="grid md:grid-cols-3 gap-6">
           {TRACKS.map((t) => (
             <div key={t.key} className={`group rounded-3xl overflow-hidden bg-gradient-to-b ${t.color} shadow-soft hover:shadow-card hover:-translate-y-1 transition flex flex-col`}>
-              <div className="overflow-hidden h-44"><img src={t.hero} alt={t.label} loading="lazy" className="w-full h-full object-cover object-left transition duration-500 group-hover:scale-105" /></div>
+              <div className="overflow-hidden h-44"><img src={pic(t.hero)} alt={t.label} loading="lazy" className="w-full h-full object-cover object-left transition duration-500 group-hover:scale-105" /></div>
               <div className="p-6 flex flex-col flex-1">
                 <div className="text-sm font-bold text-slate-500">{t.emoji} مسار</div>
                 <h3 className={`text-3xl font-black ${t.accent}`}>{t.label}</h3>

@@ -5,6 +5,7 @@ import { useAuth, homeFor } from '../../auth';
 import { CtaBanner, SectionHeader } from '../../components/marketing';
 import { ProgramsCarousel, coursesLabel, themeOf } from '../../components/ProgramsCarousel';
 import { NotFound } from '../../components/ErrorPages';
+import { pic } from '../../pic';
 
 /** The page of a program created by the admin: what it is, what the child learns, and its courses. */
 export default function ProgramDetail() {
@@ -42,7 +43,7 @@ export default function ProgramDetail() {
             </div>
           </div>
           {p.image
-            ? <img loading="lazy" decoding="async" src={p.image} alt={p.title} className="w-full max-h-[420px] object-cover rounded-[2rem] shadow-soft" />
+            ? <img loading="lazy" decoding="async" src={pic(p.image)} alt={p.title} className="w-full max-h-[420px] object-cover rounded-[2rem] shadow-soft" />
             : <div className="h-72 rounded-[2rem] bg-white grid place-items-center text-8xl shadow-soft">🎯</div>}
         </div>
       </section>

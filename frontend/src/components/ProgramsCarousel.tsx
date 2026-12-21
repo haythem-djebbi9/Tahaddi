@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { SectionHeader } from './marketing';
+import { pic } from '../pic';
 
 export type ShowcaseProgram = {
   id: string; slug: string; label: string; title: string; description: string; details?: string; image: string; color: string;
@@ -52,7 +53,7 @@ export function ProgramCard({ p, preview, expanded, onToggle }: { p: ShowcasePro
     <div className={`group h-full rounded-3xl overflow-hidden ${t.bg} border border-white shadow-sm hover:shadow-card hover:-translate-y-1 transition duration-300 flex flex-col text-center md:text-right`}>
       <div className="overflow-hidden h-52 bg-white/60 shrink-0">
         {p.image
-          ? <img src={p.image} alt={p.title} loading="lazy" decoding="async" draggable={false} className="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105" />
+          ? <img src={pic(p.image)} alt={p.title} loading="lazy" decoding="async" draggable={false} className="w-full h-full object-cover object-top transition duration-500 group-hover:scale-105" />
           : <div className="w-full h-full grid place-items-center text-6xl">🎯</div>}
       </div>
       <div className="px-6 pb-6 flex flex-col flex-1">

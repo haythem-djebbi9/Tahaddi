@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { LEVEL_STYLE } from '../admin/AdminTests';
+import { pic } from '../../pic';
 
 export default function StudentTest() {
   const { id } = useParams();
@@ -45,7 +46,7 @@ export default function StudentTest() {
       {mode === 'error' && <div className="card text-center text-slate-500 py-10">{err}</div>}
       {mode === 'sent' && (
         <div className="card text-center py-12 max-w-xl mx-auto">
-          <img loading="lazy" decoding="async" src="/assets/mascot/happy.jpg" alt="" className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-pink-100" />
+          <img loading="lazy" decoding="async" src={pic('/assets/mascot/happy.jpg')} alt="" className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-pink-100" />
           <h1 className="text-2xl font-black text-brand-navy mt-3">أحسنت! أرسلت إجاباتك 🎉</h1>
           <p className="text-slate-600 mt-1">سيصحّح المعلم اختبارك، وتظهر نتيجتك ومستواك هنا وفي حساب وليّك.</p>
           <button onClick={() => nav('/learn')} className="btn-pink mt-5">العودة إلى عالمي</button>
@@ -103,7 +104,7 @@ export default function StudentTest() {
               <div className="font-black text-brand-navy mb-2">📷 ورقتي</div>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">{res.answerFiles.map((f: string, i: number) => (
                 <a key={f} href={f} target="_blank" rel="noreferrer" className="block rounded-xl overflow-hidden border border-slate-100 bg-slate-50">
-                  {/\.pdf$/i.test(f) ? <div className="h-32 grid place-items-center font-bold text-brand-blue">📄 الصفحة {i + 1}</div> : <img loading="lazy" decoding="async" src={f} alt="" className="w-full h-32 object-cover" />}
+                  {/\.pdf$/i.test(f) ? <div className="h-32 grid place-items-center font-bold text-brand-blue">📄 الصفحة {i + 1}</div> : <img loading="lazy" decoding="async" src={pic(f)} alt="" className="w-full h-32 object-cover" />}
                 </a>
               ))}</div>
             </div>
@@ -187,7 +188,7 @@ function PaperTest({ t, started, onSent }: { t: any; started: number; onSent: ()
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4">
             {files.map((f, i) => (
               <div key={i} className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-                {previews[i] ? <img loading="lazy" decoding="async" src={previews[i]} alt="" className="w-full h-28 object-cover" /> : <div className="h-28 grid place-items-center text-sm font-bold text-brand-blue">📄 {f.name.slice(0, 18)}</div>}
+                {previews[i] ? <img loading="lazy" decoding="async" src={pic(previews[i])} alt="" className="w-full h-28 object-cover" /> : <div className="h-28 grid place-items-center text-sm font-bold text-brand-blue">📄 {f.name.slice(0, 18)}</div>}
                 <span className="absolute top-1 right-1 chip bg-white/90 text-xs">ص {i + 1}</span>
                 <button type="button" onClick={() => setFiles((x) => x.filter((_, k) => k !== i))} className="absolute top-1 left-1 w-7 h-7 rounded-full bg-white/90 text-red-500 font-black" aria-label="حذف">✕</button>
               </div>

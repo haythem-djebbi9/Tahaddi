@@ -4,6 +4,7 @@ import { api } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { GamePlayer, GAME_TYPES, gameMeta } from '../../components/GamePlayer';
 import { useAuth } from '../../auth';
+import { pic } from '../../pic';
 
 const themes = [
   { key: 'الحروف والكلمات', emoji: '🔤', color: 'from-pink-100 to-pink-50' },
@@ -51,7 +52,7 @@ export default function StudentGames() {
           <h1 className="text-2xl font-black text-brand-ink">ألعاب ذكية من صنع الذكاء الاصطناعي 🤖</h1>
           <p className="text-slate-600 mt-1">اختر نوع اللعبة والموضوع، وسيصنع لك دمدوم لعبة جديدة مناسبة لعمرك ({user?.age || 7} سنوات)!</p>
         </div>
-        <img loading="lazy" decoding="async" src="/assets/mascot/call.jpg" alt="دمدوم" className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover ring-4 ring-white shadow-card" />
+        <img loading="lazy" decoding="async" src={pic('/assets/mascot/call.jpg')} alt="دمدوم" className="w-20 h-20 md:w-24 md:h-24 rounded-full object-cover ring-4 ring-white shadow-card" />
       </div>
 
       {!game && (

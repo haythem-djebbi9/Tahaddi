@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, PROGRAM_ICONS, PROGRAM_LABELS, TRACKS } from '../api';
+import { pic } from '../pic';
 
 const errMsg = (e: any) => [].concat(e?.response?.data?.message || 'تعذّر التوليد').join(' • ');
 
@@ -24,7 +25,7 @@ export function AiCourseStudio({ onClose, onCreated, partner }: { onClose: () =>
     <div className="fixed inset-0 bg-black/40 grid place-items-center z-50 p-4" onClick={() => !busy && onClose()}>
       <form onClick={(e) => e.stopPropagation()} onSubmit={go} className="card w-full max-w-2xl space-y-3 max-h-[92vh] overflow-auto game-pop">
         <div className="flex items-center gap-3">
-          <img loading="lazy" decoding="async" src="/assets/mascot/happy.jpg" alt="" className="w-14 h-14 rounded-full object-cover ring-4 ring-violet-100" />
+          <img loading="lazy" decoding="async" src={pic('/assets/mascot/happy.jpg')} alt="" className="w-14 h-14 rounded-full object-cover ring-4 ring-violet-100" />
           <div><h3 className="text-xl font-black text-brand-navy">✨ دورة كاملة بالذكاء الاصطناعي</h3><p className="text-sm text-slate-500">يكتب Gemini الوحدات والدروس والشرح وحقول SEO، ثم يصنع لعبة لكل درس. تراجعها وتعدّلها بعد ذلك.</p></div>
         </div>
         {err && <div className="bg-red-50 text-red-600 rounded-xl p-3 text-sm font-bold">{err}</div>}

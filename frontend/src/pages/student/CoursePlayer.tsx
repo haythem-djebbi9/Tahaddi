@@ -5,6 +5,7 @@ import { BrandLogo } from '../../components/BrandLogo';
 import { GamePlayer, gameMeta } from '../../components/GamePlayer';
 import { useAuth } from '../../auth';
 import { toVideoSource, isPdf, isImage } from '../../media';
+import { pic } from '../../pic';
 
 type Tab = 'about' | 'files' | 'quiz';
 type Prog = Record<string, { completed: boolean; score: number }>;
@@ -269,7 +270,7 @@ export default function CoursePlayer() {
                       {materials.filter(isImage).length > 0 && (
                         <div className="grid sm:grid-cols-2 gap-3">
                           {materials.filter(isImage).map((m: any) => (
-                            <img loading="lazy" decoding="async" key={m.id} src={m.fileUrl} alt={m.title} className="rounded-2xl border border-slate-200 w-full" />
+                            <img loading="lazy" decoding="async" key={m.id} src={pic(m.fileUrl)} alt={m.title} className="rounded-2xl border border-slate-200 w-full" />
                           ))}
                         </div>
                       )}
