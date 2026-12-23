@@ -14,8 +14,8 @@ from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 MAX_SIDE = 2400          # wider than any place a picture is shown on the site
-PHOTO_QUALITY = 83       # visually the same as the original JPG, much lighter
-ALPHA_QUALITY = 86       # pictures with transparency (logos, icons, cut-out characters)
+PHOTO_QUALITY = 90       # no visible blocks or colour smears, still much lighter than the JPG
+ALPHA_QUALITY = 92       # pictures with transparency (logos, icons, cut-out characters)
 force = '--force' in sys.argv
 
 before = after = made = kept = 0
@@ -32,7 +32,7 @@ for folder, _, files in os.walk(ROOT):
         im = im.convert('RGBA' if alpha else 'RGB')
         if max(im.size) > MAX_SIDE:
             im.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
-        im.save(dst, 'WEBP', quality=ALPHA_QUALITY if alpha else PHOTO_QUALITY, method=6)
+        im.save(dst, 'WEBP', quality=ALPHA_QUALITY if alpha else PHOTO_QUALITY, method=6, use_sharp_yuv=True)
         size, new = os.path.getsize(src), os.path.getsize(dst)
         if new >= size * 0.9:
             os.remove(dst)  # not worth it: keep serving the original
