@@ -34,7 +34,7 @@
 
 	# pictures of the site carry their version (?v=…): a changed picture has a new address, so keep them for a year
 	@versioned {
-		path /assets/*.png /assets/*.jpg /assets/*.jpeg
+		path_regexp ^/assets/.+\.(png|jpe?g)$
 		query v=*
 	}
 	header @versioned >Cache-Control "public, max-age=31536000, immutable"

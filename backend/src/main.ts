@@ -45,7 +45,10 @@ function lightPictures() {
     const formats = ['avif', 'webp'].filter((f) => accept.includes(`image/${f}`));
     const w = /(?:^|&)w=(480|800|1200|1600)(?:&|$)/.exec(query)?.[1];
     const copy = [...(w ? formats.map((f) => `.w${w}.${f}`) : []), ...formats.map((f) => `.${f}`)].find((c) => has(rel + c));
-    if (copy) req.url = path + copy;
+    if (copy) {
+      req.url = path + copy;
+      res.setHeader('Content-Type', copy.endsWith('.avif') ? 'image/avif' : 'image/webp'); // the file server doesn't know .avif
+    }
     next();
   };
 }
