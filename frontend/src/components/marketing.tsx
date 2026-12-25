@@ -1,7 +1,8 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Mascot } from './Mascot';
-import { pic } from '../pic';
+import { pic, picSet, preview } from '../pic';
+import { BANNER, INNER_HERO } from '../picture-sizes';
 
 // ---- 3D icon library (cut from the brand templates) ----
 export const ICONS = {
@@ -58,7 +59,7 @@ export function HeroArt({ src, alt = 'Tahaddi', size = 200 }: { src?: string; al
         <div className="absolute -top-5 -right-4 w-20 h-20 rounded-full bg-brand-pink/80 z-0" />
         <div className="absolute -bottom-6 -left-5 w-28 h-28 rounded-full bg-sky-400/70 z-0" />
         <div className="absolute top-1/2 -left-7 w-12 h-12 rounded-full bg-amber-300 z-0" />
-        <img src={pic(src)} alt={alt} loading="eager"
+        <img {...picSet(src, '(min-width: 768px) 640px, 100vw')} alt={alt} loading="eager"
           className="relative z-10 w-full rounded-[2.2rem] shadow-card object-cover"
           style={{ objectPosition: 'left center' }} />
       </div>
@@ -180,10 +181,10 @@ export function CtaBanner({
   return (
     <section className="relative overflow-hidden bg-[#cdeefc]">
       {/* template art: mascot+star on the left, castle on the right; inner edges faded into the sky */}
-      <img loading="lazy" decoding="async" src={pic('/assets/home/cta-left.png')} alt="" aria-hidden
+      <img loading="lazy" decoding="async" {...picSet('/assets/home/cta-left.png', '520px')} alt="" aria-hidden
         className="hidden md:block absolute bottom-0 left-0 h-full max-w-[36%] object-cover object-right-bottom"
         style={{ WebkitMaskImage: 'linear-gradient(to left, transparent, #000 22%)', maskImage: 'linear-gradient(to left, transparent, #000 22%)' }} />
-      <img loading="lazy" decoding="async" src={pic('/assets/home/cta-right.png')} alt="" aria-hidden
+      <img loading="lazy" decoding="async" {...picSet('/assets/home/cta-right.png', '520px')} alt="" aria-hidden
         className="hidden md:block absolute bottom-0 right-0 h-full max-w-[36%] object-cover object-left-bottom"
         style={{ WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)', maskImage: 'linear-gradient(to right, transparent, #000 22%)' }} />
       <div className="relative z-10 mx-auto max-w-xl px-6 py-14 md:py-16 text-center">
@@ -243,10 +244,10 @@ export function InnerHero({
 }) {
   return (
     <section className="relative md:min-h-[480px] lg:min-h-[520px] bg-white">
-      <img loading="eager" decoding="async" src={pic(img)} alt="" aria-hidden
+      <img loading="eager" fetchPriority="high" decoding="sync" {...picSet(img, INNER_HERO)} alt="" aria-hidden
         className="hidden md:block absolute inset-y-0 left-0 h-full w-[58%] object-cover"
-        style={{ objectPosition: position, ...fadeTo('left') }} />
-      <img loading="eager" decoding="async" src={pic(img)} alt="" aria-hidden className="md:hidden w-full max-h-72 object-cover" style={{ objectPosition: position }} />
+        style={{ objectPosition: position, ...preview(img), ...fadeTo('left') }} />
+      <img loading="eager" fetchPriority="high" decoding="sync" {...picSet(img, INNER_HERO)} alt="" aria-hidden className="md:hidden w-full max-h-72 object-cover" style={{ objectPosition: position, ...preview(img) }} />
       <span aria-hidden className="hidden md:block absolute -left-10 bottom-10 w-24 h-24 rounded-full bg-brand-pink/90" />
       <span aria-hidden className="hidden md:block absolute left-14 -bottom-8 w-20 h-20 rounded-full bg-sky-400/90" />
       <span aria-hidden className="hidden md:block absolute -right-10 bottom-4 w-24 h-24 rounded-full bg-sky-300/80" />
@@ -275,17 +276,17 @@ export function BannerHero({
   return (
     <section className="relative overflow-hidden bg-[#fbf3e6]">
       {/* soft blurred copy of the art fills the middle, like the room behind the template title */}
-      <img loading="eager" decoding="async" src={pic(left)} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-50" />
+      <img loading="eager" fetchPriority="high" decoding="sync" {...picSet(left, BANNER)} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110 opacity-50" />
       <div aria-hidden className={`absolute inset-0 ${dark ? 'bg-black/20' : 'bg-white/45'}`} />
-      <img loading="eager" decoding="async" src={pic(left)} alt="" aria-hidden
+      <img loading="eager" fetchPriority="high" decoding="sync" {...picSet(left, BANNER)} alt="" aria-hidden
         className="hidden md:block absolute inset-y-0 left-0 h-full max-w-[34%] object-cover object-right"
         style={fadeTo('left', 45)} />
       {right && (
-        <img loading="eager" decoding="async" src={pic(right)} alt="" aria-hidden
+        <img loading="eager" fetchPriority="high" decoding="sync" {...picSet(right, BANNER)} alt="" aria-hidden
           className="hidden md:block absolute inset-y-0 right-0 h-full max-w-[26%] object-cover object-left"
           style={fadeTo('right', 45)} />
       )}
-      <img loading="eager" decoding="async" src={pic(left)} alt="" aria-hidden className="md:hidden relative w-full max-h-60 object-cover object-right" />
+      <img loading="eager" fetchPriority="high" decoding="sync" {...picSet(left, BANNER)} alt="" aria-hidden className="md:hidden relative w-full max-h-60 object-cover object-right" />
       <div className="relative z-10 mx-auto max-w-2xl px-6 py-9 md:py-20 text-center">
         <div className={dark ? 'text-on-dark' : ''}>
           <h1 className={`text-[2rem] md:text-5xl font-black leading-tight text-brand-navy ${dark ? '' : 'text-glow'}`}>{title}</h1>

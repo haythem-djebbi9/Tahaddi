@@ -3,7 +3,7 @@ import { api } from '../../api';
 import { useAuth } from '../../auth';
 import { GOVERNORATES } from '../../cart';
 import { InnerHero, SectionHeader } from '../../components/marketing';
-import { pic } from '../../pic';
+import { picSet } from '../../pic';
 
 export const CONSULT_CATS: Record<string, { label: string; emoji: string }> = {
   LEARNING: { label: 'صعوبات التعلّم', emoji: '📚' }, ATTENTION: { label: 'التركيز والانتباه', emoji: '🎯' },
@@ -58,7 +58,7 @@ export default function Consultations() {
         {done ? (
           <div className="card game-pop">
             <div className="flex items-center gap-4">
-              <img loading="lazy" decoding="async" src={pic('/assets/mascot/call.jpg')} alt="دمدوم" className="w-20 h-20 rounded-full object-cover ring-4 ring-pink-100" />
+              <img loading="lazy" decoding="async" {...picSet('/assets/mascot/call.jpg', '80px')} alt="دمدوم" className="w-20 h-20 rounded-full object-cover ring-4 ring-pink-100" />
               <div>
                 <h2 className="text-2xl font-black text-brand-navy">تم استلام طلبك ✓</h2>
                 <p className="text-slate-600">رقم الاستشارة <b dir="ltr" className="text-brand-pink">{done.number}</b> — سيتصل بك مختص قريباً.</p>

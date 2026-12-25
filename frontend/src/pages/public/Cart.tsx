@@ -4,7 +4,7 @@ import { api } from '../../api';
 import { useAuth } from '../../auth';
 import { GOVERNORATES, money, useCart } from '../../cart';
 import { OrderLines, OrderTimeline } from '../../components/OrderUi';
-import { pic } from '../../pic';
+import { picSet } from '../../pic';
 
 export default function Cart() {
   const cart = useCart();
@@ -143,7 +143,7 @@ export default function Cart() {
             <div className="divide-y divide-slate-100">
               {cart.lines.map((l) => (
                 <div key={l.productId} className="flex items-center gap-3 py-3">
-                  {l.image ? <img loading="lazy" decoding="async" src={pic(l.image)} alt="" className="w-14 h-14 rounded-xl object-contain bg-slate-50" /> : <span className="w-14 h-14 rounded-xl bg-slate-100 grid place-items-center">📚</span>}
+                  {l.image ? <img loading="lazy" decoding="async" {...picSet(l.image, '56px')} alt="" className="w-14 h-14 rounded-xl object-contain bg-slate-50" /> : <span className="w-14 h-14 rounded-xl bg-slate-100 grid place-items-center">📚</span>}
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-bold text-brand-ink truncate">{l.title}</div>
                     <div className="text-xs text-slate-400">{money(l.price, l.currency)}</div>

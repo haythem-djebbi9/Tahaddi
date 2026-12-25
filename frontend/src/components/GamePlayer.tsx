@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api';
-import { pic } from '../pic';
+import { picSet } from '../pic';
 
 type Result = { score: number; maxScore: number; percent: number; earnedPoints: number };
 
@@ -66,7 +66,7 @@ const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 function Buddy({ mood, text }: { mood: Mood; text: string }) {
   return (
     <div className="flex items-center gap-3 mb-4">
-      <img loading="lazy" decoding="async" key={mood + text} src={pic(FACE[mood])} alt="دمدوم"
+      <img loading="lazy" decoding="async" key={mood + text} {...picSet(FACE[mood], '120px')} alt="دمدوم"
         className={`w-16 h-16 md:w-20 md:h-20 rounded-full object-cover ring-4 shadow-soft shrink-0 ${mood === 'ok' ? 'ring-emerald-300 game-pop' : mood === 'bad' ? 'ring-amber-300 game-shake' : mood === 'hint' ? 'ring-sky-300 game-pop' : 'ring-pink-200'}`} />
       <div key={text} className="relative game-pop bg-white border-2 border-slate-100 rounded-2xl rounded-tr-none px-4 py-2.5 shadow-soft text-sm md:text-base font-bold text-brand-ink flex-1">
         {text}

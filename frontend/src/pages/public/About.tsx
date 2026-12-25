@@ -1,5 +1,5 @@
 import { SectionHeader, IconCard, Testimonials, CtaBanner, BannerHero } from '../../components/marketing';
-import { pic } from '../../pic';
+import { picSet } from '../../pic';
 
 const values = [
   { emoji: '💗', label: 'المتعة' },
@@ -51,7 +51,7 @@ export default function About() {
           <button className="btn-pink mt-5">▶ شاهد قصتنا</button>
         </div>
         <div className="relative">
-          <img src={pic('/assets/heroes/about-r.jpg')} alt="قصتنا" loading="lazy" decoding="async" className="w-full aspect-[4/3] rounded-[2rem] shadow-card object-cover" />
+          <img {...picSet('/assets/heroes/about-r.jpg', '(min-width: 768px) 610px, 100vw')} alt="قصتنا" loading="lazy" decoding="async" className="w-full aspect-[4/3] rounded-[2rem] shadow-card object-cover" />
           <div className="absolute -bottom-3 right-6 bg-brand-yellow text-brand-ink font-black rounded-2xl px-4 py-2 shadow-soft -rotate-3">معاً نصنع المستقبل لأطفالنا!</div>
         </div>
       </section>
@@ -79,7 +79,7 @@ export default function About() {
       {/* DAMDOOM */}
       <section className="bg-gradient-to-b from-amber-50 to-white py-16">
         <div className="mx-auto max-w-7xl px-4 grid md:grid-cols-2 gap-8 items-center">
-          <img src={pic('/assets/heroes/journey-l.jpg')} alt="دمدوم" loading="lazy" decoding="async" className="w-full aspect-[4/3] rounded-[2rem] shadow-card object-cover object-center" />
+          <img {...picSet('/assets/heroes/journey-l.jpg', '(min-width: 768px) 640px, 110vw')} alt="دمدوم" loading="lazy" decoding="async" className="w-full aspect-[4/3] rounded-[2rem] shadow-card object-cover object-center" />
           <div>
             <h2 className="text-2xl font-black text-brand-ink">من هو دمدوم ؟</h2>
             <p className="mt-3 text-slate-600 leading-relaxed">دمدوم هو شخصية مرحة ومحبوبة ترافق الأطفال في رحلتهم التعليمية، ويحوّل المفاهيم الصعبة إلى مغامرات ممتعة وسهلة الفهم.</p>

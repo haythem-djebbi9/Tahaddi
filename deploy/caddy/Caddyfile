@@ -26,8 +26,18 @@
 	header @hashed >Cache-Control "public, max-age=31536000, immutable"
 
 	# pictures (and their WebP copies): kept 7 days by the browser, refreshed in the background after that
-	@images path *.png *.jpg *.jpeg *.webp *.svg *.gif *.ico
+	@images {
+		path *.png *.jpg *.jpeg *.webp *.avif *.svg *.gif *.ico
+		not query v=*
+	}
 	header @images >Cache-Control "public, max-age=604800, stale-while-revalidate=2592000"
+
+	# pictures of the site carry their version (?v=…): a changed picture has a new address, so keep them for a year
+	@versioned {
+		path /assets/*.png /assets/*.jpg /assets/*.jpeg
+		query v=*
+	}
+	header @versioned >Cache-Control "public, max-age=31536000, immutable"
 
 	reverse_proxy app:4000 {
 		transport http {

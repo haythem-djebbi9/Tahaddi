@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { LEVEL_STYLE } from '../admin/AdminTests';
-import { pic } from '../../pic';
+import { pic, picSet } from '../../pic';
 
 export default function StudentTest() {
   const { id } = useParams();
@@ -46,7 +46,7 @@ export default function StudentTest() {
       {mode === 'error' && <div className="card text-center text-slate-500 py-10">{err}</div>}
       {mode === 'sent' && (
         <div className="card text-center py-12 max-w-xl mx-auto">
-          <img loading="lazy" decoding="async" src={pic('/assets/mascot/happy.jpg')} alt="" className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-pink-100" />
+          <img loading="lazy" decoding="async" {...picSet('/assets/mascot/happy.jpg', '112px')} alt="" className="w-24 h-24 rounded-full object-cover mx-auto ring-4 ring-pink-100" />
           <h1 className="text-2xl font-black text-brand-navy mt-3">أحسنت! أرسلت إجاباتك 🎉</h1>
           <p className="text-slate-600 mt-1">سيصحّح المعلم اختبارك، وتظهر نتيجتك ومستواك هنا وفي حساب وليّك.</p>
           <button onClick={() => nav('/learn')} className="btn-pink mt-5">العودة إلى عالمي</button>

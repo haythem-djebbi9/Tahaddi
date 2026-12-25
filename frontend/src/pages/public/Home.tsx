@@ -6,7 +6,8 @@ import {
 } from '../../components/marketing';
 import { ProgramsCarousel } from '../../components/ProgramsCarousel';
 import { HowToVideo } from '../../components/HowToVideo';
-import { pic } from '../../pic';
+import { pic, picSet, preview } from '../../pic';
+import { HOME_HERO } from '../../picture-sizes';
 
 // RTL order as in the template (first item = rightmost).
 const worldItems = [
@@ -57,10 +58,10 @@ export default function Home() {
       {/* ===== HERO: full-bleed castle scene, text on the right ===== */}
       <section className="relative md:min-h-[600px]">
         {/* the castle scene; its right edge already fades to white like the template */}
-        <img loading="eager" decoding="async" src={pic('/assets/home/hero-scene.jpg')} alt="" aria-hidden
+        <img loading="eager" fetchPriority="high" decoding="sync" {...picSet('/assets/home/hero-scene.jpg', HOME_HERO)} alt="" aria-hidden
           className="hidden md:block absolute top-0 left-0 h-full w-[62%] object-cover object-left-top"
-          style={{ WebkitMaskImage: 'linear-gradient(to left, transparent 0%, #000 14%)', maskImage: 'linear-gradient(to left, transparent 0%, #000 14%)' }} />
-        <img loading="eager" decoding="async" src={pic('/assets/home/hero-scene.jpg')} alt="" aria-hidden className="md:hidden w-full" />
+          style={{ ...preview('/assets/home/hero-scene.jpg'), WebkitMaskImage: 'linear-gradient(to left, transparent 0%, #000 14%)', maskImage: 'linear-gradient(to left, transparent 0%, #000 14%)' }} />
+        <img loading="eager" fetchPriority="high" decoding="sync" {...picSet('/assets/home/hero-scene.jpg', HOME_HERO)} alt="" aria-hidden className="md:hidden w-full" style={{ aspectRatio: '1816 / 1349', ...preview('/assets/home/hero-scene.jpg') }} />
         <span aria-hidden className="hidden md:block absolute -left-10 bottom-16 w-28 h-28 rounded-full bg-brand-pink" />
         <span aria-hidden className="hidden md:block absolute left-16 -bottom-8 w-24 h-24 rounded-full bg-sky-400" />
         <span aria-hidden className="hidden md:block absolute -right-10 bottom-0 w-24 h-24 rounded-full bg-sky-400/90" />
@@ -107,7 +108,7 @@ export default function Home() {
           <SectionHeader title="كيف يعمل ؟" subtitle="رحلة تعلم بسيطة وممتعة" />
           <div className="pt-6"><StepsRow steps={steps} /></div>
         </div>
-        <img src={pic('/assets/home/tablet-scene.jpg')} alt="منصة تحدي" loading="lazy" decoding="async" className="w-full mt-6 block" />
+        <img {...picSet('/assets/home/tablet-scene.jpg', '100vw')} alt="منصة تحدي" loading="lazy" decoding="async" className="w-full mt-6 block" style={{ aspectRatio: '2400 / 751', ...preview('/assets/home/tablet-scene.jpg') }} />
       </section>
 
       {/* ===== HOW TO USE THE SITE (video) ===== */}
@@ -148,7 +149,7 @@ export default function Home() {
           {storeCats.map((c) => (
             <Link key={c.title} to="/store" className="group bg-white rounded-2xl border border-slate-100 shadow-sm p-3 text-center hover:-translate-y-1 hover:shadow-card transition">
               <div className="overflow-hidden rounded-xl bg-slate-50 h-28 grid place-items-center">
-                <img src={pic(c.img)} alt={c.title} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-500 group-hover:scale-110" />
+                <img {...picSet(c.img, '240px')} alt={c.title} loading="lazy" decoding="async" className="w-full h-full object-contain transition duration-500 group-hover:scale-110" />
               </div>
               <div className="font-black text-brand-navy text-sm mt-2">{c.title}</div>
             </Link>
@@ -159,7 +160,7 @@ export default function Home() {
       {/* ===== BOOK + QR ===== */}
       <section className="mx-auto max-w-7xl px-4 pb-12">
         <div className="rounded-3xl bg-gradient-to-l from-sky-50 to-amber-50 border border-white shadow-sm grid md:grid-cols-[1.1fr_1fr_1.2fr] items-center gap-6 p-6">
-          <img src={pic('/assets/home/video-tablet.jpg')} alt="فيديو تعليمي" loading="lazy" className="w-full rounded-2xl" />
+          <img {...picSet('/assets/home/video-tablet.jpg', '(min-width: 768px) 400px, 100vw')} alt="فيديو تعليمي" loading="lazy" className="w-full rounded-2xl" />
           <div className="text-center md:text-right">
             <h2 className="text-2xl md:text-3xl font-black text-brand-navy leading-snug">الكتاب يفتح الباب<br />لعالم أوسع من التعلم</h2>
             <p className="mt-3 text-slate-600 text-sm leading-relaxed">امسح رمز QR للوصول إلى فيديوهات وألعاب وأنشطة تفاعلية مرتبطة بالكتاب.</p>
@@ -168,7 +169,7 @@ export default function Home() {
               <span className="text-xs font-bold text-brand-navy mt-1">امسح الرمز</span>
             </div>
           </div>
-          <img src={pic('/assets/home/book-promo.jpg')} alt="كتاب تحدي القراءة" loading="lazy" className="w-full rounded-2xl" />
+          <img {...picSet('/assets/home/book-promo.jpg', '(min-width: 768px) 430px, 100vw')} alt="كتاب تحدي القراءة" loading="lazy" className="w-full rounded-2xl" />
         </div>
       </section>
 
@@ -196,7 +197,7 @@ function PhotoCard({ photo, title, tag, tagColor, items, cta }: {
         <ul className="mt-4 space-y-2 text-sm flex-1">{items.map((t) => <CheckItem key={t}>{t}</CheckItem>)}</ul>
         <Link to={cta.to} className={`${cta.cls} mt-4 text-sm self-start`}>{cta.label}</Link>
       </div>
-      <div className="overflow-hidden"><img src={pic(photo)} alt={title} loading="lazy" decoding="async" className="w-full h-full object-cover transition duration-700 group-hover:scale-105" /></div>
+      <div className="overflow-hidden"><img {...picSet(photo, '(min-width: 768px) 420px, 100vw')} alt={title} loading="lazy" decoding="async" className="w-full h-full object-cover transition duration-700 group-hover:scale-105" /></div>
     </div>
   );
 }

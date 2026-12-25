@@ -22,23 +22,30 @@ function checkProductionConfig() {
 }
 
 /**
- * Pictures of the website have a light WebP copy next to them (frontend/scripts/optimize_images.py:
- * name.jpg -> name.jpg.webp). Browsers that accept WebP get the copy under the usual address.
+ * Pictures of the website have lighter copies next to them, made at build time (frontend/pictures.ts and
+ * frontend/scripts/optimize_images.py): name.jpg.avif, name.jpg.webp and smaller ones, name.jpg.w800.avif…
+ * Browsers get the lightest copy they accept under the usual address; "?w=800" asks for a smaller one.
  */
-function webpPictures() {
+function lightPictures() {
   const site = join(process.cwd(), '..', 'frontend', 'dist');
   const known = new Map<string, boolean>();
+  const has = (rel: string) => {
+    if (!known.has(rel)) known.set(rel, existsSync(join(site, rel)));
+    return known.get(rel);
+  };
   return (req: any, res: any, next: () => void) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-    const path = (req.url as string).split('?')[0];
+    const [path, query = ''] = (req.url as string).split('?');
     if (!/\.(png|jpe?g)$/i.test(path) || path.startsWith('/api/') || path.startsWith('/uploads/')) return next();
     res.setHeader('Vary', 'Accept');
-    if (!/image\/webp/.test(req.headers.accept || '')) return next();
     let rel: string;
     try { rel = decodeURIComponent(path); } catch { return next(); }
-    if (rel.includes('..')) return next();
-    if (!known.has(rel)) known.set(rel, existsSync(join(site, rel + '.webp')));
-    if (known.get(rel)) req.url = path + '.webp';
+    if (rel.includes('..') || !existsSync(join(site, rel))) return next();
+    const accept = req.headers.accept || '';
+    const formats = ['avif', 'webp'].filter((f) => accept.includes(`image/${f}`));
+    const w = /(?:^|&)w=(480|800|1200|1600)(?:&|$)/.exec(query)?.[1];
+    const copy = [...(w ? formats.map((f) => `.w${w}.${f}`) : []), ...formats.map((f) => `.${f}`)].find((c) => has(rel + c));
+    if (copy) req.url = path + copy;
     next();
   };
 }
@@ -60,7 +67,7 @@ async function bootstrap() {
     new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }),
   );
   app.enableShutdownHooks();
-  app.use(webpPictures());
+  app.use(lightPictures());
 
   const port = process.env.PORT || 4000;
   await app.listen(port);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../api';
-import { pic } from '../pic';
+import { picSet } from '../pic';
 
 export type HowTo = { videoUrl: string; youtubeId: string };
 
@@ -88,8 +88,8 @@ export function AnimatedGuide({ slides }: { slides: Slide[] }) {
   return (
     <div ref={box} className="relative aspect-[4/5] sm:aspect-video rounded-3xl overflow-hidden shadow-card bg-[#0d0d14] select-none text-right">
       {/* scene picture, slowly zooming like a film */}
-      {slides.map((x, k) => (
-        <img loading="lazy" decoding="async" key={x.img + k} src={pic(x.img)} alt="" aria-hidden
+      {slides.map((x, k) => (k > i + 1 ? null :
+        <img loading="lazy" decoding="async" key={x.img + k} {...picSet(x.img, '(min-width: 1024px) 1000px, max(100vw, 640px)')} alt="" aria-hidden
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${k === i ? 'opacity-100' : 'opacity-0'}`}
           style={{ objectPosition: x.pos || 'center', animation: k === i && playing ? `guide-zoom ${sceneMs(x)}ms linear forwards` : undefined }} />
       ))}

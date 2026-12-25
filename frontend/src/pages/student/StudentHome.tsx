@@ -4,7 +4,7 @@ import { api, PROGRAM_LABELS, PROGRAM_COLORS } from '../../api';
 import { DashboardShell } from '../../components/DashboardShell';
 import { useAuth } from '../../auth';
 import { SubjectIcon, StatusBadge, colorOf } from '../../components/PackageUi';
-import { pic } from '../../pic';
+import { picSet } from '../../pic';
 
 export default function StudentHome() {
   const nav = useNavigate();
@@ -54,7 +54,7 @@ export default function StudentHome() {
             <span className="chip bg-white text-pink-600">🎖️ {s.badges} أوسمة</span>
           </div>
         </div>
-        <img loading="lazy" decoding="async" src={pic('/assets/mascot/happy.jpg')} alt="دمدوم" className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover ring-4 ring-white shadow-card game-pop" />
+        <img loading="lazy" decoding="async" {...picSet('/assets/mascot/happy.jpg', '112px')} alt="دمدوم" className="w-24 h-24 md:w-28 md:h-28 rounded-full object-cover ring-4 ring-white shadow-card game-pop" />
       </div>
 
       {/* AI games banner */}

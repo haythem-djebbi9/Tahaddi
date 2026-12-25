@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api';
-import { pic } from '../pic';
+import { picSet } from '../pic';
 
 const errMsg = (e: any) => [].concat(e?.response?.data?.message || 'تعذّر الاتصال، حاول مرة أخرى').join(' • ');
 
@@ -8,7 +8,7 @@ function ToolShell({ emoji, title, sub, children }: { emoji: string; title: stri
   return (
     <div className="rounded-3xl border-2 border-violet-100 bg-gradient-to-b from-violet-50 to-white p-5 md:p-7 shadow-soft">
       <div className="flex items-center gap-3 mb-4">
-        <img loading="lazy" decoding="async" src={pic('/assets/mascot/happy.jpg')} alt="دمدوم" className="w-14 h-14 rounded-full object-cover ring-4 ring-white shadow" />
+        <img loading="lazy" decoding="async" {...picSet('/assets/mascot/happy.jpg', '56px')} alt="دمدوم" className="w-14 h-14 rounded-full object-cover ring-4 ring-white shadow" />
         <div>
           <div className="text-xs font-black text-brand-purple">✨ أداة ذكية بالذكاء الاصطناعي (Gemini)</div>
           <h3 className="text-xl md:text-2xl font-black text-brand-navy">{emoji} {title}</h3>
